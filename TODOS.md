@@ -1,0 +1,21 @@
+# TODOS (Later — not in Phase 1 scope)
+
+- Telegram push alerts when a dyad's 7-day probability crosses a configured level (bot token in .env as TELEGRAM_BOT_TOKEN).
+- Metaculus benchmark (needs API token check and reuse terms).
+- US embassy security alerts (no common feed; per-embassy pages).
+- NOTAM / airspace closures (FAA API needs registration; check OIIX/LLLL coverage).
+- GDELT GKG themes (e.g. military mobilisation themes).
+- Move live-only signals (advisories, OpenSky, RSS) into the trained model once ≥6 months of history exist.
+- Grok (xAI) provider — paid only as of 2026-12-14.
+- More dyads / regions (config only, see config/test_dyads.yaml).
+- Separate proxy dyads (Israel–Hezbollah, US–Houthis).
+- Ceasefire: tried 2026-12-14 as model inputs (GDELT CAMEO 087x/0356/0256): +0.02 skill at 30 d, -0.07 at 90 d, post-war over-calling unchanged. Now collected and sent to the LLM digest only. Revisit with a ceasefire *label* (dated ceasefire start/end in config) instead of event counts.
+- From the 2026-12-14 review (not fixed, need a decision or the live system):
+  - LLM output is only checked for shape, not distance from the statistics; consider a cap (e.g. at most 2x or 1/2 of the baseline) before the AI number becomes the headline.
+  - Gemini (gemini-3.8-flash) thinking tokens may eat max_output_tokens=600 and leave no text part: check on the first real call; set a thinking budget or raise the cap.
+  - digest gdelt_live ratio mixes the Jerusalem date with UTC-dated GDELT 2.0 rows (reads ~0.5 early morning).
+  - Labels are hand-curated: recent days count as "no strike" until strike_days.csv is updated. Show "labels last updated" on the dashboard.
+  - A new dyad cannot be backfilled into an existing DB (gdelt_seen is per file, not per dyad); use a fresh DB or add a per-dyad backfill.
+  - Backups sit on the same SSD as the DB; copy them to the NAS.
+  - Rate limiter keys on the proxy (PUBLIC.md gate 5) and is in-process only.
+- From /qa 2026-12-14 (low): web page shows a bare "Internal Server Error" when the DB file does not exist yet (first boot before the worker runs); pages answer HEAD with 405 (matters only for uptime monitors that use HEAD); the scheduler logs a full traceback every 30 min while history is missing (could be one warning line).

@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% block title %}Admin · OSINT Iran{% endblock %}
+{% block body %}
+<main class="page admin">
+  <h1>Admin</h1>
+  <p class="muted">Private view. Read-only: run jobs with <code>docker compose exec worker python -m osint …</code>. Database {{ db_mb }} MB.</p>
+
+  <h2>Collectors (last run each)</h2>
+  <div class="scroll"><table>
+    <thead><tr><th>Source</th><th>Finished</th><th class="r">Rows</th><th>Status</th></tr></thead>
+    <tbody>{% for r in runs %}<tr><td>{{ r.source }}</td><td class="num">{{ r.at }}</td><td class="r num">{{ r.rows }}</td>
+      <td>{% if r.ok %}<span class="ok">ok</span>{% else %}<span class="stale">{{ r.error }}</span>{% endif %}</td></tr>
+    {% else %}<tr><td colspan="4" class="muted">No runs yet.</td></tr>{% endfor %}</tbody>
+  </table></div>
+
+  <h2>LLM usage</h2>
+  <div class="scroll"><table>
+    <thead><tr><th>Provider</th><th class="r">Calls</th><th class="r">OK</th><th class="r">Avg tokens in</th><th class="r">Avg out</th><th class="r">Avg ms</th></tr></thead>
+    <tbody>{% for t in totals %}<tr><td>{{ t.provider }}</td><td class="r num">{{ t.n }}</td><td class="r num">{{ t.ok }}</td>
+      <td class="r num">{{ (t.tin or 0)|round|int }}</td><td class="r num">{{ (t.tout or 0)|round|int }}</td><td class="r num">{{ (t.ms or 0)|round|int }}</td></tr>
+    {% else %}<tr><td colspan="6" class="muted">No LLM calls yet.</td></tr>{% endfor %}</tbody>
+  </table></div>
+  <div class="scroll"><table>
+    <thead><tr><th>Time</th><th>Dyad</th><th>Provider</th><th class="r">In</th><th class="r">Out</th><th class="r">ms</th><th>Result</th></tr></thead>
+    <tbody>{% for c in calls %}<tr><td class="num">{{ c.ts }}</td><td>{{ c.dyad }}</td><td>{{ c.provider }} {{ c.model or "" }}</td>
+      <td class="r num">{{ c.tokens_in or "–" }}</td><td class="r num">{{ c.tokens_out or "–" }}</td><td class="r num">{{ c.latency_ms or "–" }}</td>
+      <td>{% if c.ok %}<span class="ok">ok</span>{% else %}<span class="stale">{{ c.error }}</span>{% endif %}</td></tr>{% endfor %}</tbody>
+  </table></div>
+
+  <h2>Recent forecasts</h2>
+  <div class="scroll"><table>
+    <thead><tr><th>Made</th><th>Dyad</th><th>Provider</th><th class="r">7 / 30 / 90</th><th class="r">Statistics alone</th><th>Status</th></tr></thead>
+    <tbody>{% for f in forecasts %}<tr><td class="num">{{ f.made_at }}</td><td>{{ f.dyad }}</td><td>{{ f.provider }}</td>
+      <td class="r num">{{ "%.2f / %.2f / %.2f"|format(f.p7, f.p30, f.p90) }}</td>
+      <td class="r num">{{ "%.2f / %.2f / %.2f"|format(f.baseline_p7, f.baseline_p30, f.baseline_p90) }}</td><td>{{ f.status }}</td></tr>
+    {% else %}<tr><td colspan="6" class="muted">No forecasts yet.</td></tr>{% endfor %}</tbody>
+  </table></div>
+</main>
+{% endblock %}

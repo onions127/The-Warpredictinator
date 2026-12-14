@@ -1,0 +1,67 @@
+# Watched countries and dyads. Adding a dyad = adding entries here; no code change.
+# cameo: GDELT/CAMEO actor country code. advisory: US State Dept travel-advisory code (FIPS-style).
+# bbox: [lat_min, lon_min, lat_max, lon_max] for OpenSky airborne counts (approximate).
+# terms: case-insensitive regexes matched against RSS headlines.
+
+countries:
+  IRN:
+    name: Iran
+    cameo: IRN
+    advisory: IR
+    bbox: [25.0, 44.0, 39.8, 63.3]
+    terms: ['\biran', 'tehran', '\birgc\b', 'khamenei', 'revolutionary guard']
+  ISR:
+    name: Israel
+    cameo: ISR
+    advisory: IS
+    bbox: [29.5, 34.2, 33.3, 35.9]
+    terms: ['\bisrael', '\bidf\b', 'netanyahu', 'tel aviv']
+  USA:
+    name: United States
+    short: US
+    cameo: USA
+    advisory: null
+    bbox: null
+    terms: ['(?-i:\bU\.?S\.?\b)', 'united states', 'pentagon', 'centcom', '\bamerican']
+
+dyads:
+  IRN-ISR:
+    a: IRN
+    b: ISR
+    wiki: ['Iran–Israel_relations', 'Iran–Israel_proxy_conflict', 'Islamic_Revolutionary_Guard_Corps']
+    polymarket:
+      # yes = ceasefire holds, so P(strike before end date) ~ 1 - yes
+      - {slug: israel-x-iran-ceasefire-continues-through-january-31-2027, invert: true}
+  IRN-USA:
+    a: IRN
+    b: USA
+    wiki: ['Iran–United_States_relations', 'Strait_of_Hormuz', 'Islamic_Revolutionary_Guard_Corps']
+    polymarket: []
+
+# Travel advisories tracked (one adv_<code> signal per country; all of them go to the AI digest).
+advisory_watch: [IR, IS, IZ, LE, JO, KU, BA, QA, AE, SA]
+
+opensky:
+  region: [12.0, 25.0, 42.0, 65.0]   # one call/hour covers every bbox above (~4 credits)
+  # Heuristic: callsign prefixes often used by US tanker/airlift/ISR flights.
+  mil_prefixes: [RCH, QID, ETHYL, PACK, JAKE, FORTE, HOMER, NCHO, LAGR, DUKE, SNTRY]
+
+rss:
+  bbc: https://feeds.bbci.co.uk/news/world/middle_east/rss.xml
+  aljazeera: https://www.aljazeera.com/xml/rss/all.xml
+  timesofisrael: https://www.timesofisrael.com/feed/
+  jpost: https://www.jpost.com/rss/rssfeedsfrontpage.aspx
+
+forecast:
+  times: ['08:00', '20:00']        # Asia/Jerusalem
+  every_6h_if_p7: 0.25
+  every_4h_if_p7: 0.50
+  every_4h_if_strike_within_h: 48
+
+llm:
+  provider_order: [gemini, ollama, none]
+  gemini_model: gemini-3.8-flash
+  ollama_model: qwen3:8b
+  max_input_tokens: 2000
+  max_output_tokens: 600
+  timeout_s: 60

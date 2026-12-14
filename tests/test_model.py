@@ -1,0 +1,202 @@
+from datetime import date
+import numpy as np
+import pandas as pd
+import pytest
+
+from osint import db, features, labels, model
+
+
+def test_targets_look_forward_only_and_censor_the_end():
+    idx = pd.date_range("2026-01-01", periods=12)
+    y = labels.targets(idx, ["2026-01-05"], 3)
+    assert list(y[:6]) == [0, 1, 1, 1, 0, 0]  # 1 Jan: (2..4] no; 2-4 Jan: yes; the strike day itself: no
+    assert y[-3:].isna().all()               # window runs past the data: unknown, not 0
+
+
+def test_days_since_uses_only_earlier_strikes():
+    idx = pd.date_range("2026-01-01", periods=4)
+    ds = labels.days_since(idx, ["2026-01-02"], cap=99)
+    assert list(ds) == [99, 99, 1, 2]
+
+
+def test_expand_rejects_reversed_range():
+    with pytest.raises(ValueError):
+        labels.expand([{"date_start": "2026-01-02", "date_end": "2026-01-01", "dyad": "X", "attacker": "",
+                        "target": "", "kind": "", "description": "", "citations": ""}])
+
+
+def test_label_csv_is_valid():
+    rows = labels.load()
+    assert all(r["citations"].startswith("http") for r in rows)
+    assert {r["kind"] for r in rows} <= {"direct", "proxy-major"}
+    assert "2025-06-13" in labels.strike_dates(rows, "IRN-ISR")
+
+
+def test_zscore_flags_a_spike_and_handles_flat_history():
+    x = pd.Series([1.0] * 120 + [10.0] * 7)
+    z = features._z(x)
+    assert z.iloc[-1] == 10 or np.isnan(z.iloc[-1])  # flat baseline: std 0 -> NaN, never inf
+    noisy = pd.Series(np.random.default_rng(0).poisson(5, 200).astype(float))
+    noisy.iloc[-7:] += 20
+    assert features._z(noisy).iloc[-1] > 3
+
+
+def _synthetic(dyad="IND-PAK"):
+    # q4 rises in the 7 days before each strike; otherwise noise
+    con = db.connect(":memory:")
+    idx = pd.date_range("2016-01-01", "2026-06-30")
+    rng = np.random.default_rng(1)
+    strikes = [d.date().isoformat() for d in idx[200::180]]
+    q4 = rng.poisson(3, len(idx)).astype(float)
+    for s in pd.to_datetime(strikes):
+        q4[(idx > s - pd.Timedelta(days=8)) & (idx < s)] += 25
+    rows = [(d.date().isoformat(), dyad, "g1_ab_n_q4", v) for d, v in zip(idx, q4)]
+    rows += [(d.date().isoformat(), dyad, "g1_ab_n_all", 50.0) for d in idx]
+    db.put_signals(con, rows)
+    f = features.build(con, dyad, strikes, idx[0], idx[-1])
+    return features.with_targets(f, strikes), strikes
+
+
+def test_backtest_beats_base_rate_on_a_learnable_signal():
+    f, _ = _synthetic()
+    bt = model.backtest(f.dropna(subset=["z_q4"]), test_start="2022-01-01", horizons=(7,))
+    s = model.score(bt).set_index("regime")
+    assert s.loc["all", "skill"] > 0.1
+
+
+def test_forecast_is_monotone_and_window_is_valid():
+    f, _ = _synthetic()
+    today = f.index[-1]
+    out = model.forecast_now(f.dropna(subset=["z_q4"]), today)["IND-PAK"]
+    assert 0 <= out["p7"] <= out["p30"] <= out["p90"] <= 1
+    a, b = model.window(out["p7"], out["p30"], out["p90"], today)
+    assert a <= b
+
+
+def test_too_few_events_falls_back_to_base_rate():
+    train = pd.DataFrame({k: [0.0] * 10 for k in features.FEATURES} | {"y7": [0] * 9 + [1]})
+    assert model.fit(train, 7) == pytest.approx(0.1)
+
+
+def test_recent_count_uses_only_earlier_strikes_in_window():
+    idx = pd.date_range("2024-01-01", "2024-03-01")
+    st = [date(2024, 1, 5), date(2024, 1, 10), date(2024, 2, 20)]
+    c = labels.recent_count(idx, st, 30)
+    assert c[pd.Timestamp("2024-01-05")] == 0      # the strike day itself is not yet known that morning
+    assert c[pd.Timestamp("2024-01-11")] == 2
+    assert c[pd.Timestamp("2024-02-05")] == 1      # 5 Jan has left the 30-day window, 10 Jan has not
+    assert c[pd.Timestamp("2024-02-21")] == 1
+
+
+def test_deesc_since_strike_counts_from_strike_day_through_yesterday():
+    idx = pd.date_range("2024-01-01", periods=10)
+    deesc = pd.Series([5, 0, 0, 1, 2, 0, 3, 0, 0, 0], index=idx, dtype=float)
+    ds = labels.days_since(idx, [date(2024, 1, 3)])              # strike on 3 Jan
+    out = features.deesc_since_strike(deesc.cumsum(), ds)
+    assert out[pd.Timestamp("2024-01-03")] == 0                  # strike not known yet: ds is the cap -> 0
+    assert out[pd.Timestamp("2024-01-06")] == 3                  # 3,4,5 Jan = 0 + 1 + 2
+    assert out[pd.Timestamp("2024-01-10")] == 6                  # the 5 before the strike never count
+
+
+def test_gdelt_outage_days_are_unknown_not_zero(tmp_path):
+    con = db.connect(tmp_path / "t.db")
+    for d in ("20250101", "20250102", "20250105"):           # 3 and 4 Jan: no daily file exists
+        con.execute("INSERT INTO gdelt_seen VALUES(?, '')", (f"https://data.gdeltproject.org/events/{d}.export.CSV.zip",))
+    idx = pd.date_range("2024-12-30", "2025-01-07")
+    out = features.gdelt_outages(con, idx)
+    # gaps and the not-yet-published tail are unknown; days before the first file are not outages
+    assert list(out.strftime("%m-%d")) == ["01-03", "01-04", "01-06", "01-07"]
+
+
+def _steady(con, dyad, days, skip=()):
+    rng = np.random.default_rng(2)
+    rows, seen = [], []
+    for d, v in zip(days, rng.poisson(20, len(days)).astype(float)):
+        if d in skip:
+            continue
+        rows += [(d.date().isoformat(), dyad, "g1_ab_n_q4", v), (d.date().isoformat(), dyad, "g1_ab_n_all", 100.0)]
+        seen.append((f"https://data.gdeltproject.org/events/{d:%Y%m%d}.export.CSV.zip", ""))
+    db.put_signals(con, rows)
+    con.executemany("INSERT INTO gdelt_seen VALUES(?,?)", seen)
+
+
+def test_unpublished_yesterday_does_not_read_as_zero_news():
+    days = pd.date_range("2026-01-01", "2026-06-30")
+    full, late = db.connect(":memory:"), db.connect(":memory:")
+    _steady(full, "X", days)
+    _steady(late, "X", days, skip={days[-1]})                # yesterday's file not published yet
+    z = lambda c: features.build(c, "X", [], days[0], days[-1] + pd.Timedelta(days=1))["z_q4"].iloc[-1]
+    assert abs(z(late) - z(full)) < 1.0                       # zero-filling drops it by several SD
+
+
+def test_row_t_sees_data_only_through_t_minus_1():
+    days = pd.date_range("2026-01-01", "2026-06-30")
+    base, spiked = db.connect(":memory:"), db.connect(":memory:")
+    _steady(base, "X", days)
+    _steady(spiked, "X", days)
+    d = days[150]
+    db.put_signals(spiked, [(d.date().isoformat(), "X", "g1_ab_n_q4", 500.0)], add=True)
+    fb, fs = (features.build(c, "X", [], days[0], days[-1]) for c in (base, spiked))
+    assert fs.loc[d, "z_q4"] == fb.loc[d, "z_q4"]             # the spike on day d is invisible on row d
+    assert fs.loc[d + pd.Timedelta(days=1), "z_q4"] > fb.loc[d + pd.Timedelta(days=1), "z_q4"] + 1
+
+
+def test_brent_change_uses_only_prices_published_by_then():
+    days = pd.date_range("2026-01-01", "2026-03-31")
+    con = db.connect(":memory:")
+    _steady(con, "X", days)
+    jump = pd.Timestamp("2026-02-10")
+    db.put_signals(con, [(d.date().isoformat(), "ALL", "brent", 100.0 if d < jump else 130.0) for d in days])
+    f = features.build(con, "X", [], days[0], days[-1])
+    week = f.loc[jump:jump + pd.Timedelta(days=7), "brent_chg5"]
+    assert (week == 0).all()                                  # EIA posts prices ~a week late
+    assert f.loc[jump + pd.Timedelta(days=12), "brent_chg5"] > 0.2
+
+
+def test_walk_forward_trains_only_on_closed_label_windows(monkeypatch):
+    f, _ = _synthetic()
+    seen, real_fit, real_predict = [], model.fit, model.predict
+    last = {}
+    monkeypatch.setattr(model, "fit", lambda train, h: (last.update(train_max=train.index.max(), h=h), real_fit(train, h))[1])
+    monkeypatch.setattr(model, "predict", lambda m, X: (seen.append((last["train_max"], last["h"], X.index.min())),
+                                                         real_predict(m, X))[1])
+    model.backtest(f.dropna(subset=["z_q4"]), test_start="2025-01-01", horizons=(7, 30))
+    assert seen and all(tmax + pd.Timedelta(days=h) < tmin for tmax, h, tmin in seen)
+
+
+def test_baseline_fallback_writes_a_full_row_and_skips_dyads_without_data(monkeypatch):
+    import json
+    from osint import config, pipeline
+    days = pd.date_range("2025-01-01", "2026-06-30")
+    strikes = [d.date().isoformat() for d in days[120::90]]
+    con = db.connect(":memory:")
+    _steady(con, "IRN-ISR", days)                             # IRN-USA in the config has no data at all
+    rows = [{"date_start": s, "date_end": s, "dyad": "IRN-ISR", "attacker": "ISR", "target": "IRN", "kind": "air",
+             "description": "test", "citations": "x"} for s in strikes]
+    monkeypatch.setattr(pipeline.labels, "load", lambda: rows)
+    monkeypatch.setattr(pipeline, "today", lambda: pd.Timestamp("2026-06-30"))
+    monkeypatch.setattr(pipeline, "START", "2025-01-01")
+    made = pipeline.run_forecast(con, config.load(config.ROOT / "config" / "test_dyads.yaml"), order=["none"])
+    assert [m[0] for m in made] == ["IRN-ISR"]
+    r = con.execute("SELECT * FROM forecasts").fetchone()
+    assert r["provider"] == "baseline" and r["p7"] == r["baseline_p7"] <= r["p30"] <= r["p90"]
+    assert r["window_start"] > "2026-06-30" and json.loads(r["drivers"]) and json.loads(r["changes"])
+
+
+# Regression: ISSUE-002/003/004 — CLI tracebacks on a fresh DB, a typo'd source, a test window with no outcomes
+# Found by /qa on 2026-12-14
+# Report: .gstack/qa-reports/qa-report-osint-dashboard-2026-12-14.md
+def test_cli_explains_instead_of_crashing(tmp_path, monkeypatch, capsys):
+    from osint.__main__ import main
+    monkeypatch.setenv("OSINT_DB", str(tmp_path / "fresh.db"))
+    for argv in (["features"], ["forecast", "--provider", "none"], ["collect", "--only", "nosuchsource"]):
+        assert main(argv) != 0, argv
+        err = capsys.readouterr().err
+        assert "Traceback" not in err and ("history" in err or "nosuchsource" in err), (argv, err)
+
+
+def test_backtest_after_the_last_known_outcome_says_so():
+    f, _ = _synthetic()
+    f["dyad"] = "IND-PAK"
+    with pytest.raises(model.NoData, match="2030-01-01"):
+        model.backtest(f, "2030-01-01")

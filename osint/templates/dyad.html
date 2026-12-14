@@ -1,0 +1,111 @@
+{% extends "base.html" %}
+{% block title %}{{ dyad.label }} · OSINT Iran{% endblock %}
+{% block body %}
+<main class="page">
+  {% if f %}
+  {% set r30 = f.rows[1] %}
+  {% set n = (r30.p * 100)|round|int %}
+  {% set nb = (r30.b * 100)|round|int %}
+  <p class="regime">
+    <span class="badge{% if regime.active %} active{% endif %}">{{ "Active" if regime.active else "Quiet" }}</span>
+    <span class="muted">{% if regime.days_since is none %}No direct strike on record{% elif regime.days_since == 0 %}Direct strike today{% else %}Last direct strike {{ regime.days_since }} day{{ "" if regime.days_since == 1 else "s" }} ago{% endif %}</span>
+  </p>
+
+  <section class="hero" aria-labelledby="q">
+    <div class="dots" role="img" aria-label="{{ n }} of 100 dots filled; the outlined dot marks {{ nb }}, the statistics-only estimate">
+      {%- for i in range(100) %}<i class="{% if i < n %}on{% endif %}{% if i == nb - 1 %} bo{% endif %}"></i>{% endfor -%}
+    </div>
+    <div>
+      <h1 id="q">About <b class="num">{{ n }} in 100</b> chance of a direct {{ dyad.label }} strike in the next 30&nbsp;days.</h1>
+      <p class="plain">
+        {%- if not f.ai %}This is the statistical estimate alone; the AI step did not run.
+        {%- elif n > nb + 1 %}A little above what the statistics alone say ({{ nb }} in 100, the outlined dot).
+        {%- elif n < nb - 1 %}A little below what the statistics alone say ({{ nb }} in 100, the outlined dot).
+        {%- else %}About the same as what the statistics alone say ({{ nb }} in 100, the outlined dot).{% endif %}
+        If one comes, the most likely time is <span class="num">{{ f.window }}</span>.
+        {% if f.confidence == "low" %}We are not very sure about this.{% elif f.confidence == "medium" %}We are moderately sure about this.{% else %}We are fairly sure about this.{% endif %}
+      </p>
+    </div>
+  </section>
+
+  <section class="windows" aria-label="All three time windows">
+    {% for r in f.rows %}
+    <div class="win{% if r.h == 30 %} cur{% endif %}">
+      <span class="h">Next {{ r.h }} days</span>
+      <span class="val num">{{ r.pct }}</span>
+      <span class="bl-text num">statistics alone {{ r.bpct }}</span>
+      <div class="scale" aria-hidden="true">
+        <span class="fill" style="width: {{ r.p * 100 }}%"></span>
+        <span class="bl" style="left: {{ r.b * 100 }}%"></span>
+        <span class="est" style="left: {{ r.p * 100 }}%"></span>
+      </div>
+    </div>
+    {% endfor %}
+  </section>
+  <p class="legend"><span><i class="k-est"></i>Estimate</span><span><i class="k-bl"></i>Statistics alone (no AI)</span></p>
+
+  <div class="more">
+    <details>
+      <summary>Why this number<span>{{ f.drivers|length }} reasons</span></summary>
+      <div>
+        <ul class="drivers">
+          {% for d in f.drivers %}
+          <li class="{{ d.direction }}">
+            <svg viewBox="0 0 14 14" aria-hidden="true">{% if d.direction == "up" %}<path d="M7 12V2M3 6l4-4 4 4"/>{% else %}<path d="M7 2v10M3 8l4 4 4-4"/>{% endif %}</svg>
+            <div><span class="visually-hidden">{{ "Raises" if d.direction == "up" else "Lowers" }} the chance: </span>{{ d.note }}<br><code>{{ d.field }}</code></div>
+          </li>
+          {% endfor %}
+        </ul>
+      </div>
+    </details>
+    <details>
+      <summary>What would change it</summary>
+      <div><ul class="changes">{% for c in f.changes %}<li>{{ c }}</li>{% endfor %}</ul></div>
+    </details>
+    <details>
+      <summary>The past year<span>30-day chance</span></summary>
+      <div class="wide">{{ series|safe }}<p class="small">{% if series_points is defined and series_points < 2 %}Builds up as forecasts are made: one point per day. {% endif %}Ticks under the axis mark recorded strike days.</p></div>
+    </details>
+    <details>
+      <summary>Is this any good?<span>{{ score.short }}</span></summary>
+      <div>
+        <p class="small">{{ score.text }}</p>
+        <div class="scroll">
+        <table>
+          <thead><tr><th>Made</th><th class="r">7 days</th><th>What happened</th><th class="r">Score</th></tr></thead>
+          <tbody>
+          {% for r in log %}
+          <tr><td class="num">{{ r.made }}</td><td class="r num">{{ r.pct }}</td>
+            <td>{% if r.outcome == "strike" %}<span class="hit">Strike</span>{% elif r.outcome == "none" %}None{% else %}<span class="muted">Open until {{ r.closes }}</span>{% endif %}</td>
+            <td class="r num">{{ r.brier if r.brier is not none else "–" }}</td></tr>
+          {% else %}
+          <tr><td colspan="4" class="muted">No forecasts scored yet.</td></tr>
+          {% endfor %}
+          </tbody>
+        </table>
+        </div>
+        <p class="small">Score is the Brier score: 0 is perfect, lower is better.</p>
+      </div>
+    </details>
+    <details>
+      <summary>Sources<span>{% set stale = freshness|rejectattr("ok")|list|length %}{{ stale ~ " lagging" if stale else "all fresh" }}</span></summary>
+      <div>
+        <table><tbody>
+        {% for s in freshness %}
+        <tr><td>{{ s.name }}</td><td class="num">{{ s.age }}</td><td class="r">{% if s.ok %}<span class="ok">OK</span>{% else %}<span class="stale">{{ s.status }}</span>{% endif %}</td></tr>
+        {% endfor %}
+        </tbody></table>
+        <p class="small">Made {{ f.made }} · {{ f.by }}</p>
+      </div>
+    </details>
+    <details>
+      <summary>How this works</summary>
+      <div><p>Plain code counts public data. A statistical model turns news events, Wikipedia reading, the oil price and past strikes into the outlined dot. Travel advisories, air traffic and headlines go only to the AI step. One AI step then reads all of these and may move the number, saying why. If the AI is unavailable or gives a bad answer, the statistical number is shown. <a href="/methodology">Full method</a></p></div>
+    </details>
+  </div>
+  {% else %}
+  <h1>Chance of a direct {{ dyad.label }} strike</h1>
+  <p class="muted">No forecast yet. The model needs about three months of news history for this pair before its first forecast.</p>
+  {% endif %}
+</main>
+{% endblock %}

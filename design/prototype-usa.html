@@ -1,0 +1,327 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Iran–US · OSINT Iran</title>
+<meta name="robots" content="noindex">
+<style>/* One stylesheet. A reading on a scale, not a headline number. */
+:root {
+  --ground: #eef1f0;
+  --panel: #f8faf9;
+  --ink: #142023;
+  --ink-2: #44555a;
+  --ink-3: #5f6f73;
+  --rule: #c9d2d1;
+  --rule-2: #dde3e2;
+  --signal: #b4471b;       /* the estimate */
+  --signal-soft: #f3dfd4;
+  --base: #142023;         /* the statistical baseline */
+  --ok: #2f6b4f;
+  --stale: #8a5a00;
+  --font: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --space: 8px;
+  color-scheme: light dark;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --ground: #101719; --panel: #162023; --ink: #e4ebea; --ink-2: #aab8b7; --ink-3: #8d9d9c;
+    --rule: #2f3d40; --rule-2: #22302f; --signal: #ef8a5a; --signal-soft: #3a2419; --base: #e4ebea;
+    --ok: #7cc4a0; --stale: #e0b25c;
+  }
+}
+
+* { box-sizing: border-box; }
+html { background: var(--ground); color: var(--ink); font: 16px/1.5 var(--font); -webkit-text-size-adjust: 100%; }
+body { margin: 0; }
+::selection { background: var(--signal-soft); color: var(--ink); }
+a { color: inherit; text-underline-offset: 3px; text-decoration-color: var(--rule); }
+a:hover { text-decoration-color: var(--signal); }
+:focus-visible { outline: 2px solid var(--signal); outline-offset: 2px; border-radius: 2px; }
+.num { font-variant-numeric: tabular-nums; }
+
+.wrap { max-width: 1120px; margin: 0 auto; padding: calc(var(--space) * 2); }
+
+/* top bar: dyad switch + standing disclaimer */
+.top { display: flex; flex-wrap: wrap; gap: var(--space) calc(var(--space) * 3); align-items: baseline;
+  border-bottom: 1px solid var(--rule); padding-bottom: calc(var(--space) * 1.5); }
+.brand { font-weight: 650; letter-spacing: -0.01em; text-decoration: none; }
+.dyads { display: flex; gap: calc(var(--space) * 2); }
+.dyads a { text-decoration: none; color: var(--ink-2); padding: 2px 0; border-bottom: 2px solid transparent; }
+.dyads a[aria-current="page"] { color: var(--ink); border-color: var(--signal); }
+.top .note { margin-left: auto; color: var(--ink-3); font-size: 0.8125rem; }
+
+/* layout: one calm column */
+.page { max-width: 880px; margin: calc(var(--space) * 3) auto 0; }
+h1 { font-size: clamp(1.625rem, 1.1rem + 2.2vw, 2.625rem); line-height: 1.15; letter-spacing: -0.025em;
+  font-weight: 650; margin: 0; text-wrap: balance; }
+h1 b { color: var(--signal); font-weight: 700; }
+h2 { font-size: 1rem; font-weight: 650; margin: 0 0 var(--space); }
+p { margin: 0; }
+.muted { color: var(--ink-2); }
+.small { font-size: 0.8125rem; color: var(--ink-3); }
+
+/* regime line */
+.regime { display: flex; gap: var(--space); align-items: baseline; flex-wrap: wrap; }
+.badge { font-size: 0.75rem; font-weight: 650; letter-spacing: 0.04em; text-transform: uppercase;
+  padding: 2px 8px; border-radius: 3px; border: 1px solid var(--rule); color: var(--ink-2); }
+.badge.active { background: var(--signal); border-color: var(--signal); color: #fff; }
+
+/* hero: 100 dots + the plain sentence */
+.hero { display: grid; grid-template-columns: 220px 1fr; gap: calc(var(--space) * 4); align-items: center;
+  margin-top: calc(var(--space) * 3); }
+.dots { display: grid; grid-template-columns: repeat(10, 1fr); gap: 4px; width: 100%; }
+.dots i { aspect-ratio: 1; border-radius: 50%; background: var(--rule-2); }
+.dots i.on { background: var(--signal); }
+.dots i.bo { outline: 2px solid var(--base); outline-offset: 1px; }
+.plain { margin-top: calc(var(--space) * 1.5); font-size: 1.0625rem; color: var(--ink-2); max-width: 60ch; }
+@media (max-width: 640px) {
+  .hero { grid-template-columns: 1fr; gap: calc(var(--space) * 2.5); }
+  .dots { max-width: 180px; }
+}
+
+/* the three windows, smaller: number + ruler against a shared 0-100% axis */
+.windows { display: grid; grid-template-columns: repeat(3, 1fr); gap: calc(var(--space) * 3);
+  margin-top: calc(var(--space) * 4); padding-top: calc(var(--space) * 2); border-top: 1px solid var(--rule); }
+.win { display: grid; grid-template-columns: auto 1fr; column-gap: calc(var(--space) * 1.5); align-items: baseline; }
+.win .h { grid-column: 1 / -1; font-size: 0.875rem; color: var(--ink-2); }
+.win.cur .h { color: var(--ink); font-weight: 600; }
+.win .val { font-size: 1.75rem; font-weight: 700; letter-spacing: -0.03em; line-height: 1.2; }
+.win .bl-text { font-size: 0.8125rem; color: var(--ink-3); }
+.win .scale { grid-column: 1 / -1; }
+@media (max-width: 640px) { .windows { grid-template-columns: 1fr; gap: calc(var(--space) * 1.5); } }
+.scale { position: relative; height: 24px; }
+.scale::before { content: ""; position: absolute; left: 0; right: 0; top: 50%; height: 2px; background: var(--rule); }
+.scale .fill { position: absolute; left: 0; top: calc(50% - 3px); height: 6px; background: var(--signal-soft); border-radius: 3px; }
+.scale .est { position: absolute; top: 2px; width: 4px; height: 20px; margin-left: -2px; background: var(--signal); border-radius: 2px; }
+.scale .bl { position: absolute; top: 5px; width: 10px; height: 14px; margin-left: -5px; border: 2px solid var(--base);
+  border-radius: 2px; background: transparent; }
+.legend { display: flex; gap: calc(var(--space) * 2); flex-wrap: wrap; margin-top: var(--space); font-size: 0.8125rem; color: var(--ink-2); }
+.legend i { display: inline-block; vertical-align: -2px; margin-right: 6px; }
+.legend .k-est { width: 4px; height: 14px; background: var(--signal); border-radius: 2px; }
+.legend .k-bl { width: 10px; height: 12px; border: 2px solid var(--base); border-radius: 2px; }
+
+/* long text, closed until asked for */
+.more { margin-top: calc(var(--space) * 5); border-top: 1px solid var(--rule); }
+details { border-bottom: 1px solid var(--rule); }
+summary { cursor: pointer; list-style: none; display: flex; align-items: center; gap: var(--space);
+  padding: calc(var(--space) * 1.75) 0; font-weight: 600; min-height: 44px; }
+summary::-webkit-details-marker { display: none; }
+summary span { margin-left: auto; font-weight: 400; font-size: 0.875rem; color: var(--ink-3); }
+summary::after { content: ""; width: 8px; height: 8px; margin: 0 4px 4px 8px; border-right: 2px solid var(--ink-3);
+  border-bottom: 2px solid var(--ink-3); transform: rotate(45deg); transition: transform 0.2s ease-out; }
+summary:not(:has(span))::after { margin-left: auto; }
+details[open] summary::after { transform: rotate(-135deg); margin-bottom: -4px; }
+details > div { padding: 0 0 calc(var(--space) * 2.5); max-width: 68ch; }
+details > div.wide { max-width: none; }
+details > div > * + * { margin-top: var(--space); }
+@media (prefers-reduced-motion: reduce) { summary::after { transition: none; } }
+
+/* drivers */
+.drivers { list-style: none; margin: 0; padding: 0; }
+.drivers li { display: grid; grid-template-columns: 1.25rem 1fr; gap: var(--space); padding: var(--space) 0; border-bottom: 1px solid var(--rule-2); }
+.drivers svg { width: 14px; height: 14px; margin-top: 5px; stroke: var(--ink-2); fill: none; stroke-width: 2; }
+.drivers .up svg { stroke: var(--signal); }
+.drivers code { font: 0.75rem/1.4 ui-monospace, "Cascadia Mono", Consolas, monospace; color: var(--ink-3); }
+.changes { margin: 0; padding-left: 1.1rem; }
+.changes li { padding: 2px 0; }
+
+/* chart */
+.series { width: 100%; height: auto; display: block; }
+.series .grid { stroke: var(--rule-2); stroke-width: 1; }
+.series .axis { fill: var(--ink-3); font-size: 10px; font-family: var(--font); }
+.series .line { fill: none; stroke: var(--signal); stroke-width: 2; stroke-linejoin: round; }
+.series .now { fill: var(--signal); }
+.series .strike { stroke: var(--ink); stroke-width: 2; }
+
+/* tables */
+table { width: 100%; border-collapse: collapse; font-size: 0.875rem; font-variant-numeric: tabular-nums; }
+th { text-align: left; font-weight: 600; color: var(--ink-2); border-bottom: 1px solid var(--rule); padding: 6px 8px 6px 0; }
+td { border-bottom: 1px solid var(--rule-2); padding: 7px 8px 7px 0; vertical-align: top; }
+td.r, th.r { text-align: right; }
+.hit { color: var(--signal); font-weight: 600; }
+.ok { color: var(--ok); }
+.stale { color: var(--stale); font-weight: 600; }
+.scroll { overflow-x: auto; }
+
+.panel { background: var(--panel); border: 1px solid var(--rule-2); border-radius: 6px; padding: calc(var(--space) * 2); }
+footer { margin-top: calc(var(--space) * 6); padding-top: calc(var(--space) * 2); border-top: 1px solid var(--rule);
+  color: var(--ink-3); font-size: 0.8125rem; }
+footer p + p { margin-top: 6px; }
+.sample { background: var(--signal-soft); color: var(--ink); text-align: center; font-size: 0.8125rem; padding: 6px; }
+.visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+</style>
+</head>
+<body>
+<div class="sample">Sample data for design review. Not a forecast.</div>
+<div class="wrap">
+  <header class="top">
+    <a class="brand" href="/">OSINT Iran</a>
+    <nav class="dyads" aria-label="Dyads">
+      <a href="/dyad/IRN-ISR">Iran–Israel</a><a href="/dyad/IRN-USA" aria-current="page">Iran–US</a>
+    </nav>
+    <p class="note">Statistical estimates, not predictions. <a href="/methodology">How this works</a></p>
+  </header>
+  
+<main class="page">
+  
+  
+  
+  
+  <p class="regime">
+    <span class="badge active">Active</span>
+    <span class="muted">Direct strike today</span>
+  </p>
+
+  <section class="hero" aria-labelledby="q">
+    <div class="dots" role="img" aria-label="81 of 100 dots filled; the outlined dot marks 77, the statistics-only estimate"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on bo"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i></div>
+    <div>
+      <h1 id="q">About <b class="num">81 in 100</b> chance of a direct Iran–US strike in the next 30&nbsp;days.</h1>
+      <p class="plain">A little above what the statistics alone say (77 in 100, the outlined dot).
+        If one comes, the most likely time is <span class="num">15 to 21 Dec</span>.
+        We are moderately sure about this.
+      </p>
+    </div>
+  </section>
+
+  <section class="windows" aria-label="All three time windows">
+    
+    <div class="win">
+      <span class="h">Next 7 days</span>
+      <span class="val num">58%</span>
+      <span class="bl-text num">statistics alone 51%</span>
+      <div class="scale" aria-hidden="true">
+        <span class="fill" style="width: 57.99999999999999%"></span>
+        <span class="bl" style="left: 51.0%"></span>
+        <span class="est" style="left: 57.99999999999999%"></span>
+      </div>
+    </div>
+    
+    <div class="win cur">
+      <span class="h">Next 30 days</span>
+      <span class="val num">81%</span>
+      <span class="bl-text num">statistics alone 77%</span>
+      <div class="scale" aria-hidden="true">
+        <span class="fill" style="width: 81.0%"></span>
+        <span class="bl" style="left: 77.0%"></span>
+        <span class="est" style="left: 81.0%"></span>
+      </div>
+    </div>
+    
+    <div class="win">
+      <span class="h">Next 90 days</span>
+      <span class="val num">92%</span>
+      <span class="bl-text num">statistics alone 90%</span>
+      <div class="scale" aria-hidden="true">
+        <span class="fill" style="width: 92.0%"></span>
+        <span class="bl" style="left: 90.0%"></span>
+        <span class="est" style="left: 92.0%"></span>
+      </div>
+    </div>
+    
+  </section>
+  <p class="legend"><span><i class="k-est"></i>Estimate</span><span><i class="k-bl"></i>Statistics alone (no AI)</span></p>
+
+  <div class="more">
+    <details>
+      <summary>Why this number<span>3 reasons</span></summary>
+      <div>
+        <ul class="drivers">
+          
+          <li class="up">
+            <svg viewBox="0 0 14 14" aria-hidden="true"><path d="M7 12V2M3 6l4-4 4 4"/></svg>
+            <div><span class="visually-hidden">Raises the chance: </span>Material-conflict events between the two states are 2.4 standard deviations above their 90-day norm.<br><code>gdelt_daily.z_q4</code></div>
+          </li>
+          
+          <li class="up">
+            <svg viewBox="0 0 14 14" aria-hidden="true"><path d="M7 12V2M3 6l4-4 4 4"/></svg>
+            <div><span class="visually-hidden">Raises the chance: </span>Threat statements in the last 24 hours run at 1.8× the daily average.<br><code>gdelt_live.n_r13.ratio</code></div>
+          </li>
+          
+          <li class="down">
+            <svg viewBox="0 0 14 14" aria-hidden="true"><path d="M7 2v10M3 8l4 4 4-4"/></svg>
+            <div><span class="visually-hidden">Lowers the chance: </span>Six months without a direct strike; quiet spells tend to persist.<br><code>days_since_strike</code></div>
+          </li>
+          
+        </ul>
+      </div>
+    </details>
+    <details>
+      <summary>What would change it</summary>
+      <div><ul class="changes"><li>Israeli cabinet approval of strikes, or a US statement backing them</li><li>A drop in airborne traffic over Iran (airspace closing)</li><li>A direct strike on either side resets the regime to active</li></ul></div>
+    </details>
+    <details>
+      <summary>The past year<span>30-day chance</span></summary>
+      <div class="wide"><svg class="series" viewBox="0 0 640 180" role="img" aria-label="30-day probability over time"><line class="grid" x1="34" x2="632" y1="156.0" y2="156.0"/><text class="axis" x="28" y="159.5" text-anchor="end">0%</text><line class="grid" x1="34" x2="632" y1="119.5" y2="119.5"/><text class="axis" x="28" y="123.0" text-anchor="end">25%</text><line class="grid" x1="34" x2="632" y1="83.0" y2="83.0"/><text class="axis" x="28" y="86.5" text-anchor="end">50%</text><line class="grid" x1="34" x2="632" y1="46.5" y2="46.5"/><text class="axis" x="28" y="50.0" text-anchor="end">75%</text><line class="grid" x1="34" x2="632" y1="10.0" y2="10.0"/><text class="axis" x="28" y="13.5" text-anchor="end">100%</text><text class="axis" x="63.5" y="174" text-anchor="middle">Jan 26</text><text class="axis" x="210.9" y="174" text-anchor="middle">Apr 26</text><text class="axis" x="360.0" y="174" text-anchor="middle">Jul 26</text><text class="axis" x="510.8" y="174" text-anchor="middle">Oct 26</text><line class="strike" x1="158.5" x2="158.5" y1="156" y2="161"/><line class="strike" x1="160.2" x2="160.2" y1="156" y2="161"/><line class="strike" x1="161.8" x2="161.8" y1="156" y2="161"/><line class="strike" x1="163.4" x2="163.4" y1="156" y2="161"/><line class="strike" x1="165.1" x2="165.1" y1="156" y2="161"/><line class="strike" x1="166.7" x2="166.7" y1="156" y2="161"/><line class="strike" x1="168.3" x2="168.3" y1="156" y2="161"/><line class="strike" x1="170.0" x2="170.0" y1="156" y2="161"/><line class="strike" x1="171.6" x2="171.6" y1="156" y2="161"/><line class="strike" x1="173.3" x2="173.3" y1="156" y2="161"/><line class="strike" x1="174.9" x2="174.9" y1="156" y2="161"/><line class="strike" x1="176.5" x2="176.5" y1="156" y2="161"/><line class="strike" x1="178.2" x2="178.2" y1="156" y2="161"/><line class="strike" x1="179.8" x2="179.8" y1="156" y2="161"/><line class="strike" x1="181.5" x2="181.5" y1="156" y2="161"/><line class="strike" x1="183.1" x2="183.1" y1="156" y2="161"/><line class="strike" x1="184.7" x2="184.7" y1="156" y2="161"/><line class="strike" x1="186.4" x2="186.4" y1="156" y2="161"/><line class="strike" x1="188.0" x2="188.0" y1="156" y2="161"/><line class="strike" x1="189.6" x2="189.6" y1="156" y2="161"/><line class="strike" x1="191.3" x2="191.3" y1="156" y2="161"/><line class="strike" x1="192.9" x2="192.9" y1="156" y2="161"/><line class="strike" x1="194.6" x2="194.6" y1="156" y2="161"/><line class="strike" x1="196.2" x2="196.2" y1="156" y2="161"/><line class="strike" x1="197.8" x2="197.8" y1="156" y2="161"/><line class="strike" x1="199.5" x2="199.5" y1="156" y2="161"/><line class="strike" x1="201.1" x2="201.1" y1="156" y2="161"/><line class="strike" x1="202.8" x2="202.8" y1="156" y2="161"/><line class="strike" x1="204.4" x2="204.4" y1="156" y2="161"/><line class="strike" x1="206.0" x2="206.0" y1="156" y2="161"/><line class="strike" x1="207.7" x2="207.7" y1="156" y2="161"/><line class="strike" x1="209.3" x2="209.3" y1="156" y2="161"/><line class="strike" x1="210.9" x2="210.9" y1="156" y2="161"/><line class="strike" x1="212.6" x2="212.6" y1="156" y2="161"/><line class="strike" x1="214.2" x2="214.2" y1="156" y2="161"/><line class="strike" x1="215.9" x2="215.9" y1="156" y2="161"/><line class="strike" x1="217.5" x2="217.5" y1="156" y2="161"/><line class="strike" x1="219.1" x2="219.1" y1="156" y2="161"/><line class="strike" x1="220.8" x2="220.8" y1="156" y2="161"/><line class="strike" x1="320.7" x2="320.7" y1="156" y2="161"/><line class="strike" x1="322.4" x2="322.4" y1="156" y2="161"/><path class="line" d="M34.0,129.7 L37.3,127.3 L40.6,125.1 L43.8,123.2 L47.1,121.6 L50.4,120.3 L53.7,119.5 L56.9,119.0 L60.2,118.6 L63.5,118.3 L66.8,118.0 L70.0,117.5 L73.3,116.8 L76.6,115.8 L79.9,114.7 L83.2,113.4 L86.4,112.2 L89.7,111.2 L93.0,110.5 L96.3,110.1 L99.5,110.3 L102.8,110.9 L106.1,111.9 L109.4,113.3 L112.6,114.9 L115.9,116.5 L119.2,118.0 L122.5,119.4 L125.7,120.5 L129.0,121.3 L132.3,122.0 L135.6,122.5 L138.9,123.1 L142.1,123.7 L145.4,124.6 L148.7,125.8 L152.0,127.4 L155.2,129.3 L158.5,73.1 L161.8,75.4 L165.1,77.7 L168.3,79.9 L171.6,81.8 L174.9,83.4 L178.2,84.5 L181.5,85.2 L184.7,85.5 L188.0,85.6 L191.3,85.6 L194.6,85.6 L197.8,85.7 L201.1,86.0 L204.4,86.5 L207.7,87.2 L210.9,88.0 L214.2,88.8 L217.5,89.5 L220.8,89.9 L224.0,89.9 L227.3,89.5 L230.6,88.6 L233.9,87.3 L237.2,85.7 L240.4,83.8 L243.7,81.9 L247.0,80.0 L250.3,78.3 L253.5,76.9 L256.8,75.7 L260.1,74.8 L263.4,132.5 L266.6,131.9 L269.9,131.2 L273.2,130.3 L276.5,129.2 L279.8,127.7 L283.0,126.0 L286.3,124.0 L289.6,121.8 L292.9,119.6 L296.1,117.6 L299.4,115.8 L302.7,114.4 L306.0,113.5 L309.2,113.0 L312.5,112.9 L315.8,113.1 L319.1,113.5 L322.4,113.9 L325.6,114.2 L328.9,114.4 L332.2,114.3 L335.5,114.1 L338.7,113.7 L342.0,113.3 L345.3,113.0 L348.6,112.9 L351.8,113.1 L355.1,113.8 L358.4,114.9 L361.7,116.4 L364.9,59.9 L368.2,62.0 L371.5,64.2 L374.8,66.3 L378.1,68.2 L381.3,69.9 L384.6,71.2 L387.9,72.3 L391.2,73.1 L394.4,73.7 L397.7,74.4 L401.0,75.1 L404.3,76.1 L407.5,77.4 L410.8,137.3 L414.1,139.0 L417.4,141.0 L420.7,142.9 L423.9,144.7 L427.2,146.2 L430.5,147.4 L433.8,148.1 L437.0,148.4 L440.3,148.2 L443.6,147.7 L446.9,146.9 L450.1,146.1 L453.4,145.3 L456.7,144.7 L460.0,144.3 L463.2,144.0 L466.5,144.0 L469.8,144.0 L473.1,144.0 L476.4,143.8 L479.6,143.4 L482.9,142.5 L486.2,141.3 L489.5,139.6 L492.7,137.6 L496.0,135.3 L499.3,133.0 L502.6,130.7 L505.8,128.6 L509.1,126.8 L512.4,125.4 L515.7,124.3 L519.0,123.5 L522.2,122.9 L525.5,122.3 L528.8,121.8 L532.1,121.1 L535.3,120.1 L538.6,118.9 L541.9,117.5 L545.2,115.9 L548.4,114.3 L551.7,112.8 L555.0,111.5 L558.3,110.6 L561.6,110.2 L564.8,110.2 L568.1,110.7 L571.4,111.5 L574.7,112.6 L577.9,113.9 L581.2,115.1 L584.5,116.2 L587.8,117.0 L591.0,117.7 L594.3,118.1 L597.6,118.4 L600.9,118.7 L604.1,119.1 L607.4,119.8 L610.7,120.7 L614.0,122.1 L617.3,123.8 L620.5,125.9 L623.8,128.2 L627.1,130.6 L630.4,132.9"/><circle class="now" cx="630.4" cy="132.9" r="3.5"/></svg><p class="small">Ticks under the axis mark recorded strike days.</p></div>
+    </details>
+    <details>
+      <summary>Is this any good?<span>slightly better than guessing</span></summary>
+      <div>
+        <p class="small">42 forecasts scored. Brier 0.071 vs 0.083 for the base rate (skill +0.14). Sample figures.</p>
+        <div class="scroll">
+        <table>
+          <thead><tr><th>Made</th><th class="r">7 days</th><th>What happened</th><th class="r">Score</th></tr></thead>
+          <tbody>
+          
+          <tr><td class="num">14 Dec 08:00</td><td class="r num">6%</td>
+            <td><span class="muted">Open until 21 Dec</span></td>
+            <td class="r num">–</td></tr>
+          
+          <tr><td class="num">13 Dec 20:00</td><td class="r num">7%</td>
+            <td><span class="muted">Open until 20 Dec</span></td>
+            <td class="r num">–</td></tr>
+          
+          <tr><td class="num">6 Dec 08:00</td><td class="r num">5%</td>
+            <td>None</td>
+            <td class="r num">0.003</td></tr>
+          
+          <tr><td class="num">2 Jun 08:00</td><td class="r num">31%</td>
+            <td><span class="hit">Strike</span></td>
+            <td class="r num">0.476</td></tr>
+          
+          <tr><td class="num">1 Jun 20:00</td><td class="r num">18%</td>
+            <td><span class="hit">Strike</span></td>
+            <td class="r num">0.672</td></tr>
+          
+          </tbody>
+        </table>
+        </div>
+        <p class="small">Score is the Brier score: 0 is perfect, lower is better.</p>
+      </div>
+    </details>
+    <details>
+      <summary>Sources<span>1 lagging</span></summary>
+      <div>
+        <table><tbody>
+        
+        <tr><td>GDELT events (15 min)</td><td class="num">11 min</td><td class="r"><span class="ok">OK</span></td></tr>
+        
+        <tr><td>Travel advisories</td><td class="num">5 h</td><td class="r"><span class="ok">OK</span></td></tr>
+        
+        <tr><td>OpenSky air traffic</td><td class="num">48 min</td><td class="r"><span class="ok">OK</span></td></tr>
+        
+        <tr><td>Brent (EIA)</td><td class="num">6 days</td><td class="r"><span class="stale">Lags at source</span></td></tr>
+        
+        <tr><td>Wikipedia pageviews</td><td class="num">1 day</td><td class="r"><span class="ok">OK</span></td></tr>
+        
+        <tr><td>News headlines</td><td class="num">42 min</td><td class="r"><span class="ok">OK</span></td></tr>
+        
+        </tbody></table>
+        <p class="small">Made 14 Dec 2026, 08:00 · Gemini, checked against baseline</p>
+      </div>
+    </details>
+    <details>
+      <summary>How this works</summary>
+      <div><p>Plain code counts public data: news events, travel advisories, air traffic, oil prices, Wikipedia reading. A statistical model turns those counts into the outlined dot. One AI step then reads the same counts and may move the number, saying why. If the AI is unavailable or gives a bad answer, the statistical number is shown. <a href="/methodology">Full method</a></p></div>
+    </details>
+  </div>
+  
+</main>
+
+  <footer>
+    <p>Probabilities are model estimates from public data and are often wrong. Do not use them for safety or travel decisions; follow official guidance.</p>
+    <p>Event data: <a href="https://www.gdeltproject.org/">The GDELT Project</a>. Conflict records: UCDP (CC BY 4.0). Prices: U.S. EIA. Pageviews: Wikimedia (CC0).</p>
+  </footer>
+</div>
+</body>
+</html>

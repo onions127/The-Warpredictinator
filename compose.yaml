@@ -1,0 +1,50 @@
+# osint-iran on the server. Web binds to 127.0.0.1 only; Tailscale Serve publishes it on the tailnet (see DEPLOY.md).
+name: osint-iran
+
+x-common: &common
+  image: osint-iran:${IMAGE_TAG:-current}
+  build: .
+  restart: unless-stopped
+  environment:
+    TZ: Asia/Jerusalem
+  volumes:
+    - ${DATA_DIR:-./data}:/data:ro       # web tiers only read; worker overrides with rw. SQLite on the SSD, never the NAS
+  read_only: true
+  tmpfs: [/tmp]
+  cap_drop: [ALL]
+  security_opt: ["no-new-privileges:true"]
+  logging:
+    driver: json-file
+    options: {max-size: "10m", max-file: "3"}
+
+services:
+  worker:                                 # collectors + forecasts + LLM. Never exposed.
+    <<: *common
+    command: ["python", "-m", "osint", "run"]
+    env_file: .env                        # LLM keys: worker only, the web tiers never call the LLM
+    volumes:
+      - ${DATA_DIR:-./data}:/data
+      - ./config:/app/config:ro           # strike_days.csv edits reach the model without a rebuild
+    mem_limit: 384m
+
+  web:                                    # private dashboard incl. /admin (read-only DB)
+    <<: *common
+    command: ["python", "-m", "osint", "serve", "--host", "0.0.0.0", "--port", "8000"]
+    ports: ["127.0.0.1:${WEB_PORT:-8090}:8000"]
+    mem_limit: 192m
+    healthcheck: &health
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/healthz', timeout=3)"]
+      interval: 60s
+      timeout: 5s
+      retries: 3
+
+  web-public:                             # Phase 2 only: read-only views, no admin. Off unless --profile public.
+    <<: *common
+    profiles: [public]
+    command: ["python", "-m", "osint", "serve", "--host", "0.0.0.0", "--port", "8000"]
+    environment:
+      TZ: Asia/Jerusalem
+      OSINT_PUBLIC: "1"
+    ports: ["127.0.0.1:${PUBLIC_PORT:-8091}:8000"]
+    mem_limit: 192m
+    healthcheck: *health

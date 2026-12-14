@@ -1,0 +1,17 @@
+.venv/
+__pycache__/
+*.pyc
+.env
+data/*.db
+data/*.db-*
+data/*.log
+data/reports/
+.pytest_cache/
+data-docker/
+
+# local-only notes (homelab specifics, internal logs)
+DEPLOY.local.md
+PROMPT.md
+PLAN.md
+progress.md
+.impeccable/

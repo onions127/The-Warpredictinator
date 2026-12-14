@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+{% block title %}How this works · OSINT Iran{% endblock %}
+{% block body %}
+<main class="page prose">
+  <h1>How this works</h1>
+  <p class="lede">This site estimates the chance of a direct military strike between {% for d in dyads %}{{ d.label }}{{ " and " if not loop.last else "" }}{% endfor %} in the next 7, 30 and 90 days. It is an estimate from public data, made by one person's hobby project. It is often wrong. Do not use it for safety or travel decisions; follow official guidance.</p>
+
+  <h2>What counts as a strike</h2>
+  <p>A day counts when one state's own forces strike the other state's territory, forces or ships, and the attack is confirmed or claimed by a state. Attacks by allied groups (for example Hezbollah or the Houthis) count only when they are attributed to Iran and kill three or more people. Every counted day is listed with sources in the project's records file.</p>
+
+  <h2>Where the data comes from</h2>
+  <ul>
+    <li><b>News events</b> from the GDELT Project: machine-coded reports of statements, threats and military action between countries, daily since 2015 and every 15 minutes now.</li>
+    <li><b>Travel advisories</b> from the US State Department.</li>
+    <li><b>Air traffic</b> over the region from OpenSky.</li>
+    <li><b>Brent oil price</b> from the US Energy Information Administration.</li>
+    <li><b>Wikipedia reading</b> of articles about each pair of countries.</li>
+    <li><b>News headlines</b> from a few major outlets, counted, not read.</li>
+  </ul>
+
+  <h2>How the number is made</h2>
+  <ol>
+    <li>Plain code counts each day's reports of military action and threats (GDELT), Wikipedia interest, the oil price and the record of past strikes, and compares the last week with the 90 days before it. Advisories, air traffic and headlines go only to the AI step.</li>
+    <li>A statistical model, trained on 2015 to now, turns those counts into a chance for each window. This is the <b>outlined dot</b> and the <b>“statistics alone”</b> number.</li>
+    <li>One AI step reads a short summary of the same counts (no articles, no personal data) and may move the number, naming the counts that moved it. Its answer is checked by code; if it is missing or malformed, the statistical number is shown instead.</li>
+  </ol>
+  <p>Forecasts are made twice a day, and more often when the chance is high or a strike has just happened.</p>
+
+  <h2>How it is checked</h2>
+  <p>Every forecast is kept. Once its 7-day window has passed, it is scored with the Brier score: the squared gap between the forecast and what happened (0 is perfect, lower is better). The page for each pair shows the record next to the score the statistics alone would have earned.</p>
+  <p>Before going live, the model was tested on 2024 to 2026 using only data available at each point in time. It beat simply guessing the average rate (the model's settings were also chosen on these years, so this is a little flattering), mostly during periods of active fighting; in quiet periods it was about as good as the average rate. Two known weak spots: it misses surprise first strikes after a long quiet spell (when it said about 3 in 100, a strike followed about 17 times in 100), and right after a war it stays too sure that fighting will resume. Counts of ceasefire reports did not fix this in testing, so they go to the AI step, which reads them in context, rather than into the statistical model.</p>
+
+  <h2>What it cannot see</h2>
+  <ul>
+    <li>Secret decisions, intelligence and anything not reported in public.</li>
+    <li>Surprise attacks that leave no trace in the news beforehand.</li>
+    <li>Events outside these country pairs that might pull them in.</li>
+    <li>15 June to 1 July 2025: GDELT published no data (the 12-day war fell in this gap). Those days count as unknown.</li>
+  </ul>
+
+  <h2>Credits</h2>
+  <p>Event data: <a href="https://www.gdeltproject.org/">The GDELT Project</a>. Oil prices: U.S. Energy Information Administration. Pageviews: Wikimedia Foundation (CC0). Air traffic: The OpenSky Network.</p>
+</main>
+{% endblock %}

@@ -1,0 +1,33 @@
+date_start,date_end,dyad,attacker,target,kind,description,citations
+2018-05-10,2018-05-10,IRN-ISR,IRN,ISR,direct,Quds Force rockets at Israeli positions on the Golan; Israel strikes Iranian sites in Syria,https://en.wikipedia.org/wiki/May_2018_Israel%E2%80%93Iran_incidents
+2019-06-20,2019-06-20,IRN-USA,IRN,USA,direct,IRGC shoots down US Navy RQ-4 Global Hawk over Strait of Hormuz,https://en.wikipedia.org/wiki/2019_Iranian_shoot-down_of_American_drone
+2020-01-08,2020-01-08,IRN-USA,IRN,USA,direct,Ballistic missiles on Al Asad and Erbil bases after Soleimani killing,https://en.wikipedia.org/wiki/Operation_Martyr_Soleimani
+2024-01-28,2024-01-28,IRN-USA,IRN,USA,proxy-major,Tower 22 drone attack (Jordan) by Iran-backed militia; 3 US soldiers killed; US blames Iran-backed groups,https://en.wikipedia.org/wiki/Tower_22_drone_attack
+2024-04-13,2024-04-14,IRN-ISR,IRN,ISR,direct,True Promise I: drones and missiles on Israel,https://en.wikipedia.org/wiki/April_2024_Iranian_strikes_against_Israel
+2024-04-19,2024-04-19,IRN-ISR,ISR,IRN,direct,Israeli strike near Isfahan,https://en.wikipedia.org/wiki/April_2024_Israeli_strikes_on_Iran
+2024-10-01,2024-10-01,IRN-ISR,IRN,ISR,direct,True Promise II: ~180 ballistic missiles on Israel,https://en.wikipedia.org/wiki/October_2024_Iranian_strikes_against_Israel
+2024-10-26,2024-10-26,IRN-ISR,ISR,IRN,direct,Days of Repentance strikes on Iran,https://en.wikipedia.org/wiki/October_2024_Israeli_strikes_on_Iran
+2025-06-13,2025-06-24,IRN-ISR,ISR,IRN,direct,Twelve-Day War: Israeli campaign and Iranian missile barrages,https://en.wikipedia.org/wiki/Iran%E2%80%93Israel_war
+2025-06-22,2025-06-22,IRN-USA,USA,IRN,direct,US strikes on Fordow Natanz Isfahan,https://en.wikipedia.org/wiki/2025_United_States_strikes_on_Iranian_nuclear_sites
+2025-06-23,2025-06-23,IRN-USA,IRN,USA,direct,Iranian missiles on Al Udeid Air Base (Qatar),https://en.wikipedia.org/wiki/Iran%E2%80%93Israel_war
+2026-02-28,2026-04-07,IRN-ISR,ISR,IRN,direct,2026 war: joint campaign with US and Iranian barrages on Israel until the 7 Apr ceasefire,https://en.wikipedia.org/wiki/2026_Iran_war https://en.wikipedia.org/wiki/Timeline_of_the_2026_Iran_war
+2026-02-28,2026-04-07,IRN-USA,USA,IRN,direct,2026 war: Operation Epic Fury and Iranian strikes on US bases until the 7 Apr ceasefire,https://en.wikipedia.org/wiki/2026_Iran_war https://en.wikipedia.org/wiki/Timeline_of_the_2026_Iran_war
+2026-04-19,2026-04-19,IRN-USA,IRN,USA,direct,Iranian drones fired at US ships in Hormuz,https://en.wikipedia.org/wiki/Timeline_of_the_2026_Iran_war
+2026-05-04,2026-05-04,IRN-USA,IRN,USA,direct,Iran claims missile fire at US frigate (CENTCOM denies hit),https://en.wikipedia.org/wiki/Timeline_of_the_2026_Iran_war
+2026-05-07,2026-05-07,IRN-USA,USA,IRN,direct,US strikes Bandar Abbas and Qeshm military sites; Iran attacks US destroyers,https://en.wikipedia.org/wiki/Operation_Project_Freedom
+2026-05-25,2026-05-25,IRN-USA,USA,IRN,direct,US self-defense strikes on Iranian forces,https://en.wikipedia.org/wiki/Timeline_of_the_2026_Iran_war
+2026-05-27,2026-05-28,IRN-USA,USA,IRN,direct,US attack on southern-coast base; Iranian missile at Ali Al Salem (Kuwait),https://en.wikipedia.org/wiki/Timeline_of_the_2026_Iran_war
+2026-06-03,2026-06-03,IRN-USA,IRN,USA,direct,Missiles and drones at Fifth Fleet HQ Bahrain,https://en.wikipedia.org/wiki/Bahrain_in_the_2026_Iran_war
+2026-06-06,2026-06-06,IRN-USA,IRN,USA,direct,Missiles at US Navy site Bahrain,https://en.wikipedia.org/wiki/Bahrain_in_the_2026_Iran_war
+2026-06-07,2026-06-07,IRN-ISR,IRN,ISR,direct,Ballistic missiles at Ramat David air base,https://en.wikipedia.org/wiki/Timeline_of_the_2026_Iran_war https://en.wikipedia.org/wiki/2026_Iran_war
+2026-06-08,2026-06-08,IRN-ISR,ISR,IRN,direct,Israeli strikes on Iranian military sites,https://en.wikipedia.org/wiki/Timeline_of_the_2026_Iran_war https://en.wikipedia.org/wiki/2026_Iran_war
+2026-06-09,2026-06-11,IRN-USA,USA,IRN,direct,Exchanges incl. 49 Tomahawks (10 Jun) and Iranian fire at US bases in Bahrain Kuwait Jordan,https://en.wikipedia.org/wiki/Timeline_of_the_2026_Iran_war
+2026-06-26,2026-06-28,IRN-USA,USA,IRN,direct,US strikes on storage radar and minelayer sites; Iranian retaliation at Ali Al Salem and Fifth Fleet,https://en.wikipedia.org/wiki/Timeline_of_the_2026_Iran_war
+2026-07-08,2026-07-24,IRN-USA,USA,IRN,direct,MoU collapse: near-nightly US strikes; Iranian attacks on US bases incl. Muwaffaq Salti (3 US killed),https://en.wikipedia.org/wiki/Timeline_of_the_2026_Iran_war https://en.wikipedia.org/wiki/2026_Iran_war
+2026-07-29,2026-07-29,IRN-USA,USA,IRN,direct,US retaliation for foiled attack on Jordan base,https://en.wikipedia.org/wiki/Timeline_of_the_2026_Iran_war
+2026-08-30,2026-09-05,IRN-USA,USA,IRN,direct,US strikes on Larak launchers and IRGC sites; Iranian missiles at Jordan bases and US carrier,https://en.wikipedia.org/wiki/September_2026_United_States_strikes_on_Iran https://en.wikipedia.org/wiki/Timeline_of_the_2026_Iran_war
+2026-09-09,2026-09-09,IRN-USA,IRN,USA,direct,Missiles at Muwaffaq Salti; aircraft damaged,https://en.wikipedia.org/wiki/September_2026_United_States_strikes_on_Iran
+2026-11-02,2026-11-09,IRN-USA,USA,IRN,direct,US strikes on air-defense and military sites incl. Qeshm,https://en.wikipedia.org/wiki/2026_Iran_war
+2026-11-13,2026-11-18,IRN-USA,IRN,USA,direct,IRGC hits US radars in Bahrain; drones at Ali Al Salem,https://en.wikipedia.org/wiki/2026_Iran_war https://en.wikipedia.org/wiki/Bahrain_in_the_2026_Iran_war
+2026-11-21,2026-11-21,IRN-USA,IRN,USA,direct,IRGC missiles and drones at US positions Riffa and Awali (Bahrain),https://en.wikipedia.org/wiki/2026_Iran_war
+2026-12-14,2026-12-14,IRN-USA,IRN,USA,direct,IRGC claims strike on US drone comms centre at Ali Al Salem (Kuwait),https://en.wikipedia.org/wiki/2026_Iran_war

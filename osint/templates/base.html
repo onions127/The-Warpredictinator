@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{% block title %}OSINT Iran{% endblock %}</title>
+<meta name="robots" content="noindex">
+{% if inline_css %}<style>{{ inline_css|safe }}</style>{% else %}<link rel="stylesheet" href="/static/style.css?v={{ css_v }}">{% endif %}
+</head>
+<body>
+{% if sample %}<div class="sample">Sample data for design review. Not a forecast.</div>{% endif %}
+<div class="wrap">
+  <header class="top">
+    <a class="brand" href="/">OSINT Iran</a>
+    <nav class="dyads" aria-label="Dyads">
+      {% for d in nav %}<a href="/dyad/{{ d.id }}"{% if d.id == current %} aria-current="page"{% endif %}>{{ d.label }}</a>{% endfor %}
+    </nav>
+    <p class="note">Statistical estimates, not predictions. <a href="/methodology">How this works</a></p>
+  </header>
+  {% block body %}{% endblock %}
+  <footer>
+    <p>Probabilities are model estimates from public data and are often wrong. Do not use them for safety or travel decisions; follow official guidance.</p>
+    <p>Event data: <a href="https://www.gdeltproject.org/">The GDELT Project</a>. Prices: U.S. EIA. Pageviews: Wikimedia (CC0). Air traffic: OpenSky Network.{% if admin %} · <a href="/admin">Admin</a>{% endif %}</p>
+  </footer>
+</div>
+</body>
+</html>

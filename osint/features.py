@@ -1,0 +1,110 @@
+"""Daily per-dyad feature table. Every row t uses only data published by end of t-1."""
+import numpy as np
+import pandas as pd
+
+from . import labels
+
+# log_s30/log_s365/o30 = recent strike history (own dyad, other dyads). Added after the first backtest predicted
+# far too low in 2024-26; they fix 30/90-day calibration and keep the three horizons consistent with each other.
+FEATURES = ["z_q4", "z_r13", "z_r18", "z_all", "gold7", "tone7", "z_wiki", "brent_chg5",
+            "log_days_since", "active", "log_s30", "log_s365", "o30"]
+# log_deesc7 / log_deesc_since (GDELT ceasefire/truce/retreat events) are built but NOT model inputs: in the walk-forward
+# test (2026-12-14) they added +0.02 skill at 30 days, cost -0.07 at 90 days, and did not fix post-war over-calling.
+# They go to the LLM digest instead, where a ceasefire can be read in context.
+ACTIVE_DAYS = 30
+BRENT_LAG_DAYS = 7
+
+
+def _signals(con, dyad, prefix):
+    df = pd.read_sql_query(
+        "SELECT ts, name, value FROM signals WHERE dyad=? AND (name LIKE ? OR name LIKE 'wiki:%')",
+        con, params=(dyad, prefix + "%"))
+    if df.empty:
+        return pd.DataFrame()
+    df["ts"] = pd.to_datetime(df["ts"].str[:10])
+    return df.pivot_table(index="ts", columns="name", values="value", aggfunc="sum")
+
+
+def _z(x, short=7, long=90):
+    """z-score of the trailing `short`-day sum against the previous `long` days of such sums.
+    Up to 2 unknown days in a week are filled with the week's mean (yesterday's file is often not out yet)."""
+    s = x.rolling(short, min_periods=short - 2).mean() * short
+    base = s.shift(short).rolling(long, min_periods=long // 2)
+    return ((s - base.mean()) / base.std().replace(0, np.nan)).clip(-10, 10)
+
+
+def gdelt_outages(con, idx):
+    """Days with no GDELT daily file after the first one: gaps (GDELT's 2025-06-15..07-01 outage) and the
+    not-yet-published tail. Their counts are unknown, not zero."""
+    seen = pd.to_datetime([r[0].rsplit("/", 1)[1][:8] for r in con.execute(
+        "SELECT file FROM gdelt_seen WHERE file LIKE '%/events/%'")], format="%Y%m%d")
+    if seen.empty:
+        return idx[:0]
+    inside = idx[idx >= seen.min()]
+    return inside.difference(seen)
+
+
+def build(con, dyad, strikes, start, end, prefix="g1", others=()):
+    """others: strike days of the other watched dyads (spill-over)."""
+    idx = pd.date_range(start, end, freq="D")
+    raw = _signals(con, dyad, prefix)
+    sig = raw.reindex(idx).fillna(0)
+    wiki_cols = [c for c in sig.columns if c.startswith("wiki:")]
+    if wiki_cols:  # pageviews are never 0: days after the last fetched one are unknown
+        sig.loc[idx > raw[wiki_cols].dropna(how="all").index.max(), wiki_cols] = np.nan
+    if prefix == "g1":  # unknown days -> NaN, so z-scores there are NaN and those rows drop out of training
+        sig.loc[gdelt_outages(con, idx), [c for c in sig.columns if c.startswith(prefix)]] = np.nan
+    col = lambda name: sig.get(f"{prefix}_ab_{name}", 0) + sig.get(f"{prefix}_ba_{name}", 0)
+    n_all = pd.Series(col("n_all"), index=idx).astype(float)
+    wiki = sig[wiki_cols].sum(axis=1, min_count=1) if wiki_cols else pd.Series(0.0, index=idx)
+
+    brent = pd.read_sql_query("SELECT ts, value FROM signals WHERE dyad='ALL' AND name='brent'", con)
+    brent = (brent.assign(ts=pd.to_datetime(brent["ts"])).set_index("ts")["value"].sort_index()
+             if not brent.empty else pd.Series(dtype=float))
+    # 5-trading-day change, usable 7 days after the price date: EIA posts daily prices about a week late
+    chg = brent.pct_change(5, fill_method=None)
+    chg.index = pd.DatetimeIndex(chg.index) + pd.Timedelta(days=BRENT_LAG_DAYS)
+    brent_chg = chg.reindex(idx.union(chg.index)).ffill().reindex(idx)
+
+    f = pd.DataFrame(index=idx)
+    f["z_q4"] = _z(pd.Series(col("n_q4"), index=idx))
+    f["z_r13"] = _z(pd.Series(col("n_r13"), index=idx))
+    f["z_r18"] = _z(pd.Series(col("n_r18_20"), index=idx))
+    f["z_all"] = _z(n_all)
+    n7 = n_all.rolling(7, min_periods=1).sum().replace(0, np.nan)
+    f["gold7"] = (pd.Series(col("gold_sum"), index=idx).rolling(7, min_periods=1).sum() / n7).fillna(0)
+    f["tone7"] = (pd.Series(col("tone_sum"), index=idx).rolling(7, min_periods=1).sum() / n7).fillna(0)
+    f["z_wiki"] = _z(np.log1p(wiki))
+    f["brent_chg5"] = brent_chg.fillna(0).clip(-0.5, 0.5)
+    deesc = pd.Series(col("n_deesc"), index=idx).astype(float)
+    f["log_deesc7"] = np.log1p(deesc.rolling(7, min_periods=1).sum())
+    cum = deesc.fillna(0).cumsum()  # outage days add nothing (a ceasefire inside an outage is invisible)
+    f = f.shift(1)  # as-of: row t sees data through t-1 only
+    ds = labels.days_since(idx, strikes)
+    f["log_days_since"] = np.log1p(ds)
+    f["active"] = (ds < ACTIVE_DAYS).astype(float)
+    f["log_s30"] = np.log1p(labels.recent_count(idx, strikes, 30))
+    f["log_s365"] = np.log1p(labels.recent_count(idx, strikes, 365))
+    f["o30"] = labels.recent_count(idx, others, 30)
+    f["log_deesc_since"] = np.log1p(deesc_since_strike(cum, ds))
+    f["dyad"] = dyad
+    return f
+
+
+def deesc_since_strike(cum, ds, max_days=365):
+    """De-escalation events from the last strike day through t-1; 0 when the last strike is over a year back."""
+    idx = cum.index
+    through_t1 = cum.shift(1).fillna(0).values
+    last = idx - pd.to_timedelta(ds.values, unit="D")              # last strike day before t
+    before_last = cum.reindex(last - pd.Timedelta(days=1)).fillna(0).values
+    out = pd.Series(through_t1 - before_last, index=idx).clip(lower=0)
+    return out.where(ds.values <= max_days, 0.0)
+
+
+def with_targets(f, strikes, horizons=(7, 30, 90)):
+    for h in horizons:
+        f[f"y{h}"] = labels.targets(f.index, strikes, h)
+    st = pd.Series(pd.to_datetime(sorted(strikes)), dtype="datetime64[ns]")
+    nxt = st.searchsorted(f.index, side="right")  # first strike strictly after t
+    f["next_strike"] = [st[i] if i < len(st) else pd.NaT for i in nxt]
+    return f

@@ -1,0 +1,6 @@
+*
+!pyproject.toml
+!uv.lock
+!osint/
+!config/
+**/__pycache__

@@ -1,0 +1,770 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Design directions</title><style>body{margin:0;font:15px/1.5 system-ui,sans-serif;background:#e9ecec;color:#142023}.w{max-width:1400px;margin:0 auto;padding:20px}
+h1{font-size:22px;margin:0 0 4px}section{background:#fff;border-radius:8px;padding:16px;margin-top:18px}h2{margin:0;font-size:18px}
+p{margin:4px 0 12px;color:#44555a}.pair{display:flex;gap:16px;align-items:flex-start;overflow-x:auto}figure{margin:0}
+figcaption{font-size:12px;color:#5f6f73;margin-top:4px}iframe{border:1px solid #c9d2d1;border-radius:6px;background:#fff}
+.dk{width:1280px;height:820px;transform:scale(.62);transform-origin:0 0;margin:0 -486px -311px 0}
+.ph{width:375px;height:760px;transform:scale(.68);transform-origin:0 0;margin:0 -120px -243px 0}</style></head><body><div class="w"><h1>Dashboard directions (sample data)</h1><p>Pick one, or name parts to combine: e.g. "C's timeline with D's wording".</p><section><h2>A · Scale</h2><p>Each window is a mark on one shared 0–100% ruler with the no-AI baseline beside it. Balanced analyst view.</p><div class="pair">
+<figure><iframe srcdoc="&lt;!doctype html&gt;
+&lt;html lang=&quot;en&quot;&gt;
+&lt;head&gt;
+&lt;meta charset=&quot;utf-8&quot;&gt;
+&lt;meta name=&quot;viewport&quot; content=&quot;width=device-width, initial-scale=1&quot;&gt;
+&lt;title&gt;Iran–Israel · OSINT Iran&lt;/title&gt;
+&lt;meta name=&quot;robots&quot; content=&quot;noindex&quot;&gt;
+&lt;style&gt;/* One stylesheet. A reading on a scale, not a headline number. */
+:root {
+  --ground: #eef1f0;
+  --panel: #f8faf9;
+  --ink: #142023;
+  --ink-2: #44555a;
+  --ink-3: #5f6f73;
+  --rule: #c9d2d1;
+  --rule-2: #dde3e2;
+  --signal: #b4471b;       /* the estimate */
+  --signal-soft: #f3dfd4;
+  --base: #142023;         /* the statistical baseline */
+  --ok: #2f6b4f;
+  --stale: #8a5a00;
+  --font: system-ui, -apple-system, &quot;Segoe UI&quot;, Roboto, sans-serif;
+  --space: 8px;
+  color-scheme: light dark;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --ground: #101719; --panel: #162023; --ink: #e4ebea; --ink-2: #aab8b7; --ink-3: #8d9d9c;
+    --rule: #2f3d40; --rule-2: #22302f; --signal: #ef8a5a; --signal-soft: #3a2419; --base: #e4ebea;
+    --ok: #7cc4a0; --stale: #e0b25c;
+  }
+}
+
+* { box-sizing: border-box; }
+html { background: var(--ground); color: var(--ink); font: 16px/1.5 var(--font); -webkit-text-size-adjust: 100%; }
+body { margin: 0; }
+::selection { background: var(--signal-soft); color: var(--ink); }
+a { color: inherit; text-underline-offset: 3px; text-decoration-color: var(--rule); }
+a:hover { text-decoration-color: var(--signal); }
+:focus-visible { outline: 2px solid var(--signal); outline-offset: 2px; border-radius: 2px; }
+.num { font-variant-numeric: tabular-nums; }
+
+.wrap { max-width: 1120px; margin: 0 auto; padding: calc(var(--space) * 2); }
+
+/* top bar: dyad switch + standing disclaimer */
+.top { display: flex; flex-wrap: wrap; gap: var(--space) calc(var(--space) * 3); align-items: baseline;
+  border-bottom: 1px solid var(--rule); padding-bottom: calc(var(--space) * 1.5); }
+.brand { font-weight: 650; letter-spacing: -0.01em; text-decoration: none; }
+.dyads { display: flex; gap: calc(var(--space) * 2); }
+.dyads a { text-decoration: none; color: var(--ink-2); padding: 2px 0; border-bottom: 2px solid transparent; }
+.dyads a[aria-current=&quot;page&quot;] { color: var(--ink); border-color: var(--signal); }
+.top .note { margin-left: auto; color: var(--ink-3); font-size: 0.8125rem; }
+
+/* layout */
+.grid { display: grid; gap: calc(var(--space) * 4); margin-top: calc(var(--space) * 3); }
+@media (min-width: 900px) { .grid { grid-template-columns: 5fr 6fr; align-items: start; } }
+section + section { margin-top: calc(var(--space) * 5); }
+h1 { font-size: clamp(1.375rem, 1.1rem + 1.2vw, 1.875rem); line-height: 1.2; letter-spacing: -0.02em;
+  font-weight: 650; margin: 0 0 calc(var(--space) * 1); text-wrap: balance; }
+h2 { font-size: 1rem; font-weight: 650; margin: 0 0 var(--space); }
+p { margin: 0; }
+.muted { color: var(--ink-2); }
+.small { font-size: 0.8125rem; color: var(--ink-3); }
+
+/* regime line */
+.regime { display: flex; gap: var(--space); align-items: baseline; flex-wrap: wrap; margin-bottom: calc(var(--space) * 3); }
+.badge { font-size: 0.75rem; font-weight: 650; letter-spacing: 0.04em; text-transform: uppercase;
+  padding: 2px 8px; border-radius: 3px; border: 1px solid var(--rule); color: var(--ink-2); }
+.badge.active { background: var(--signal); border-color: var(--signal); color: #fff; }
+
+/* the rulers: one shared 0-100% axis, so 7 &lt;= 30 &lt;= 90 reads at a glance */
+.rulers { border-top: 1px solid var(--rule); }
+.ruler { display: grid; grid-template-columns: 4.5rem 1fr 3.75rem; align-items: center; gap: calc(var(--space) * 1.5);
+  padding: calc(var(--space) * 1.75) 0; border-bottom: 1px solid var(--rule-2); }
+.ruler .h { color: var(--ink-2); font-size: 0.875rem; }
+.ruler .val { text-align: right; font-size: 1.375rem; font-weight: 650; letter-spacing: -0.02em; }
+.scale { position: relative; height: 28px; }
+.scale::before { content: &quot;&quot;; position: absolute; left: 0; right: 0; top: 50%; height: 2px; background: var(--rule); }
+.scale .fill { position: absolute; left: 0; top: calc(50% - 3px); height: 6px; background: var(--signal-soft); border-radius: 3px; }
+.scale .est { position: absolute; top: 3px; width: 4px; height: 22px; margin-left: -2px; background: var(--signal); border-radius: 2px; }
+.scale .bl { position: absolute; top: 7px; width: 10px; height: 14px; margin-left: -5px; border: 2px solid var(--base);
+  border-radius: 2px; background: transparent; }
+.ticks { display: grid; grid-template-columns: 4.5rem 1fr 3.75rem; gap: calc(var(--space) * 1.5); padding-top: 4px; }
+.ticks span { display: flex; justify-content: space-between; font-size: 0.6875rem; color: var(--ink-3); }
+.legend { display: flex; gap: calc(var(--space) * 2); flex-wrap: wrap; margin-top: calc(var(--space) * 1.5); font-size: 0.8125rem; color: var(--ink-2); }
+.legend i { display: inline-block; vertical-align: -2px; margin-right: 6px; }
+.legend .k-est { width: 4px; height: 14px; background: var(--signal); border-radius: 2px; }
+.legend .k-bl { width: 10px; height: 12px; border: 2px solid var(--base); border-radius: 2px; }
+
+.facts { display: grid; grid-template-columns: auto 1fr; gap: 6px calc(var(--space) * 2); margin-top: calc(var(--space) * 3); }
+.facts dt { color: var(--ink-2); }
+.facts dd { margin: 0; }
+
+/* drivers */
+.drivers { list-style: none; margin: 0; padding: 0; }
+.drivers li { display: grid; grid-template-columns: 1.25rem 1fr; gap: var(--space); padding: var(--space) 0; border-bottom: 1px solid var(--rule-2); }
+.drivers svg { width: 14px; height: 14px; margin-top: 5px; stroke: var(--ink-2); fill: none; stroke-width: 2; }
+.drivers .up svg { stroke: var(--signal); }
+.drivers code { font: 0.75rem/1.4 ui-monospace, &quot;Cascadia Mono&quot;, Consolas, monospace; color: var(--ink-3); }
+.changes { margin: 0; padding-left: 1.1rem; }
+.changes li { padding: 2px 0; }
+
+/* chart */
+.series { width: 100%; height: auto; display: block; }
+.series .grid { stroke: var(--rule-2); stroke-width: 1; }
+.series .axis { fill: var(--ink-3); font-size: 10px; font-family: var(--font); }
+.series .line { fill: none; stroke: var(--signal); stroke-width: 2; stroke-linejoin: round; }
+.series .now { fill: var(--signal); }
+.series .strike { stroke: var(--ink); stroke-width: 2; }
+
+/* tables */
+table { width: 100%; border-collapse: collapse; font-size: 0.875rem; font-variant-numeric: tabular-nums; }
+th { text-align: left; font-weight: 600; color: var(--ink-2); border-bottom: 1px solid var(--rule); padding: 6px 8px 6px 0; }
+td { border-bottom: 1px solid var(--rule-2); padding: 7px 8px 7px 0; vertical-align: top; }
+td.r, th.r { text-align: right; }
+.hit { color: var(--signal); font-weight: 600; }
+.ok { color: var(--ok); }
+.stale { color: var(--stale); font-weight: 600; }
+.scroll { overflow-x: auto; }
+
+.panel { background: var(--panel); border: 1px solid var(--rule-2); border-radius: 6px; padding: calc(var(--space) * 2); }
+footer { margin-top: calc(var(--space) * 6); padding-top: calc(var(--space) * 2); border-top: 1px solid var(--rule);
+  color: var(--ink-3); font-size: 0.8125rem; }
+footer p + p { margin-top: 6px; }
+.sample { background: var(--signal-soft); color: var(--ink); text-align: center; font-size: 0.8125rem; padding: 6px; }
+.visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+&lt;/style&gt;
+&lt;/head&gt;
+&lt;body&gt;
+&lt;div class=&quot;sample&quot;&gt;Sample data for design review. Not a forecast.&lt;/div&gt;
+&lt;div class=&quot;wrap&quot;&gt;
+  &lt;header class=&quot;top&quot;&gt;
+    &lt;a class=&quot;brand&quot; href=&quot;/&quot;&gt;OSINT Iran&lt;/a&gt;
+    &lt;nav class=&quot;dyads&quot; aria-label=&quot;Dyads&quot;&gt;
+      &lt;a href=&quot;/dyad/IRN-ISR&quot; aria-current=&quot;page&quot;&gt;Iran–Israel&lt;/a&gt;&lt;a href=&quot;/dyad/IRN-USA&quot;&gt;Iran–US&lt;/a&gt;
+    &lt;/nav&gt;
+    &lt;p class=&quot;note&quot;&gt;Statistical estimates, not predictions. &lt;a href=&quot;/methodology&quot;&gt;How this works&lt;/a&gt;&lt;/p&gt;
+  &lt;/header&gt;
+  
+&lt;div class=&quot;grid&quot;&gt;
+  &lt;div&gt;
+    &lt;section aria-labelledby=&quot;q&quot;&gt;
+      &lt;h1 id=&quot;q&quot;&gt;Chance of a direct Iran–Israel strike&lt;/h1&gt;
+      
+      &lt;div class=&quot;regime&quot;&gt;
+        &lt;span class=&quot;badge&quot;&gt;Quiet&lt;/span&gt;
+        &lt;span class=&quot;muted&quot;&gt;Last direct strike 189 days ago: 8 Jun 2026, Israeli strikes on Iranian military sites&lt;/span&gt;
+      &lt;/div&gt;
+
+      &lt;div class=&quot;rulers&quot; role=&quot;list&quot;&gt;
+        
+        &lt;div class=&quot;ruler&quot; role=&quot;listitem&quot; aria-label=&quot;Within 7 days: 6% (baseline 4%)&quot;&gt;
+          &lt;span class=&quot;h&quot;&gt;within 7 d&lt;/span&gt;
+          &lt;div class=&quot;scale&quot; aria-hidden=&quot;true&quot;&gt;
+            &lt;span class=&quot;fill&quot; style=&quot;width: 6.0%&quot;&gt;&lt;/span&gt;
+            &lt;span class=&quot;bl&quot; style=&quot;left: 4.0%&quot;&gt;&lt;/span&gt;
+            &lt;span class=&quot;est&quot; style=&quot;left: 6.0%&quot;&gt;&lt;/span&gt;
+          &lt;/div&gt;
+          &lt;span class=&quot;val num&quot;&gt;6%&lt;/span&gt;
+        &lt;/div&gt;
+        
+        &lt;div class=&quot;ruler&quot; role=&quot;listitem&quot; aria-label=&quot;Within 30 days: 21% (baseline 17%)&quot;&gt;
+          &lt;span class=&quot;h&quot;&gt;within 30 d&lt;/span&gt;
+          &lt;div class=&quot;scale&quot; aria-hidden=&quot;true&quot;&gt;
+            &lt;span class=&quot;fill&quot; style=&quot;width: 21.0%&quot;&gt;&lt;/span&gt;
+            &lt;span class=&quot;bl&quot; style=&quot;left: 17.0%&quot;&gt;&lt;/span&gt;
+            &lt;span class=&quot;est&quot; style=&quot;left: 21.0%&quot;&gt;&lt;/span&gt;
+          &lt;/div&gt;
+          &lt;span class=&quot;val num&quot;&gt;21%&lt;/span&gt;
+        &lt;/div&gt;
+        
+        &lt;div class=&quot;ruler&quot; role=&quot;listitem&quot; aria-label=&quot;Within 90 days: 44% (baseline 39%)&quot;&gt;
+          &lt;span class=&quot;h&quot;&gt;within 90 d&lt;/span&gt;
+          &lt;div class=&quot;scale&quot; aria-hidden=&quot;true&quot;&gt;
+            &lt;span class=&quot;fill&quot; style=&quot;width: 44.0%&quot;&gt;&lt;/span&gt;
+            &lt;span class=&quot;bl&quot; style=&quot;left: 39.0%&quot;&gt;&lt;/span&gt;
+            &lt;span class=&quot;est&quot; style=&quot;left: 44.0%&quot;&gt;&lt;/span&gt;
+          &lt;/div&gt;
+          &lt;span class=&quot;val num&quot;&gt;44%&lt;/span&gt;
+        &lt;/div&gt;
+        
+        &lt;div class=&quot;ticks&quot; aria-hidden=&quot;true&quot;&gt;&lt;span&gt;&lt;/span&gt;&lt;span&gt;&lt;span&gt;0%&lt;/span&gt;&lt;span&gt;25%&lt;/span&gt;&lt;span&gt;50%&lt;/span&gt;&lt;span&gt;75%&lt;/span&gt;&lt;span&gt;100%&lt;/span&gt;&lt;/span&gt;&lt;span&gt;&lt;/span&gt;&lt;/div&gt;
+      &lt;/div&gt;
+      &lt;p class=&quot;legend&quot;&gt;&lt;span&gt;&lt;i class=&quot;k-est&quot;&gt;&lt;/i&gt;Estimate&lt;/span&gt;&lt;span&gt;&lt;i class=&quot;k-bl&quot;&gt;&lt;/i&gt;Statistical baseline (no AI)&lt;/span&gt;&lt;/p&gt;
+
+      &lt;dl class=&quot;facts&quot;&gt;
+        &lt;dt&gt;Most likely window&lt;/dt&gt;&lt;dd class=&quot;num&quot;&gt;23 Dec 2026 – 13 Jan 2027&lt;/dd&gt;
+        &lt;dt&gt;Confidence&lt;/dt&gt;&lt;dd&gt;Low&lt;/dd&gt;
+        &lt;dt&gt;Made&lt;/dt&gt;&lt;dd class=&quot;num&quot;&gt;14 Dec 2026, 08:00 · Gemini, checked against baseline&lt;/dd&gt;
+      &lt;/dl&gt;
+      
+    &lt;/section&gt;
+
+    
+    &lt;section aria-labelledby=&quot;why&quot;&gt;
+      &lt;h2 id=&quot;why&quot;&gt;Why this number&lt;/h2&gt;
+      &lt;ul class=&quot;drivers&quot;&gt;
+        
+        &lt;li class=&quot;up&quot;&gt;
+          &lt;svg viewBox=&quot;0 0 14 14&quot; aria-hidden=&quot;true&quot;&gt;&lt;path d=&quot;M7 12V2M3 6l4-4 4 4&quot;/&gt;&lt;/svg&gt;
+          &lt;div&gt;&lt;span class=&quot;visually-hidden&quot;&gt;Raises risk: &lt;/span&gt;Material-conflict events between the two states are 2.4 standard deviations above their 90-day norm.&lt;br&gt;&lt;code&gt;gdelt_daily.z_q4&lt;/code&gt;&lt;/div&gt;
+        &lt;/li&gt;
+        
+        &lt;li class=&quot;up&quot;&gt;
+          &lt;svg viewBox=&quot;0 0 14 14&quot; aria-hidden=&quot;true&quot;&gt;&lt;path d=&quot;M7 12V2M3 6l4-4 4 4&quot;/&gt;&lt;/svg&gt;
+          &lt;div&gt;&lt;span class=&quot;visually-hidden&quot;&gt;Raises risk: &lt;/span&gt;Threat statements in the last 24 hours run at 1.8× the daily average.&lt;br&gt;&lt;code&gt;gdelt_live.n_r13.ratio&lt;/code&gt;&lt;/div&gt;
+        &lt;/li&gt;
+        
+        &lt;li class=&quot;down&quot;&gt;
+          &lt;svg viewBox=&quot;0 0 14 14&quot; aria-hidden=&quot;true&quot;&gt;&lt;path d=&quot;M7 2v10M3 8l4 4 4-4&quot;/&gt;&lt;/svg&gt;
+          &lt;div&gt;&lt;span class=&quot;visually-hidden&quot;&gt;Lowers risk: &lt;/span&gt;Six months without a direct strike; quiet spells tend to persist.&lt;br&gt;&lt;code&gt;days_since_strike&lt;/code&gt;&lt;/div&gt;
+        &lt;/li&gt;
+        
+      &lt;/ul&gt;
+    &lt;/section&gt;
+    &lt;section aria-labelledby=&quot;chg&quot;&gt;
+      &lt;h2 id=&quot;chg&quot;&gt;What would change the call&lt;/h2&gt;
+      &lt;ul class=&quot;changes&quot;&gt;&lt;li&gt;Israeli cabinet approval of strikes, or a US statement backing them&lt;/li&gt;&lt;li&gt;A drop in airborne traffic over Iran (airspace closing)&lt;/li&gt;&lt;li&gt;A direct strike on either side resets the regime to active&lt;/li&gt;&lt;/ul&gt;
+    &lt;/section&gt;
+    
+  &lt;/div&gt;
+
+  &lt;div&gt;
+    &lt;section aria-labelledby=&quot;ts&quot;&gt;
+      &lt;h2 id=&quot;ts&quot;&gt;30-day estimate over the past year&lt;/h2&gt;
+      &lt;div class=&quot;panel&quot;&gt;&lt;svg class=&quot;series&quot; viewBox=&quot;0 0 640 180&quot; role=&quot;img&quot; aria-label=&quot;30-day probability over time&quot;&gt;&lt;line class=&quot;grid&quot; x1=&quot;34&quot; x2=&quot;632&quot; y1=&quot;156.0&quot; y2=&quot;156.0&quot;/&gt;&lt;text class=&quot;axis&quot; x=&quot;28&quot; y=&quot;159.5&quot; text-anchor=&quot;end&quot;&gt;0%&lt;/text&gt;&lt;line class=&quot;grid&quot; x1=&quot;34&quot; x2=&quot;632&quot; y1=&quot;119.5&quot; y2=&quot;119.5&quot;/&gt;&lt;text class=&quot;axis&quot; x=&quot;28&quot; y=&quot;123.0&quot; text-anchor=&quot;end&quot;&gt;25%&lt;/text&gt;&lt;line class=&quot;grid&quot; x1=&quot;34&quot; x2=&quot;632&quot; y1=&quot;83.0&quot; y2=&quot;83.0&quot;/&gt;&lt;text class=&quot;axis&quot; x=&quot;28&quot; y=&quot;86.5&quot; text-anchor=&quot;end&quot;&gt;50%&lt;/text&gt;&lt;line class=&quot;grid&quot; x1=&quot;34&quot; x2=&quot;632&quot; y1=&quot;46.5&quot; y2=&quot;46.5&quot;/&gt;&lt;text class=&quot;axis&quot; x=&quot;28&quot; y=&quot;50.0&quot; text-anchor=&quot;end&quot;&gt;75%&lt;/text&gt;&lt;line class=&quot;grid&quot; x1=&quot;34&quot; x2=&quot;632&quot; y1=&quot;10.0&quot; y2=&quot;10.0&quot;/&gt;&lt;text class=&quot;axis&quot; x=&quot;28&quot; y=&quot;13.5&quot; text-anchor=&quot;end&quot;&gt;100%&lt;/text&gt;&lt;text class=&quot;axis&quot; x=&quot;63.5&quot; y=&quot;174&quot; text-anchor=&quot;middle&quot;&gt;Jan 26&lt;/text&gt;&lt;text class=&quot;axis&quot; x=&quot;210.9&quot; y=&quot;174&quot; text-anchor=&quot;middle&quot;&gt;Apr 26&lt;/text&gt;&lt;text class=&quot;axis&quot; x=&quot;360.0&quot; y=&quot;174&quot; text-anchor=&quot;middle&quot;&gt;Jul 26&lt;/text&gt;&lt;text class=&quot;axis&quot; x=&quot;510.8&quot; y=&quot;174&quot; text-anchor=&quot;middle&quot;&gt;Oct 26&lt;/text&gt;&lt;line class=&quot;strike&quot; x1=&quot;158.5&quot; x2=&quot;158.5&quot; y1=&quot;156&quot; y2=&quot;161&quot;/&gt;&lt;line class=&quot;strike&quot; x1=&quot;160.2&quot; x2=&quot;160.2&quot; y1=&quot;156&quot; y2=&quot;161&quot;/&gt;&lt;line class=&quot;strike&quot; x1=&quot;161.8&quot; x2=&quot;161.8&quot; y1=&quot;156&quot; y2=&quot;161&quot;/&gt;&lt;line class=&quot;strike&quot; x1=&quot;163.4&quot; x2=&quot;163.4&quot; y1=&quot;156&quot; y2=&quot;161&quot;/&gt;&lt;line class=&quot;strike&quot; x1=&quot;165.1&quot; x2=&quot;165.1&quot; y1=&quot;156&quot; y2=&quot;161&quot;/&gt;&lt;line class=&quot;strike&quot; x1=&quot;166.7&quot; x2=&quot;166.7&quot; y1=&quot;156&quot; y2=&quot;161&quot;/&gt;&lt;line class=&quot;strike&quot; x1=&quot;168.3&quot; x2=&quot;168.3&quot; y1=&quot;156&quot; y2=&quot;161&quot;/&gt;&lt;line class=&quot;strike&quot; x1=&quot;170.0&quot; x2=&quot;170.0&quot; y1=&quot;156&quot; y2=&quot;161&quot;/&gt;&lt;line class=&quot;strike&quot; x1=&quot;171.6&quot; x2=&quot;171.6&quot; y1=&quot;156&quot; y2=&quot;161&quot;/&gt;&lt;line class=&quot;strike&quot; x1=&quot;173.3&quot; x2=&quot;173.3&quot; y1=&quot;156&quot; y2=&quot;161&quot;/&gt;&lt;line class=&quot;strike&quot; x1=&quot;174.9&quot; x2=&quot;174.9&quot; y1=&quot;156&quot; y2=&quot;161&quot;/&gt;&lt;line class=&quot;strike&quot; x1=&quot;176.5&quot; x2=&quot;176.5&quot; y1=&quot;156&quot; y2=&quot;161&quot;/&gt;&lt;line class=&quot;strike&quot; x1=&quot;178.2&quot; x2=&quot;178.2&quot; y1=&quot;156&quot; y2=&quot;161&quot;/&gt;&lt;line class=&quot;strike&quot; x1=&quot;179.8&quot; x2=&quot;179.8&quot; y1=&quot;156&quot; y2=&quot;161&quot;/&gt;&lt;line class=&quot;strike&quot; x1=&quot;181.5&quot; x2=&quot;181.5&quot; y1=&quot;156&quot; y2=&quot;161&quot;/&gt;&lt;line class=&quot;strike&quot; x1=&quot;183.1&quot; x2=&quot;183.1&quot; y1=&quot;156&quot; y2=&quot;161&quot;/&gt;&lt;line class=&quot;strike&quot; x1=&quot;184.7&quot; x2=&quot;184.7&quot; y1=&quot;156&quot; y2=&quot;161&quot;/&gt;&lt;line class=&quot;strike&quot; x1=&quot;186.4&quot; x2=&quot;186.4&quot; y1=&quot;156&quot; y2=&quot;161&quot;/&gt;&lt;line class=&quot;strike&quot; x1=&quot;188.0&quot; x2=&quot;188.0&quot; y1=&quot;156&quot; y2=&quot;161&quot;/&gt;&lt;line class=&quot;strike&quot; x1=&quot;189.6&quot; x2=&quot;189.6&quot; y1=&quot;156&quot; y2=&quot;161&quot;/&gt;&lt;line class=&quot;strike&quot; x1=&quot;191.3&quot; x2=&quot;191.3&quot; y1=&quot;156&quot; y2=&quot;161&quot;/&gt;&lt;line class=&quot;strike&quot; x1=&quot;192.9&quot; x2=&quot;192.9&quot; y1=&quot;156&quot; y2=&quot;161&quot;/&gt;&lt;line class=&quot;strike&quot; x1=&quot;194.6&quot; x2=&quot;194.6&quot; y1=&quot;156&quot; y2=&quot;161&quot;/&gt;&lt;line class=&quot;strike&quot; x1=&quot;196.2&quot; x2=&quot;196.2&quot; y1=&quot;156&quot; y2=&quot;161&quot;/&gt;&lt;line class=&quot;strike&quot; x1=&quot;197.8&quot; x2=&quot;197.8&quot; y1=&quot;156&quot; y2=&quot;161&quot;/&gt;&lt;line class=&quot;strike&quot; x1=&quot;199.5&quot; x2=&quot;199.5&quot; y1=&quot;156&quot; y2=&quot;161&quot;/&gt;&lt;line class=&quot;strike&quot; x1=&quot;201.1&quot; x2=&quot;201.1&quot; y1=&quot;156&quot; y2=&quot;161&quot;/&gt;&lt;line class=&quot;strike&quot; x1=&quot;202.8&quot; x2=&quot;202.8&quot; y1=&quot;156&quot; y2=&quot;161&quot;/&gt;&lt;line class=&quot;strike&quot; x1=&quot;204.4&quot; x2=&quot;204.4&quot; y1=&quot;156&quot; y2=&quot;161&quot;/&gt;&lt;line class=&quot;strike&quot; x1=&quot;206.0&quot; x2=&quot;206.0&quot; y1=&quot;156&quot; y2=&quot;161&quot;/&gt;&lt;line class=&quot;strike&quot; x1=&quot;207.7&quot; x2=&quot;207.7&quot; y1=&quot;156&quot; y2=&quot;161&quot;/&gt;&lt;line class=&quot;strike&quot; x1=&quot;209.3&quot; x2=&quot;209.3&quot; y1=&quot;156&quot; y2=&quot;161&quot;/&gt;&lt;line class=&quot;strike&quot; x1=&quot;210.9&quot; x2=&quot;210.9&quot; y1=&quot;156&quot; y2=&quot;161&quot;/&gt;&lt;line class=&quot;strike&quot; x1=&quot;212.6&quot; x2=&quot;212.6&quot; y1=&quot;156&quot; y2=&quot;161&quot;/&gt;&lt;line class=&quot;strike&quot; x1=&quot;214.2&quot; x2=&quot;214.2&quot; y1=&quot;156&quot; y2=&quot;161&quot;/&gt;&lt;line class=&quot;strike&quot; x1=&quot;215.9&quot; x2=&quot;215.9&quot; y1=&quot;156&quot; y2=&quot;161&quot;/&gt;&lt;line class=&quot;strike&quot; x1=&quot;217.5&quot; x2=&quot;217.5&quot; y1=&quot;156&quot; y2=&quot;161&quot;/&gt;&lt;line class=&quot;strike&quot; x1=&quot;219.1&quot; x2=&quot;219.1&quot; y1=&quot;156&quot; y2=&quot;161&quot;/&gt;&lt;line class=&quot;strike&quot; x1=&quot;220.8&quot; x2=&quot;220.8&quot; y1=&quot;156&quot; y2=&quot;161&quot;/&gt;&lt;line class=&quot;strike&quot; x1=&quot;320.7&quot; x2=&quot;320.7&quot; y1=&quot;156&quot; y2=&quot;161&quot;/&gt;&lt;line class=&quot;strike&quot; x1=&quot;322.4&quot; x2=&quot;322.4&quot; y1=&quot;156&quot; y2=&quot;161&quot;/&gt;&lt;path class=&quot;line&quot; d=&quot;M34.0,129.7 L37.3,127.3 L40.6,125.1 L43.8,123.2 L47.1,121.6 L50.4,120.3 L53.7,119.5 L56.9,119.0 L60.2,118.6 L63.5,118.3 L66.8,118.0 L70.0,117.5 L73.3,116.8 L76.6,115.8 L79.9,114.7 L83.2,113.4 L86.4,112.2 L89.7,111.2 L93.0,110.5 L96.3,110.1 L99.5,110.3 L102.8,110.9 L106.1,111.9 L109.4,113.3 L112.6,114.9 L115.9,116.5 L119.2,118.0 L122.5,119.4 L125.7,120.5 L129.0,121.3 L132.3,122.0 L135.6,122.5 L138.9,123.1 L142.1,123.7 L145.4,124.6 L148.7,125.8 L152.0,127.4 L155.2,129.3 L158.5,73.1 L161.8,75.4 L165.1,77.7 L168.3,79.9 L171.6,81.8 L174.9,83.4 L178.2,84.5 L181.5,85.2 L184.7,85.5 L188.0,85.6 L191.3,85.6 L194.6,85.6 L197.8,85.7 L201.1,86.0 L204.4,86.5 L207.7,87.2 L210.9,88.0 L214.2,88.8 L217.5,89.5 L220.8,89.9 L224.0,89.9 L227.3,89.5 L230.6,88.6 L233.9,87.3 L237.2,85.7 L240.4,83.8 L243.7,81.9 L247.0,80.0 L250.3,78.3 L253.5,76.9 L256.8,75.7 L260.1,74.8 L263.4,132.5 L266.6,131.9 L269.9,131.2 L273.2,130.3 L276.5,129.2 L279.8,127.7 L283.0,126.0 L286.3,124.0 L289.6,121.8 L292.9,119.6 L296.1,117.6 L299.4,115.8 L302.7,114.4 L306.0,113.5 L309.2,113.0 L312.5,112.9 L315.8,113.1 L319.1,113.5 L322.4,113.9 L325.6,114.2 L328.9,114.4 L332.2,114.3 L335.5,114.1 L338.7,113.7 L342.0,113.3 L345.3,113.0 L348.6,112.9 L351.8,113.1 L355.1,113.8 L358.4,114.9 L361.7,116.4 L364.9,59.9 L368.2,62.0 L371.5,64.2 L374.8,66.3 L378.1,68.2 L381.3,69.9 L384.6,71.2 L387.9,72.3 L391.2,73.1 L394.4,73.7 L397.7,74.4 L401.0,75.1 L404.3,76.1 L407.5,77.4 L410.8,137.3 L414.1,139.0 L417.4,141.0 L420.7,142.9 L423.9,144.7 L427.2,146.2 L430.5,147.4 L433.8,148.1 L437.0,148.4 L440.3,148.2 L443.6,147.7 L446.9,146.9 L450.1,146.1 L453.4,145.3 L456.7,144.7 L460.0,144.3 L463.2,144.0 L466.5,144.0 L469.8,144.0 L473.1,144.0 L476.4,143.8 L479.6,143.4 L482.9,142.5 L486.2,141.3 L489.5,139.6 L492.7,137.6 L496.0,135.3 L499.3,133.0 L502.6,130.7 L505.8,128.6 L509.1,126.8 L512.4,125.4 L515.7,124.3 L519.0,123.5 L522.2,122.9 L525.5,122.3 L528.8,121.8 L532.1,121.1 L535.3,120.1 L538.6,118.9 L541.9,117.5 L545.2,115.9 L548.4,114.3 L551.7,112.8 L555.0,111.5 L558.3,110.6 L561.6,110.2 L564.8,110.2 L568.1,110.7 L571.4,111.5 L574.7,112.6 L577.9,113.9 L581.2,115.1 L584.5,116.2 L587.8,117.0 L591.0,117.7 L594.3,118.1 L597.6,118.4 L600.9,118.7 L604.1,119.1 L607.4,119.8 L610.7,120.7 L614.0,122.1 L617.3,123.8 L620.5,125.9 L623.8,128.2 L627.1,130.6 L630.4,132.9&quot;/&gt;&lt;circle class=&quot;now&quot; cx=&quot;630.4&quot; cy=&quot;132.9&quot; r=&quot;3.5&quot;/&gt;&lt;/svg&gt;&lt;/div&gt;
+      &lt;p class=&quot;small&quot; style=&quot;margin-top:6px&quot;&gt;Ticks under the axis mark recorded strike days.&lt;/p&gt;
+    &lt;/section&gt;
+
+    &lt;section aria-labelledby=&quot;log&quot;&gt;
+      &lt;h2 id=&quot;log&quot;&gt;Track record&lt;/h2&gt;
+      &lt;p class=&quot;small&quot; style=&quot;margin-bottom:8px&quot;&gt;42 forecasts scored. Brier 0.071 vs 0.083 for the base rate (skill +0.14). Sample figures.&lt;/p&gt;
+      &lt;div class=&quot;scroll&quot;&gt;
+      &lt;table&gt;
+        &lt;thead&gt;&lt;tr&gt;&lt;th&gt;Made&lt;/th&gt;&lt;th class=&quot;r&quot;&gt;7 d&lt;/th&gt;&lt;th&gt;Outcome&lt;/th&gt;&lt;th class=&quot;r&quot;&gt;Brier&lt;/th&gt;&lt;/tr&gt;&lt;/thead&gt;
+        &lt;tbody&gt;
+        
+        &lt;tr&gt;&lt;td class=&quot;num&quot;&gt;14 Dec 08:00&lt;/td&gt;&lt;td class=&quot;r num&quot;&gt;6%&lt;/td&gt;
+          &lt;td&gt;&lt;span class=&quot;muted&quot;&gt;Open until 21 Dec&lt;/span&gt;&lt;/td&gt;
+          &lt;td class=&quot;r num&quot;&gt;–&lt;/td&gt;&lt;/tr&gt;
+        
+        &lt;tr&gt;&lt;td class=&quot;num&quot;&gt;13 Dec 20:00&lt;/td&gt;&lt;td class=&quot;r num&quot;&gt;7%&lt;/td&gt;
+          &lt;td&gt;&lt;span class=&quot;muted&quot;&gt;Open until 20 Dec&lt;/span&gt;&lt;/td&gt;
+          &lt;td class=&quot;r num&quot;&gt;–&lt;/td&gt;&lt;/tr&gt;
+        
+        &lt;tr&gt;&lt;td class=&quot;num&quot;&gt;6 Dec 08:00&lt;/td&gt;&lt;td class=&quot;r num&quot;&gt;5%&lt;/td&gt;
+          &lt;td&gt;None&lt;/td&gt;
+          &lt;td class=&quot;r num&quot;&gt;0.003&lt;/td&gt;&lt;/tr&gt;
+        
+        &lt;tr&gt;&lt;td class=&quot;num&quot;&gt;2 Jun 08:00&lt;/td&gt;&lt;td class=&quot;r num&quot;&gt;31%&lt;/td&gt;
+          &lt;td&gt;&lt;span class=&quot;hit&quot;&gt;Strike&lt;/span&gt;&lt;/td&gt;
+          &lt;td class=&quot;r num&quot;&gt;0.476&lt;/td&gt;&lt;/tr&gt;
+        
+        &lt;tr&gt;&lt;td class=&quot;num&quot;&gt;1 Jun 20:00&lt;/td&gt;&lt;td class=&quot;r num&quot;&gt;18%&lt;/td&gt;
+          &lt;td&gt;&lt;span class=&quot;hit&quot;&gt;Strike&lt;/span&gt;&lt;/td&gt;
+          &lt;td class=&quot;r num&quot;&gt;0.672&lt;/td&gt;&lt;/tr&gt;
+        
+        &lt;/tbody&gt;
+      &lt;/table&gt;
+      &lt;/div&gt;
+    &lt;/section&gt;
+
+    &lt;section aria-labelledby=&quot;src&quot;&gt;
+      &lt;h2 id=&quot;src&quot;&gt;Source freshness&lt;/h2&gt;
+      &lt;table&gt;
+        &lt;tbody&gt;
+        
+        &lt;tr&gt;&lt;td&gt;GDELT events (15 min)&lt;/td&gt;&lt;td class=&quot;num&quot;&gt;11 min&lt;/td&gt;&lt;td class=&quot;r&quot;&gt;&lt;span class=&quot;ok&quot;&gt;OK&lt;/span&gt;&lt;/td&gt;&lt;/tr&gt;
+        
+        &lt;tr&gt;&lt;td&gt;Travel advisories&lt;/td&gt;&lt;td class=&quot;num&quot;&gt;5 h&lt;/td&gt;&lt;td class=&quot;r&quot;&gt;&lt;span class=&quot;ok&quot;&gt;OK&lt;/span&gt;&lt;/td&gt;&lt;/tr&gt;
+        
+        &lt;tr&gt;&lt;td&gt;OpenSky air traffic&lt;/td&gt;&lt;td class=&quot;num&quot;&gt;48 min&lt;/td&gt;&lt;td class=&quot;r&quot;&gt;&lt;span class=&quot;ok&quot;&gt;OK&lt;/span&gt;&lt;/td&gt;&lt;/tr&gt;
+        
+        &lt;tr&gt;&lt;td&gt;Brent (EIA)&lt;/td&gt;&lt;td class=&quot;num&quot;&gt;6 days&lt;/td&gt;&lt;td class=&quot;r&quot;&gt;&lt;span class=&quot;stale&quot;&gt;Lags at source&lt;/span&gt;&lt;/td&gt;&lt;/tr&gt;
+        
+        &lt;tr&gt;&lt;td&gt;Wikipedia pageviews&lt;/td&gt;&lt;td class=&quot;num&quot;&gt;1 day&lt;/td&gt;&lt;td class=&quot;r&quot;&gt;&lt;span class=&quot;ok&quot;&gt;OK&lt;/span&gt;&lt;/td&gt;&lt;/tr&gt;
+        
+        &lt;tr&gt;&lt;td&gt;News headlines&lt;/td&gt;&lt;td class=&quot;num&quot;&gt;42 min&lt;/td&gt;&lt;td class=&quot;r&quot;&gt;&lt;span class=&quot;ok&quot;&gt;OK&lt;/span&gt;&lt;/td&gt;&lt;/tr&gt;
+        
+        &lt;/tbody&gt;
+      &lt;/table&gt;
+    &lt;/section&gt;
+  &lt;/div&gt;
+&lt;/div&gt;
+
+  &lt;footer&gt;
+    &lt;p&gt;Probabilities are model estimates from public data and are often wrong. Do not use them for safety or travel decisions; follow official guidance.&lt;/p&gt;
+    &lt;p&gt;Event data: &lt;a href=&quot;https://www.gdeltproject.org/&quot;&gt;The GDELT Project&lt;/a&gt;. Conflict records: UCDP (CC BY 4.0). Prices: U.S. EIA. Pageviews: Wikimedia (CC0).&lt;/p&gt;
+  &lt;/footer&gt;
+&lt;/div&gt;
+&lt;/body&gt;
+&lt;/html&gt;" title="A desktop" class="dk"></iframe><figcaption>Desktop</figcaption></figure>
+<figure><iframe srcdoc="&lt;!doctype html&gt;
+&lt;html lang=&quot;en&quot;&gt;
+&lt;head&gt;
+&lt;meta charset=&quot;utf-8&quot;&gt;
+&lt;meta name=&quot;viewport&quot; content=&quot;width=device-width, initial-scale=1&quot;&gt;
+&lt;title&gt;Iran–Israel · OSINT Iran&lt;/title&gt;
+&lt;meta name=&quot;robots&quot; content=&quot;noindex&quot;&gt;
+&lt;style&gt;/* One stylesheet. A reading on a scale, not a headline number. */
+:root {
+  --ground: #eef1f0;
+  --panel: #f8faf9;
+  --ink: #142023;
+  --ink-2: #44555a;
+  --ink-3: #5f6f73;
+  --rule: #c9d2d1;
+  --rule-2: #dde3e2;
+  --signal: #b4471b;       /* the estimate */
+  --signal-soft: #f3dfd4;
+  --base: #142023;         /* the statistical baseline */
+  --ok: #2f6b4f;
+  --stale: #8a5a00;
+  --font: system-ui, -apple-system, &quot;Segoe UI&quot;, Roboto, sans-serif;
+  --space: 8px;
+  color-scheme: light dark;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --ground: #101719; --panel: #162023; --ink: #e4ebea; --ink-2: #aab8b7; --ink-3: #8d9d9c;
+    --rule: #2f3d40; --rule-2: #22302f; --signal: #ef8a5a; --signal-soft: #3a2419; --base: #e4ebea;
+    --ok: #7cc4a0; --stale: #e0b25c;
+  }
+}
+
+* { box-sizing: border-box; }
+html { background: var(--ground); color: var(--ink); font: 16px/1.5 var(--font); -webkit-text-size-adjust: 100%; }
+body { margin: 0; }
+::selection { background: var(--signal-soft); color: var(--ink); }
+a { color: inherit; text-underline-offset: 3px; text-decoration-color: var(--rule); }
+a:hover { text-decoration-color: var(--signal); }
+:focus-visible { outline: 2px solid var(--signal); outline-offset: 2px; border-radius: 2px; }
+.num { font-variant-numeric: tabular-nums; }
+
+.wrap { max-width: 1120px; margin: 0 auto; padding: calc(var(--space) * 2); }
+
+/* top bar: dyad switch + standing disclaimer */
+.top { display: flex; flex-wrap: wrap; gap: var(--space) calc(var(--space) * 3); align-items: baseline;
+  border-bottom: 1px solid var(--rule); padding-bottom: calc(var(--space) * 1.5); }
+.brand { font-weight: 650; letter-spacing: -0.01em; text-decoration: none; }
+.dyads { display: flex; gap: calc(var(--space) * 2); }
+.dyads a { text-decoration: none; color: var(--ink-2); padding: 2px 0; border-bottom: 2px solid transparent; }
+.dyads a[aria-current=&quot;page&quot;] { color: var(--ink); border-color: var(--signal); }
+.top .note { margin-left: auto; color: var(--ink-3); font-size: 0.8125rem; }
+
+/* layout */
+.grid { display: grid; gap: calc(var(--space) * 4); margin-top: calc(var(--space) * 3); }
+@media (min-width: 900px) { .grid { grid-template-columns: 5fr 6fr; align-items: start; } }
+section + section { margin-top: calc(var(--space) * 5); }
+h1 { font-size: clamp(1.375rem, 1.1rem + 1.2vw, 1.875rem); line-height: 1.2; letter-spacing: -0.02em;
+  font-weight: 650; margin: 0 0 calc(var(--space) * 1); text-wrap: balance; }
+h2 { font-size: 1rem; font-weight: 650; margin: 0 0 var(--space); }
+p { margin: 0; }
+.muted { color: var(--ink-2); }
+.small { font-size: 0.8125rem; color: var(--ink-3); }
+
+/* regime line */
+.regime { display: flex; gap: var(--space); align-items: baseline; flex-wrap: wrap; margin-bottom: calc(var(--space) * 3); }
+.badge { font-size: 0.75rem; font-weight: 650; letter-spacing: 0.04em; text-transform: uppercase;
+  padding: 2px 8px; border-radius: 3px; border: 1px solid var(--rule); color: var(--ink-2); }
+.badge.active { background: var(--signal); border-color: var(--signal); color: #fff; }
+
+/* the rulers: one shared 0-100% axis, so 7 &lt;= 30 &lt;= 90 reads at a glance */
+.rulers { border-top: 1px solid var(--rule); }
+.ruler { display: grid; grid-template-columns: 4.5rem 1fr 3.75rem; align-items: center; gap: calc(var(--space) * 1.5);
+  padding: calc(var(--space) * 1.75) 0; border-bottom: 1px solid var(--rule-2); }
+.ruler .h { color: var(--ink-2); font-size: 0.875rem; }
+.ruler .val { text-align: right; font-size: 1.375rem; font-weight: 650; letter-spacing: -0.02em; }
+.scale { position: relative; height: 28px; }
+.scale::before { content: &quot;&quot;; position: absolute; left: 0; right: 0; top: 50%; height: 2px; background: var(--rule); }
+.scale .fill { position: absolute; left: 0; top: calc(50% - 3px); height: 6px; background: var(--signal-soft); border-radius: 3px; }
+.scale .est { position: absolute; top: 3px; width: 4px; height: 22px; margin-left: -2px; background: var(--signal); border-radius: 2px; }
+.scale .bl { position: absolute; top: 7px; width: 10px; height: 14px; margin-left: -5px; border: 2px solid var(--base);
+  border-radius: 2px; background: transparent; }
+.ticks { display: grid; grid-template-columns: 4.5rem 1fr 3.75rem; gap: calc(var(--space) * 1.5); padding-top: 4px; }
+.ticks span { display: flex; justify-content: space-between; font-size: 0.6875rem; color: var(--ink-3); }
+.legend { display: flex; gap: calc(var(--space) * 2); flex-wrap: wrap; margin-top: calc(var(--space) * 1.5); font-size: 0.8125rem; color: var(--ink-2); }
+.legend i { display: inline-block; vertical-align: -2px; margin-right: 6px; }
+.legend .k-est { width: 4px; height: 14px; background: var(--signal); border-radius: 2px; }
+.legend .k-bl { width: 10px; height: 12px; border: 2px solid var(--base); border-radius: 2px; }
+
+.facts { display: grid; grid-template-columns: auto 1fr; gap: 6px calc(var(--space) * 2); margin-top: calc(var(--space) * 3); }
+.facts dt { color: var(--ink-2); }
+.facts dd { margin: 0; }
+
+/* drivers */
+.drivers { list-style: none; margin: 0; padding: 0; }
+.drivers li { display: grid; grid-template-columns: 1.25rem 1fr; gap: var(--space); padding: var(--space) 0; border-bottom: 1px solid var(--rule-2); }
+.drivers svg { width: 14px; height: 14px; margin-top: 5px; stroke: var(--ink-2); fill: none; stroke-width: 2; }
+.drivers .up svg { stroke: var(--signal); }
+.drivers code { font: 0.75rem/1.4 ui-monospace, &quot;Cascadia Mono&quot;, Consolas, monospace; color: var(--ink-3); }
+.changes { margin: 0; padding-left: 1.1rem; }
+.changes li { padding: 2px 0; }
+
+/* chart */
+.series { width: 100%; height: auto; display: block; }
+.series .grid { stroke: var(--rule-2); stroke-width: 1; }
+.series .axis { fill: var(--ink-3); font-size: 10px; font-family: var(--font); }
+.series .line { fill: none; stroke: var(--signal); stroke-width: 2; stroke-linejoin: round; }
+.series .now { fill: var(--signal); }
+.series .strike { stroke: var(--ink); stroke-width: 2; }
+
+/* tables */
+table { width: 100%; border-collapse: collapse; font-size: 0.875rem; font-variant-numeric: tabular-nums; }
+th { text-align: left; font-weight: 600; color: var(--ink-2); border-bottom: 1px solid var(--rule); padding: 6px 8px 6px 0; }
+td { border-bottom: 1px solid var(--rule-2); padding: 7px 8px 7px 0; vertical-align: top; }
+td.r, th.r { text-align: right; }
+.hit { color: var(--signal); font-weight: 600; }
+.ok { color: var(--ok); }
+.stale { color: var(--stale); font-weight: 600; }
+.scroll { overflow-x: auto; }
+
+.panel { background: var(--panel); border: 1px solid var(--rule-2); border-radius: 6px; padding: calc(var(--space) * 2); }
+footer { margin-top: calc(var(--space) * 6); padding-top: calc(var(--space) * 2); border-top: 1px solid var(--rule);
+  color: var(--ink-3); font-size: 0.8125rem; }
+footer p + p { margin-top: 6px; }
+.sample { background: var(--signal-soft); color: var(--ink); text-align: center; font-size: 0.8125rem; padding: 6px; }
+.visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+&lt;/style&gt;
+&lt;/head&gt;
+&lt;body&gt;
+&lt;div class=&quot;sample&quot;&gt;Sample data for design review. Not a forecast.&lt;/div&gt;
+&lt;div class=&quot;wrap&quot;&gt;
+  &lt;header class=&quot;top&quot;&gt;
+    &lt;a class=&quot;brand&quot; href=&quot;/&quot;&gt;OSINT Iran&lt;/a&gt;
+    &lt;nav class=&quot;dyads&quot; aria-label=&quot;Dyads&quot;&gt;
+      &lt;a href=&quot;/dyad/IRN-ISR&quot; aria-current=&quot;page&quot;&gt;Iran–Israel&lt;/a&gt;&lt;a href=&quot;/dyad/IRN-USA&quot;&gt;Iran–US&lt;/a&gt;
+    &lt;/nav&gt;
+    &lt;p class=&quot;note&quot;&gt;Statistical estimates, not predictions. &lt;a href=&quot;/methodology&quot;&gt;How this works&lt;/a&gt;&lt;/p&gt;
+  &lt;/header&gt;
+  
+&lt;div class=&quot;grid&quot;&gt;
+  &lt;div&gt;
+    &lt;section aria-labelledby=&quot;q&quot;&gt;
+      &lt;h1 id=&quot;q&quot;&gt;Chance of a direct Iran–Israel strike&lt;/h1&gt;
+      
+      &lt;div class=&quot;regime&quot;&gt;
+        &lt;span class=&quot;badge&quot;&gt;Quiet&lt;/span&gt;
+        &lt;span class=&quot;muted&quot;&gt;Last direct strike 189 days ago: 8 Jun 2026, Israeli strikes on Iranian military sites&lt;/span&gt;
+      &lt;/div&gt;
+
+      &lt;div class=&quot;rulers&quot; role=&quot;list&quot;&gt;
+        
+        &lt;div class=&quot;ruler&quot; role=&quot;listitem&quot; aria-label=&quot;Within 7 days: 6% (baseline 4%)&quot;&gt;
+          &lt;span class=&quot;h&quot;&gt;within 7 d&lt;/span&gt;
+          &lt;div class=&quot;scale&quot; aria-hidden=&quot;true&quot;&gt;
+            &lt;span class=&quot;fill&quot; style=&quot;width: 6.0%&quot;&gt;&lt;/span&gt;
+            &lt;span class=&quot;bl&quot; style=&quot;left: 4.0%&quot;&gt;&lt;/span&gt;
+            &lt;span class=&quot;est&quot; style=&quot;left: 6.0%&quot;&gt;&lt;/span&gt;
+          &lt;/div&gt;
+          &lt;span class=&quot;val num&quot;&gt;6%&lt;/span&gt;
+        &lt;/div&gt;
+        
+        &lt;div class=&quot;ruler&quot; role=&quot;listitem&quot; aria-label=&quot;Within 30 days: 21% (baseline 17%)&quot;&gt;
+          &lt;span class=&quot;h&quot;&gt;within 30 d&lt;/span&gt;
+          &lt;div class=&quot;scale&quot; aria-hidden=&quot;true&quot;&gt;
+            &lt;span class=&quot;fill&quot; style=&quot;width: 21.0%&quot;&gt;&lt;/span&gt;
+            &lt;span class=&quot;bl&quot; style=&quot;left: 17.0%&quot;&gt;&lt;/span&gt;
+            &lt;span class=&quot;est&quot; style=&quot;left: 21.0%&quot;&gt;&lt;/span&gt;
+          &lt;/div&gt;
+          &lt;span class=&quot;val num&quot;&gt;21%&lt;/span&gt;
+        &lt;/div&gt;
+        
+        &lt;div class=&quot;ruler&quot; role=&quot;listitem&quot; aria-label=&quot;Within 90 days: 44% (baseline 39%)&quot;&gt;
+          &lt;span class=&quot;h&quot;&gt;within 90 d&lt;/span&gt;
+          &lt;div class=&quot;scale&quot; aria-hidden=&quot;true&quot;&gt;
+            &lt;span class=&quot;fill&quot; style=&quot;width: 44.0%&quot;&gt;&lt;/span&gt;
+            &lt;span class=&quot;bl&quot; style=&quot;left: 39.0%&quot;&gt;&lt;/span&gt;
+            &lt;span class=&quot;est&quot; style=&quot;left: 44.0%&quot;&gt;&lt;/span&gt;
+          &lt;/div&gt;
+          &lt;span class=&quot;val num&quot;&gt;44%&lt;/span&gt;
+        &lt;/div&gt;
+        
+        &lt;div class=&quot;ticks&quot; aria-hidden=&quot;true&quot;&gt;&lt;span&gt;&lt;/span&gt;&lt;span&gt;&lt;span&gt;0%&lt;/span&gt;&lt;span&gt;25%&lt;/span&gt;&lt;span&gt;50%&lt;/span&gt;&lt;span&gt;75%&lt;/span&gt;&lt;span&gt;100%&lt;/span&gt;&lt;/span&gt;&lt;span&gt;&lt;/span&gt;&lt;/div&gt;
+      &lt;/div&gt;
+      &lt;p class=&quot;legend&quot;&gt;&lt;span&gt;&lt;i class=&quot;k-est&quot;&gt;&lt;/i&gt;Estimate&lt;/span&gt;&lt;span&gt;&lt;i class=&quot;k-bl&quot;&gt;&lt;/i&gt;Statistical baseline (no AI)&lt;/span&gt;&lt;/p&gt;
+
+      &lt;dl class=&quot;facts&quot;&gt;
+        &lt;dt&gt;Most likely window&lt;/dt&gt;&lt;dd class=&quot;num&quot;&gt;23 Dec 2026 – 13 Jan 2027&lt;/dd&gt;
+        &lt;dt&gt;Confidence&lt;/dt&gt;&lt;dd&gt;Low&lt;/dd&gt;
+        &lt;dt&gt;Made&lt;/dt&gt;&lt;dd class=&quot;num&quot;&gt;14 Dec 2026, 08:00 · Gemini, checked against baseline&lt;/dd&gt;
+      &lt;/dl&gt;
+      
+    &lt;/section&gt;
+
+    
+    &lt;section aria-labelledby=&quot;why&quot;&gt;
+      &lt;h2 id=&quot;why&quot;&gt;Why this number&lt;/h2&gt;
+      &lt;ul class=&quot;drivers&quot;&gt;
+        
+        &lt;li class=&quot;up&quot;&gt;
+          &lt;svg viewBox=&quot;0 0 14 14&quot; aria-hidden=&quot;true&quot;&gt;&lt;path d=&quot;M7 12V2M3 6l4-4 4 4&quot;/&gt;&lt;/svg&gt;
+          &lt;div&gt;&lt;span class=&quot;visually-hidden&quot;&gt;Raises risk: &lt;/span&gt;Material-conflict events between the two states are 2.4 standard deviations above their 90-day norm.&lt;br&gt;&lt;code&gt;gdelt_daily.z_q4&lt;/code&gt;&lt;/div&gt;
+        &lt;/li&gt;
+        
+        &lt;li class=&quot;up&quot;&gt;
+          &lt;svg viewBox=&quot;0 0 14 14&quot; aria-hidden=&quot;true&quot;&gt;&lt;path d=&quot;M7 12V2M3 6l4-4 4 4&quot;/&gt;&lt;/svg&gt;
+          &lt;div&gt;&lt;span class=&quot;visually-hidden&quot;&gt;Raises risk: &lt;/span&gt;Threat statements in the last 24 hours run at 1.8× the daily average.&lt;br&gt;&lt;code&gt;gdelt_live.n_r13.ratio&lt;/code&gt;&lt;/div&gt;
+        &lt;/li&gt;
+        
+        &lt;li class=&quot;down&quot;&gt;
+          &lt;svg viewBox=&quot;0 0 14 14&quot; aria-hidden=&quot;true&quot;&gt;&lt;path d=&quot;M7 2v10M3 8l4 4 4-4&quot;/&gt;&lt;/svg&gt;
+          &lt;div&gt;&lt;span class=&quot;visually-hidden&quot;&gt;Lowers risk: &lt;/span&gt;Six months without a direct strike; quiet spells tend to persist.&lt;br&gt;&lt;code&gt;days_since_strike&lt;/code&gt;&lt;/div&gt;
+        &lt;/li&gt;
+        
+      &lt;/ul&gt;
+    &lt;/section&gt;
+    &lt;section aria-labelledby=&quot;chg&quot;&gt;
+      &lt;h2 id=&quot;chg&quot;&gt;What would change the call&lt;/h2&gt;
+      &lt;ul class=&quot;changes&quot;&gt;&lt;li&gt;Israeli cabinet approval of strikes, or a US statement backing them&lt;/li&gt;&lt;li&gt;A drop in airborne traffic over Iran (airspace closing)&lt;/li&gt;&lt;li&gt;A direct strike on either side resets the regime to active&lt;/li&gt;&lt;/ul&gt;
+    &lt;/section&gt;
+    
+  &lt;/div&gt;
+
+  &lt;div&gt;
+    &lt;section aria-labelledby=&quot;ts&quot;&gt;
+      &lt;h2 id=&quot;ts&quot;&gt;30-day estimate over the past year&lt;/h2&gt;
+      &lt;div class=&quot;panel&quot;&gt;&lt;svg class=&quot;series&quot; viewBox=&quot;0 0 640 180&quot; role=&quot;img&quot; aria-label=&quot;30-day probability over time&quot;&gt;&lt;line class=&quot;grid&quot; x1=&quot;34&quot; x2=&quot;632&quot; y1=&quot;156.0&quot; y2=&quot;156.0&quot;/&gt;&lt;text class=&quot;axis&quot; x=&quot;28&quot; y=&quot;159.5&quot; text-anchor=&quot;end&quot;&gt;0%&lt;/text&gt;&lt;line class=&quot;grid&quot; x1=&quot;34&quot; x2=&quot;632&quot; y1=&quot;119.5&quot; y2=&quot;119.5&quot;/&gt;&lt;text class=&quot;axis&quot; x=&quot;28&quot; y=&quot;123.0&quot; text-anchor=&quot;end&quot;&gt;25%&lt;/text&gt;&lt;line class=&quot;grid&quot; x1=&quot;34&quot; x2=&quot;632&quot; y1=&quot;83.0&quot; y2=&quot;83.0&quot;/&gt;&lt;text class=&quot;axis&quot; x=&quot;28&quot; y=&quot;86.5&quot; text-anchor=&quot;end&quot;&gt;50%&lt;/text&gt;&lt;line class=&quot;grid&quot; x1=&quot;34&quot; x2=&quot;632&quot; y1=&quot;46.5&quot; y2=&quot;46.5&quot;/&gt;&lt;text class=&quot;axis&quot; x=&quot;28&quot; y=&quot;50.0&quot; text-anchor=&quot;end&quot;&gt;75%&lt;/text&gt;&lt;line class=&quot;grid&quot; x1=&quot;34&quot; x2=&quot;632&quot; y1=&quot;10.0&quot; y2=&quot;10.0&quot;/&gt;&lt;text class=&quot;axis&quot; x=&quot;28&quot; y=&quot;13.5&quot; text-anchor=&quot;end&quot;&gt;100%&lt;/text&gt;&lt;text class=&quot;axis&quot; x=&quot;63.5&quot; y=&quot;174&quot; text-anchor=&quot;middle&quot;&gt;Jan 26&lt;/text&gt;&lt;text class=&quot;axis&quot; x=&quot;210.9&quot; y=&quot;174&quot; text-anchor=&quot;middle&quot;&gt;Apr 26&lt;/text&gt;&lt;text class=&quot;axis&quot; x=&quot;360.0&quot; y=&quot;174&quot; text-anchor=&quot;middle&quot;&gt;Jul 26&lt;/text&gt;&lt;text class=&quot;axis&quot; x=&quot;510.8&quot; y=&quot;174&quot; text-anchor=&quot;middle&quot;&gt;Oct 26&lt;/text&gt;&lt;line class=&quot;strike&quot; x1=&quot;158.5&quot; x2=&quot;158.5&quot; y1=&quot;156&quot; y2=&quot;161&quot;/&gt;&lt;line class=&quot;strike&quot; x1=&quot;160.2&quot; x2=&quot;160.2&quot; y1=&quot;156&quot; y2=&quot;161&quot;/&gt;&lt;line class=&quot;strike&quot; x1=&quot;161.8&quot; x2=&quot;161.8&quot; y1=&quot;156&quot; y2=&quot;161&quot;/&gt;&lt;line class=&quot;strike&quot; x1=&quot;163.4&quot; x2=&quot;163.4&quot; y1=&quot;156&quot; y2=&quot;161&quot;/&gt;&lt;line class=&quot;strike&quot; x1=&quot;165.1&quot; x2=&quot;165.1&quot; y1=&quot;156&quot; y2=&quot;161&quot;/&gt;&lt;line class=&quot;strike&quot; x1=&quot;166.7&quot; x2=&quot;166.7&quot; y1=&quot;156&quot; y2=&quot;161&quot;/&gt;&lt;line class=&quot;strike&quot; x1=&quot;168.3&quot; x2=&quot;168.3&quot; y1=&quot;156&quot; y2=&quot;161&quot;/&gt;&lt;line class=&quot;strike&quot; x1=&quot;170.0&quot; x2=&quot;170.0&quot; y1=&quot;156&quot; y2=&quot;161&quot;/&gt;&lt;line class=&quot;strike&quot; x1=&quot;171.6&quot; x2=&quot;171.6&quot; y1=&quot;156&quot; y2=&quot;161&quot;/&gt;&lt;line class=&quot;strike&quot; x1=&quot;173.3&quot; x2=&quot;173.3&quot; y1=&quot;156&quot; y2=&quot;161&quot;/&gt;&lt;line class=&quot;strike&quot; x1=&quot;174.9&quot; x2=&quot;174.9&quot; y1=&quot;156&quot; y2=&quot;161&quot;/&gt;&lt;line class=&quot;strike&quot; x1=&quot;176.5&quot; x2=&quot;176.5&quot; y1=&quot;156&quot; y2=&quot;161&quot;/&gt;&lt;line class=&quot;strike&quot; x1=&quot;178.2&quot; x2=&quot;178.2&quot; y1=&quot;156&quot; y2=&quot;161&quot;/&gt;&lt;line class=&quot;strike&quot; x1=&quot;179.8&quot; x2=&quot;179.8&quot; y1=&quot;156&quot; y2=&quot;161&quot;/&gt;&lt;line class=&quot;strike&quot; x1=&quot;181.5&quot; x2=&quot;181.5&quot; y1=&quot;156&quot; y2=&quot;161&quot;/&gt;&lt;line class=&quot;strike&quot; x1=&quot;183.1&quot; x2=&quot;183.1&quot; y1=&quot;156&quot; y2=&quot;161&quot;/&gt;&lt;line class=&quot;strike&quot; x1=&quot;184.7&quot; x2=&quot;184.7&quot; y1=&quot;156&quot; y2=&quot;161&quot;/&gt;&lt;line class=&quot;strike&quot; x1=&quot;186.4&quot; x2=&quot;186.4&quot; y1=&quot;156&quot; y2=&quot;161&quot;/&gt;&lt;line class=&quot;strike&quot; x1=&quot;188.0&quot; x2=&quot;188.0&quot; y1=&quot;156&quot; y2=&quot;161&quot;/&gt;&lt;line class=&quot;strike&quot; x1=&quot;189.6&quot; x2=&quot;189.6&quot; y1=&quot;156&quot; y2=&quot;161&quot;/&gt;&lt;line class=&quot;strike&quot; x1=&quot;191.3&quot; x2=&quot;191.3&quot; y1=&quot;156&quot; y2=&quot;161&quot;/&gt;&lt;line class=&quot;strike&quot; x1=&quot;192.9&quot; x2=&quot;192.9&quot; y1=&quot;156&quot; y2=&quot;161&quot;/&gt;&lt;line class=&quot;strike&quot; x1=&quot;194.6&quot; x2=&quot;194.6&quot; y1=&quot;156&quot; y2=&quot;161&quot;/&gt;&lt;line class=&quot;strike&quot; x1=&quot;196.2&quot; x2=&quot;196.2&quot; y1=&quot;156&quot; y2=&quot;161&quot;/&gt;&lt;line class=&quot;strike&quot; x1=&quot;197.8&quot; x2=&quot;197.8&quot; y1=&quot;156&quot; y2=&quot;161&quot;/&gt;&lt;line class=&quot;strike&quot; x1=&quot;199.5&quot; x2=&quot;199.5&quot; y1=&quot;156&quot; y2=&quot;161&quot;/&gt;&lt;line class=&quot;strike&quot; x1=&quot;201.1&quot; x2=&quot;201.1&quot; y1=&quot;156&quot; y2=&quot;161&quot;/&gt;&lt;line class=&quot;strike&quot; x1=&quot;202.8&quot; x2=&quot;202.8&quot; y1=&quot;156&quot; y2=&quot;161&quot;/&gt;&lt;line class=&quot;strike&quot; x1=&quot;204.4&quot; x2=&quot;204.4&quot; y1=&quot;156&quot; y2=&quot;161&quot;/&gt;&lt;line class=&quot;strike&quot; x1=&quot;206.0&quot; x2=&quot;206.0&quot; y1=&quot;156&quot; y2=&quot;161&quot;/&gt;&lt;line class=&quot;strike&quot; x1=&quot;207.7&quot; x2=&quot;207.7&quot; y1=&quot;156&quot; y2=&quot;161&quot;/&gt;&lt;line class=&quot;strike&quot; x1=&quot;209.3&quot; x2=&quot;209.3&quot; y1=&quot;156&quot; y2=&quot;161&quot;/&gt;&lt;line class=&quot;strike&quot; x1=&quot;210.9&quot; x2=&quot;210.9&quot; y1=&quot;156&quot; y2=&quot;161&quot;/&gt;&lt;line class=&quot;strike&quot; x1=&quot;212.6&quot; x2=&quot;212.6&quot; y1=&quot;156&quot; y2=&quot;161&quot;/&gt;&lt;line class=&quot;strike&quot; x1=&quot;214.2&quot; x2=&quot;214.2&quot; y1=&quot;156&quot; y2=&quot;161&quot;/&gt;&lt;line class=&quot;strike&quot; x1=&quot;215.9&quot; x2=&quot;215.9&quot; y1=&quot;156&quot; y2=&quot;161&quot;/&gt;&lt;line class=&quot;strike&quot; x1=&quot;217.5&quot; x2=&quot;217.5&quot; y1=&quot;156&quot; y2=&quot;161&quot;/&gt;&lt;line class=&quot;strike&quot; x1=&quot;219.1&quot; x2=&quot;219.1&quot; y1=&quot;156&quot; y2=&quot;161&quot;/&gt;&lt;line class=&quot;strike&quot; x1=&quot;220.8&quot; x2=&quot;220.8&quot; y1=&quot;156&quot; y2=&quot;161&quot;/&gt;&lt;line class=&quot;strike&quot; x1=&quot;320.7&quot; x2=&quot;320.7&quot; y1=&quot;156&quot; y2=&quot;161&quot;/&gt;&lt;line class=&quot;strike&quot; x1=&quot;322.4&quot; x2=&quot;322.4&quot; y1=&quot;156&quot; y2=&quot;161&quot;/&gt;&lt;path class=&quot;line&quot; d=&quot;M34.0,129.7 L37.3,127.3 L40.6,125.1 L43.8,123.2 L47.1,121.6 L50.4,120.3 L53.7,119.5 L56.9,119.0 L60.2,118.6 L63.5,118.3 L66.8,118.0 L70.0,117.5 L73.3,116.8 L76.6,115.8 L79.9,114.7 L83.2,113.4 L86.4,112.2 L89.7,111.2 L93.0,110.5 L96.3,110.1 L99.5,110.3 L102.8,110.9 L106.1,111.9 L109.4,113.3 L112.6,114.9 L115.9,116.5 L119.2,118.0 L122.5,119.4 L125.7,120.5 L129.0,121.3 L132.3,122.0 L135.6,122.5 L138.9,123.1 L142.1,123.7 L145.4,124.6 L148.7,125.8 L152.0,127.4 L155.2,129.3 L158.5,73.1 L161.8,75.4 L165.1,77.7 L168.3,79.9 L171.6,81.8 L174.9,83.4 L178.2,84.5 L181.5,85.2 L184.7,85.5 L188.0,85.6 L191.3,85.6 L194.6,85.6 L197.8,85.7 L201.1,86.0 L204.4,86.5 L207.7,87.2 L210.9,88.0 L214.2,88.8 L217.5,89.5 L220.8,89.9 L224.0,89.9 L227.3,89.5 L230.6,88.6 L233.9,87.3 L237.2,85.7 L240.4,83.8 L243.7,81.9 L247.0,80.0 L250.3,78.3 L253.5,76.9 L256.8,75.7 L260.1,74.8 L263.4,132.5 L266.6,131.9 L269.9,131.2 L273.2,130.3 L276.5,129.2 L279.8,127.7 L283.0,126.0 L286.3,124.0 L289.6,121.8 L292.9,119.6 L296.1,117.6 L299.4,115.8 L302.7,114.4 L306.0,113.5 L309.2,113.0 L312.5,112.9 L315.8,113.1 L319.1,113.5 L322.4,113.9 L325.6,114.2 L328.9,114.4 L332.2,114.3 L335.5,114.1 L338.7,113.7 L342.0,113.3 L345.3,113.0 L348.6,112.9 L351.8,113.1 L355.1,113.8 L358.4,114.9 L361.7,116.4 L364.9,59.9 L368.2,62.0 L371.5,64.2 L374.8,66.3 L378.1,68.2 L381.3,69.9 L384.6,71.2 L387.9,72.3 L391.2,73.1 L394.4,73.7 L397.7,74.4 L401.0,75.1 L404.3,76.1 L407.5,77.4 L410.8,137.3 L414.1,139.0 L417.4,141.0 L420.7,142.9 L423.9,144.7 L427.2,146.2 L430.5,147.4 L433.8,148.1 L437.0,148.4 L440.3,148.2 L443.6,147.7 L446.9,146.9 L450.1,146.1 L453.4,145.3 L456.7,144.7 L460.0,144.3 L463.2,144.0 L466.5,144.0 L469.8,144.0 L473.1,144.0 L476.4,143.8 L479.6,143.4 L482.9,142.5 L486.2,141.3 L489.5,139.6 L492.7,137.6 L496.0,135.3 L499.3,133.0 L502.6,130.7 L505.8,128.6 L509.1,126.8 L512.4,125.4 L515.7,124.3 L519.0,123.5 L522.2,122.9 L525.5,122.3 L528.8,121.8 L532.1,121.1 L535.3,120.1 L538.6,118.9 L541.9,117.5 L545.2,115.9 L548.4,114.3 L551.7,112.8 L555.0,111.5 L558.3,110.6 L561.6,110.2 L564.8,110.2 L568.1,110.7 L571.4,111.5 L574.7,112.6 L577.9,113.9 L581.2,115.1 L584.5,116.2 L587.8,117.0 L591.0,117.7 L594.3,118.1 L597.6,118.4 L600.9,118.7 L604.1,119.1 L607.4,119.8 L610.7,120.7 L614.0,122.1 L617.3,123.8 L620.5,125.9 L623.8,128.2 L627.1,130.6 L630.4,132.9&quot;/&gt;&lt;circle class=&quot;now&quot; cx=&quot;630.4&quot; cy=&quot;132.9&quot; r=&quot;3.5&quot;/&gt;&lt;/svg&gt;&lt;/div&gt;
+      &lt;p class=&quot;small&quot; style=&quot;margin-top:6px&quot;&gt;Ticks under the axis mark recorded strike days.&lt;/p&gt;
+    &lt;/section&gt;
+
+    &lt;section aria-labelledby=&quot;log&quot;&gt;
+      &lt;h2 id=&quot;log&quot;&gt;Track record&lt;/h2&gt;
+      &lt;p class=&quot;small&quot; style=&quot;margin-bottom:8px&quot;&gt;42 forecasts scored. Brier 0.071 vs 0.083 for the base rate (skill +0.14). Sample figures.&lt;/p&gt;
+      &lt;div class=&quot;scroll&quot;&gt;
+      &lt;table&gt;
+        &lt;thead&gt;&lt;tr&gt;&lt;th&gt;Made&lt;/th&gt;&lt;th class=&quot;r&quot;&gt;7 d&lt;/th&gt;&lt;th&gt;Outcome&lt;/th&gt;&lt;th class=&quot;r&quot;&gt;Brier&lt;/th&gt;&lt;/tr&gt;&lt;/thead&gt;
+        &lt;tbody&gt;
+        
+        &lt;tr&gt;&lt;td class=&quot;num&quot;&gt;14 Dec 08:00&lt;/td&gt;&lt;td class=&quot;r num&quot;&gt;6%&lt;/td&gt;
+          &lt;td&gt;&lt;span class=&quot;muted&quot;&gt;Open until 21 Dec&lt;/span&gt;&lt;/td&gt;
+          &lt;td class=&quot;r num&quot;&gt;–&lt;/td&gt;&lt;/tr&gt;
+        
+        &lt;tr&gt;&lt;td class=&quot;num&quot;&gt;13 Dec 20:00&lt;/td&gt;&lt;td class=&quot;r num&quot;&gt;7%&lt;/td&gt;
+          &lt;td&gt;&lt;span class=&quot;muted&quot;&gt;Open until 20 Dec&lt;/span&gt;&lt;/td&gt;
+          &lt;td class=&quot;r num&quot;&gt;–&lt;/td&gt;&lt;/tr&gt;
+        
+        &lt;tr&gt;&lt;td class=&quot;num&quot;&gt;6 Dec 08:00&lt;/td&gt;&lt;td class=&quot;r num&quot;&gt;5%&lt;/td&gt;
+          &lt;td&gt;None&lt;/td&gt;
+          &lt;td class=&quot;r num&quot;&gt;0.003&lt;/td&gt;&lt;/tr&gt;
+        
+        &lt;tr&gt;&lt;td class=&quot;num&quot;&gt;2 Jun 08:00&lt;/td&gt;&lt;td class=&quot;r num&quot;&gt;31%&lt;/td&gt;
+          &lt;td&gt;&lt;span class=&quot;hit&quot;&gt;Strike&lt;/span&gt;&lt;/td&gt;
+          &lt;td class=&quot;r num&quot;&gt;0.476&lt;/td&gt;&lt;/tr&gt;
+        
+        &lt;tr&gt;&lt;td class=&quot;num&quot;&gt;1 Jun 20:00&lt;/td&gt;&lt;td class=&quot;r num&quot;&gt;18%&lt;/td&gt;
+          &lt;td&gt;&lt;span class=&quot;hit&quot;&gt;Strike&lt;/span&gt;&lt;/td&gt;
+          &lt;td class=&quot;r num&quot;&gt;0.672&lt;/td&gt;&lt;/tr&gt;
+        
+        &lt;/tbody&gt;
+      &lt;/table&gt;
+      &lt;/div&gt;
+    &lt;/section&gt;
+
+    &lt;section aria-labelledby=&quot;src&quot;&gt;
+      &lt;h2 id=&quot;src&quot;&gt;Source freshness&lt;/h2&gt;
+      &lt;table&gt;
+        &lt;tbody&gt;
+        
+        &lt;tr&gt;&lt;td&gt;GDELT events (15 min)&lt;/td&gt;&lt;td class=&quot;num&quot;&gt;11 min&lt;/td&gt;&lt;td class=&quot;r&quot;&gt;&lt;span class=&quot;ok&quot;&gt;OK&lt;/span&gt;&lt;/td&gt;&lt;/tr&gt;
+        
+        &lt;tr&gt;&lt;td&gt;Travel advisories&lt;/td&gt;&lt;td class=&quot;num&quot;&gt;5 h&lt;/td&gt;&lt;td class=&quot;r&quot;&gt;&lt;span class=&quot;ok&quot;&gt;OK&lt;/span&gt;&lt;/td&gt;&lt;/tr&gt;
+        
+        &lt;tr&gt;&lt;td&gt;OpenSky air traffic&lt;/td&gt;&lt;td class=&quot;num&quot;&gt;48 min&lt;/td&gt;&lt;td class=&quot;r&quot;&gt;&lt;span class=&quot;ok&quot;&gt;OK&lt;/span&gt;&lt;/td&gt;&lt;/tr&gt;
+        
+        &lt;tr&gt;&lt;td&gt;Brent (EIA)&lt;/td&gt;&lt;td class=&quot;num&quot;&gt;6 days&lt;/td&gt;&lt;td class=&quot;r&quot;&gt;&lt;span class=&quot;stale&quot;&gt;Lags at source&lt;/span&gt;&lt;/td&gt;&lt;/tr&gt;
+        
+        &lt;tr&gt;&lt;td&gt;Wikipedia pageviews&lt;/td&gt;&lt;td class=&quot;num&quot;&gt;1 day&lt;/td&gt;&lt;td class=&quot;r&quot;&gt;&lt;span class=&quot;ok&quot;&gt;OK&lt;/span&gt;&lt;/td&gt;&lt;/tr&gt;
+        
+        &lt;tr&gt;&lt;td&gt;News headlines&lt;/td&gt;&lt;td class=&quot;num&quot;&gt;42 min&lt;/td&gt;&lt;td class=&quot;r&quot;&gt;&lt;span class=&quot;ok&quot;&gt;OK&lt;/span&gt;&lt;/td&gt;&lt;/tr&gt;
+        
+        &lt;/tbody&gt;
+      &lt;/table&gt;
+    &lt;/section&gt;
+  &lt;/div&gt;
+&lt;/div&gt;
+
+  &lt;footer&gt;
+    &lt;p&gt;Probabilities are model estimates from public data and are often wrong. Do not use them for safety or travel decisions; follow official guidance.&lt;/p&gt;
+    &lt;p&gt;Event data: &lt;a href=&quot;https://www.gdeltproject.org/&quot;&gt;The GDELT Project&lt;/a&gt;. Conflict records: UCDP (CC BY 4.0). Prices: U.S. EIA. Pageviews: Wikimedia (CC0).&lt;/p&gt;
+  &lt;/footer&gt;
+&lt;/div&gt;
+&lt;/body&gt;
+&lt;/html&gt;" title="A phone" class="ph"></iframe><figcaption>Phone</figcaption></figure></div>
+<p class="f">File: design/prototype.html</p></section><section><h2>B · Ledger</h2><p>Both dyads on one dense screen, dark by default. Numbers first, comparison across dyads, built for a 5-second glance.</p><div class="pair">
+<figure><iframe srcdoc="&lt;!doctype html&gt;&lt;html lang=&quot;en&quot;&gt;&lt;head&gt;&lt;meta charset=&quot;utf-8&quot;&gt;&lt;meta name=&quot;viewport&quot; content=&quot;width=device-width,initial-scale=1&quot;&gt;&lt;title&gt;B · Ledger&lt;/title&gt;&lt;style&gt;*{box-sizing:border-box}body{margin:0}.num{font-variant-numeric:tabular-nums}
+.sample{text-align:center;font-size:12px;padding:5px;background:#f3dfd4;color:#142023;font-family:system-ui,sans-serif}
+svg text{font-family:inherit}a{color:inherit;text-underline-offset:3px}
+:root{--bg:#0f1416;--row:#151c1f;--ink:#e6ecea;--ink2:#a3b1b0;--ink3:#7f8f8f;--rule:#263235;--sig:#f08a57;--base:#9fb4b2}
+@media (prefers-color-scheme:light){:root{--bg:#f2f4f3;--row:#fff;--ink:#121a1c;--ink2:#4b5a5d;--ink3:#667579;--rule:#d5dcdb;--sig:#b4471b;--base:#2b3a3d}}
+html{background:var(--bg);color:var(--ink);font:15px/1.45 system-ui,-apple-system,&quot;Segoe UI&quot;,sans-serif}
+.w{max-width:1180px;margin:0 auto;padding:16px}
+header{display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:8px;padding-bottom:12px;border-bottom:1px solid var(--rule)}
+header b{font-weight:650}header span{color:var(--ink3);font-size:13px}
+table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+.led th{font-size:12px;font-weight:600;color:var(--ink3);text-align:right;padding:10px 10px 6px;border-bottom:1px solid var(--rule)}
+.led th:first-child,.led td:first-child{text-align:left}
+.led td{background:var(--row);padding:14px 10px;border-bottom:1px solid var(--rule);text-align:right;vertical-align:top}
+.led .dy{font-weight:650;font-size:16px}.led .rg{display:block;font-size:12px;color:var(--ink3);font-weight:400;margin-top:2px}
+.led .rg.on{color:var(--sig);font-weight:600}
+.p{font-size:22px;font-weight:650;letter-spacing:-.02em;display:block}
+.b{font-size:12px;color:var(--ink3)}.bar{display:block;height:3px;background:var(--rule);margin-top:6px;position:relative}
+.bar i{position:absolute;left:0;top:0;bottom:0;background:var(--sig)}.bar u{position:absolute;top:-3px;width:2px;height:9px;background:var(--base)}
+.cols{display:grid;gap:24px;margin-top:28px}@media(min-width:860px){.cols{grid-template-columns:1fr 1fr}}
+h2{font-size:13px;font-weight:650;color:var(--ink2);margin:0 0 8px;text-transform:none}
+.dr{margin:0;padding:0;list-style:none}.dr li{padding:7px 0;border-bottom:1px solid var(--rule);font-size:14px}
+.dr li em{font-style:normal;color:var(--sig);font-weight:700;margin-right:6px}.dr li em.dn{color:var(--ink3)}
+.dr code{display:block;color:var(--ink3);font:12px ui-monospace,Consolas,monospace}
+.chart{width:100%;height:auto}.chart .g{stroke:var(--rule)}.chart text{fill:var(--ink3);font-size:13px}
+.small{font-size:12px;color:var(--ink3)}.sm td,.sm th{padding:6px 8px 6px 0;border-bottom:1px solid var(--rule);font-size:13px;text-align:left}
+.hit{color:var(--sig);font-weight:600}.scroll{overflow-x:auto}
+@media(max-width:640px){.led .hide{display:none}.p{font-size:19px}}&lt;/style&gt;&lt;/head&gt;&lt;body&gt;&lt;div class=&quot;sample&quot;&gt;Sample data for design review. Not a forecast.&lt;/div&gt;&lt;div class=&quot;w&quot;&gt;&lt;header&gt;&lt;b&gt;OSINT Iran&lt;/b&gt;&lt;span&gt;Estimates of a direct state-on-state strike. Not predictions.&lt;/span&gt;&lt;/header&gt;
+&lt;div class=&quot;scroll&quot;&gt;&lt;table class=&quot;led&quot;&gt;&lt;thead&gt;&lt;tr&gt;&lt;th&gt;Dyad&lt;/th&gt;&lt;th&gt;7 days&lt;/th&gt;&lt;th&gt;30 days&lt;/th&gt;&lt;th&gt;90 days&lt;/th&gt;&lt;th class=&quot;hide&quot;&gt;Likely window&lt;/th&gt;&lt;th class=&quot;hide&quot;&gt;Confidence&lt;/th&gt;&lt;/tr&gt;&lt;/thead&gt;&lt;tbody&gt;&lt;tr&gt;&lt;td&gt;&lt;span class=&quot;dy&quot;&gt;Iran–Israel&lt;/span&gt;&lt;span class=&quot;rg&quot;&gt;Quiet · 189 days&lt;/span&gt;&lt;/td&gt;&lt;td&gt;&lt;span class=&quot;p num&quot;&gt;6%&lt;/span&gt;&lt;span class=&quot;b num&quot;&gt;base 4%&lt;/span&gt;&lt;span class=&quot;bar&quot;&gt;&lt;i style=&quot;width:6%&quot;&gt;&lt;/i&gt;&lt;u style=&quot;left:4%&quot;&gt;&lt;/u&gt;&lt;/span&gt;&lt;/td&gt;&lt;td&gt;&lt;span class=&quot;p num&quot;&gt;21%&lt;/span&gt;&lt;span class=&quot;b num&quot;&gt;base 17%&lt;/span&gt;&lt;span class=&quot;bar&quot;&gt;&lt;i style=&quot;width:21%&quot;&gt;&lt;/i&gt;&lt;u style=&quot;left:17%&quot;&gt;&lt;/u&gt;&lt;/span&gt;&lt;/td&gt;&lt;td&gt;&lt;span class=&quot;p num&quot;&gt;44%&lt;/span&gt;&lt;span class=&quot;b num&quot;&gt;base 39%&lt;/span&gt;&lt;span class=&quot;bar&quot;&gt;&lt;i style=&quot;width:44%&quot;&gt;&lt;/i&gt;&lt;u style=&quot;left:39%&quot;&gt;&lt;/u&gt;&lt;/span&gt;&lt;/td&gt;&lt;td class=&quot;hide num&quot;&gt;23 Dec–13 Jan&lt;/td&gt;&lt;td class=&quot;hide&quot;&gt;Low&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td&gt;&lt;span class=&quot;dy&quot;&gt;Iran–US&lt;/span&gt;&lt;span class=&quot;rg on&quot;&gt;Active · strike today&lt;/span&gt;&lt;/td&gt;&lt;td&gt;&lt;span class=&quot;p num&quot;&gt;58%&lt;/span&gt;&lt;span class=&quot;b num&quot;&gt;base 51%&lt;/span&gt;&lt;span class=&quot;bar&quot;&gt;&lt;i style=&quot;width:58%&quot;&gt;&lt;/i&gt;&lt;u style=&quot;left:51%&quot;&gt;&lt;/u&gt;&lt;/span&gt;&lt;/td&gt;&lt;td&gt;&lt;span class=&quot;p num&quot;&gt;81%&lt;/span&gt;&lt;span class=&quot;b num&quot;&gt;base 77%&lt;/span&gt;&lt;span class=&quot;bar&quot;&gt;&lt;i style=&quot;width:81%&quot;&gt;&lt;/i&gt;&lt;u style=&quot;left:77%&quot;&gt;&lt;/u&gt;&lt;/span&gt;&lt;/td&gt;&lt;td&gt;&lt;span class=&quot;p num&quot;&gt;92%&lt;/span&gt;&lt;span class=&quot;b num&quot;&gt;base 90%&lt;/span&gt;&lt;span class=&quot;bar&quot;&gt;&lt;i style=&quot;width:92%&quot;&gt;&lt;/i&gt;&lt;u style=&quot;left:90%&quot;&gt;&lt;/u&gt;&lt;/span&gt;&lt;/td&gt;&lt;td class=&quot;hide num&quot;&gt;15 Dec–21 Dec&lt;/td&gt;&lt;td class=&quot;hide&quot;&gt;Medium&lt;/td&gt;&lt;/tr&gt;&lt;/tbody&gt;&lt;/table&gt;&lt;/div&gt;
+&lt;section style=&quot;margin-top:28px&quot;&gt;&lt;h2&gt;30-day estimate, past year&lt;/h2&gt;&lt;svg class=&quot;chart&quot; viewBox=&quot;0 0 1100 200&quot; role=&quot;img&quot; aria-label=&quot;30-day estimate, both dyads, past year&quot;&gt;&lt;line class=&quot;g&quot; x1=&quot;34&quot; x2=&quot;1040&quot; y1=&quot;176&quot; y2=&quot;176&quot;/&gt;&lt;text x=&quot;28&quot; y=&quot;179&quot; text-anchor=&quot;end&quot;&gt;0%&lt;/text&gt;&lt;line class=&quot;g&quot; x1=&quot;34&quot; x2=&quot;1040&quot; y1=&quot;93.0&quot; y2=&quot;93.0&quot;/&gt;&lt;text x=&quot;28&quot; y=&quot;96.0&quot; text-anchor=&quot;end&quot;&gt;50%&lt;/text&gt;&lt;line class=&quot;g&quot; x1=&quot;34&quot; x2=&quot;1040&quot; y1=&quot;10&quot; y2=&quot;10&quot;/&gt;&lt;text x=&quot;28&quot; y=&quot;13&quot; text-anchor=&quot;end&quot;&gt;100%&lt;/text&gt;&lt;path d=&quot;M34.0,146.1 L39.5,143.9 L45.0,141.8 L50.5,140.0 L56.0,138.5 L61.6,137.3 L67.1,136.5 L72.6,136.0 L78.1,135.6 L83.6,135.3 L89.1,134.9 L94.6,134.5 L100.1,133.8 L105.7,132.9 L111.2,131.8 L116.7,130.7 L122.2,129.6 L127.7,128.6 L133.2,127.9 L138.7,127.6 L144.2,127.8 L149.8,128.4 L155.3,129.3 L160.8,130.6 L166.3,132.0 L171.8,133.5 L177.3,135.0 L182.8,136.2 L188.3,137.3 L193.9,138.0 L199.4,138.6 L204.9,139.0 L210.4,139.3 L215.9,139.5 L221.4,139.5 L226.9,139.4 L232.4,139.0 L238.0,137.9 L243.5,136.0 L249.0,132.9 L254.5,128.5 L260.0,122.7 L265.5,115.7 L271.0,108.0 L276.5,100.3 L282.1,93.4 L287.6,88.2 L293.1,85.4 L298.6,85.4 L304.1,88.4 L309.6,94.1 L315.1,101.9 L320.6,111.2 L326.2,120.9 L331.7,130.4 L337.2,139.0 L342.7,146.2 L348.2,151.8 L353.7,155.8 L359.2,158.3 L364.7,159.4 L370.3,159.4 L375.8,158.7 L381.3,157.4 L386.8,155.9 L392.3,154.3 L397.8,152.7 L403.3,151.4 L408.8,150.4 L414.4,149.5 L419.9,148.8 L425.4,148.2 L430.9,147.5 L436.4,146.6 L441.9,145.5 L447.4,144.2 L452.9,142.5 L458.4,140.6 L464.0,138.6 L469.5,136.6 L475.0,134.7 L480.5,133.0 L486.0,131.7 L491.5,130.7 L497.0,129.4 L502.5,126.4 L508.1,118.6 L513.6,104.4 L519.1,88.6 L524.6,81.5 L530.1,89.1 L535.6,105.2 L541.1,119.5 L546.6,127.1 L552.2,129.6 L557.7,130.1 L563.2,130.2 L568.7,130.5 L574.2,131.1 L579.7,132.1 L585.2,133.6 L590.7,135.3 L596.3,137.3 L601.8,139.3 L607.3,141.3 L612.8,143.1 L618.3,144.7 L623.8,146.0 L629.3,147.0 L634.8,147.8 L640.4,148.4 L645.9,149.1 L651.4,149.8 L656.9,150.7 L662.4,151.9 L667.9,153.4 L673.4,155.0 L678.9,156.8 L684.5,158.6 L690.0,160.3 L695.5,161.7 L701.0,162.8 L706.5,163.5 L712.0,163.7 L717.5,163.6 L723.0,163.1 L728.6,162.4 L734.1,161.7 L739.6,161.0 L745.1,160.4 L750.6,160.0 L756.1,159.8 L761.6,159.7 L767.1,159.7 L772.7,159.7 L778.2,159.5 L783.7,159.0 L789.2,158.2 L794.7,157.0 L800.2,155.4 L805.7,153.5 L811.2,151.4 L816.8,149.2 L822.3,147.1 L827.8,145.1 L833.3,143.4 L838.8,142.1 L844.3,141.0 L849.8,140.2 L855.3,139.6 L860.8,139.1 L866.4,138.5 L871.9,137.8 L877.4,136.9 L882.9,135.8 L888.4,134.5 L893.9,133.0 L899.4,131.5 L904.9,130.1 L910.5,128.9 L916.0,128.1 L921.5,127.7 L927.0,127.7 L932.5,128.1 L938.0,128.9 L943.5,129.9 L949.0,131.1 L954.6,132.2 L960.1,133.2 L965.6,134.0 L971.1,134.6 L976.6,135.1 L982.1,135.4 L987.6,135.7 L993.1,136.1 L998.7,136.8 L1004.2,137.7 L1009.7,139.0 L1015.2,140.6 L1020.7,142.5 L1026.2,144.7 L1031.7,146.9 L1037.2,149.1&quot; fill=&quot;none&quot; stroke=&quot;var(--base)&quot; stroke-width=&quot;2&quot;/&gt;&lt;text x=&quot;1043.2438356164384&quot; y=&quot;153.10620552006847&quot; style=&quot;fill:var(--base);font-weight:600;font-size:12px&quot;&gt;Iran–Israel&lt;/text&gt;&lt;path d=&quot;M34.0,160.6 L39.5,159.1 L45.0,157.6 L50.5,156.2 L56.0,155.0 L61.6,154.1 L67.1,153.4 L72.6,152.8 L78.1,152.2 L83.6,151.6 L89.1,150.9 L94.6,149.8 L100.1,148.5 L105.7,146.8 L111.2,144.9 L116.7,142.8 L122.2,140.6 L127.7,138.5 L133.2,136.6 L138.7,135.0 L144.2,133.8 L149.8,133.0 L155.3,132.5 L160.8,132.3 L166.3,132.3 L171.8,132.3 L177.3,132.3 L182.8,132.1 L188.3,131.8 L193.9,131.2 L199.4,130.5 L204.9,129.6 L210.4,128.7 L215.9,127.8 L221.4,126.8 L226.9,125.8 L232.4,124.6 L238.0,122.8 L243.5,120.3 L249.0,116.7 L254.5,111.9 L260.0,105.9 L265.5,98.8 L271.0,91.2 L276.5,83.7 L282.1,77.0 L287.6,72.2 L293.1,69.9 L298.6,70.6 L304.1,74.3 L309.6,80.9 L315.1,89.7 L320.6,100.0 L326.2,110.9 L331.7,121.6 L337.2,131.5 L342.7,140.0 L348.2,147.0 L353.7,152.4 L359.2,156.3 L364.7,158.9 L370.3,160.4 L375.8,161.1 L381.3,161.3 L386.8,161.2 L392.3,160.9 L397.8,160.7 L403.3,160.7 L408.8,160.8 L414.4,161.1 L419.9,161.4 L425.4,161.7 L430.9,161.8 L436.4,161.7 L441.9,161.2 L447.4,160.3 L452.9,159.0 L458.4,157.3 L464.0,155.4 L469.5,153.3 L475.0,151.3 L480.5,149.3 L486.0,147.6 L491.5,146.0 L497.0,144.0 L502.5,140.1 L508.1,131.4 L513.6,116.1 L519.1,99.1 L524.6,90.7 L530.1,96.7 L535.6,111.2 L541.1,123.7 L546.6,129.3 L552.2,129.7 L557.7,127.8 L563.2,125.3 L568.7,122.7 L574.2,120.2 L579.7,117.8 L585.2,115.5 L590.7,113.2 L596.3,110.8 L601.8,108.3 L607.3,105.6 L612.8,102.7 L618.3,99.6 L623.8,96.4 L629.3,93.3 L634.8,90.3 L640.4,87.7 L645.9,85.5 L651.4,83.8 L656.9,82.8 L662.4,82.5 L667.9,82.8 L673.4,83.7 L678.9,85.0 L684.5,86.6 L690.0,88.3 L695.5,90.0 L701.0,91.5 L706.5,92.8 L712.0,93.8 L717.5,94.5 L723.0,95.1 L728.6,95.5 L734.1,96.0 L739.6,96.5 L745.1,97.3 L750.6,98.2 L756.1,99.4 L761.6,100.8 L767.1,102.3 L772.7,103.7 L778.2,104.9 L783.7,105.9 L789.2,106.4 L794.7,106.5 L800.2,106.2 L805.7,105.6 L811.2,104.6 L816.8,103.5 L822.3,102.3 L827.8,101.2 L833.3,100.2 L838.8,99.5 L844.3,98.9 L849.8,98.6 L855.3,98.2 L860.8,97.8 L866.4,97.3 L871.9,96.5 L877.4,95.4 L882.9,93.9 L888.4,92.0 L893.9,90.0 L899.4,87.8 L904.9,85.5 L910.5,83.4 L916.0,81.6 L921.5,80.1 L927.0,78.9 L932.5,78.1 L938.0,77.5 L943.5,77.2 L949.0,76.9 L954.6,76.6 L960.1,76.1 L965.6,75.5 L971.1,74.7 L976.6,73.6 L982.1,72.5 L987.6,71.5 L993.1,70.5 L998.7,69.9 L1004.2,69.6 L1009.7,69.7 L1015.2,70.3 L1020.7,71.3 L1026.2,72.6 L1031.7,74.0 L1037.2,75.6&quot; fill=&quot;none&quot; stroke=&quot;var(--sig)&quot; stroke-width=&quot;2&quot;/&gt;&lt;text x=&quot;1043.2438356164384&quot; y=&quot;79.5697439411368&quot; style=&quot;fill:var(--sig);font-weight:600;font-size:12px&quot;&gt;Iran–US&lt;/text&gt;&lt;/svg&gt;&lt;/section&gt;
+&lt;div class=&quot;cols&quot;&gt;&lt;section&gt;&lt;h2&gt;Iran–Israel · why&lt;/h2&gt;&lt;ul class=&quot;dr&quot;&gt;&lt;li&gt;&lt;em class=&quot;&quot;&gt;▲&lt;/em&gt;Material-conflict events between the two states are 2.4 SD above their 90-day norm&lt;code&gt;gdelt_daily.z_q4&lt;/code&gt;&lt;/li&gt;&lt;li&gt;&lt;em class=&quot;&quot;&gt;▲&lt;/em&gt;Threat statements in the last 24 h run at 1.8× the daily average&lt;code&gt;gdelt_live.n_r13.ratio&lt;/code&gt;&lt;/li&gt;&lt;li&gt;&lt;em class=&quot;dn&quot;&gt;▼&lt;/em&gt;Six months without a direct strike; quiet spells tend to persist&lt;code&gt;days_since_strike&lt;/code&gt;&lt;/li&gt;&lt;/ul&gt;&lt;/section&gt;&lt;section&gt;&lt;h2&gt;Iran–US · why&lt;/h2&gt;&lt;ul class=&quot;dr&quot;&gt;&lt;li&gt;&lt;em class=&quot;&quot;&gt;▲&lt;/em&gt;Material-conflict events between the two states are 2.4 SD above their 90-day norm&lt;code&gt;gdelt_daily.z_q4&lt;/code&gt;&lt;/li&gt;&lt;li&gt;&lt;em class=&quot;&quot;&gt;▲&lt;/em&gt;Threat statements in the last 24 h run at 1.8× the daily average&lt;code&gt;gdelt_live.n_r13.ratio&lt;/code&gt;&lt;/li&gt;&lt;li&gt;&lt;em class=&quot;dn&quot;&gt;▼&lt;/em&gt;Six months without a direct strike; quiet spells tend to persist&lt;code&gt;days_since_strike&lt;/code&gt;&lt;/li&gt;&lt;/ul&gt;&lt;/section&gt;&lt;/div&gt;
+&lt;div class=&quot;cols&quot;&gt;&lt;section&gt;&lt;h2&gt;Track record&lt;/h2&gt;&lt;p class=&quot;small&quot; style=&quot;margin:0 0 6px&quot;&gt;42 scored · Brier 0.071 vs base 0.083&lt;/p&gt;&lt;table class=&quot;sm&quot;&gt;&lt;tbody&gt;&lt;tr&gt;&lt;td class=&quot;num&quot;&gt;14 Dec 08:00&lt;/td&gt;&lt;td&gt;Iran–Israel&lt;/td&gt;&lt;td class=&quot;num&quot;&gt;6%&lt;/td&gt;&lt;td&gt;&lt;span class=&quot;small&quot;&gt;open&lt;/span&gt;&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td class=&quot;num&quot;&gt;13 Dec 20:00&lt;/td&gt;&lt;td&gt;Iran–Israel&lt;/td&gt;&lt;td class=&quot;num&quot;&gt;7%&lt;/td&gt;&lt;td&gt;&lt;span class=&quot;small&quot;&gt;open&lt;/span&gt;&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td class=&quot;num&quot;&gt;6 Dec 08:00&lt;/td&gt;&lt;td&gt;Iran–Israel&lt;/td&gt;&lt;td class=&quot;num&quot;&gt;5%&lt;/td&gt;&lt;td&gt;None&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td class=&quot;num&quot;&gt;2 Jun 08:00&lt;/td&gt;&lt;td&gt;Iran–Israel&lt;/td&gt;&lt;td class=&quot;num&quot;&gt;31%&lt;/td&gt;&lt;td&gt;&lt;span class=&quot;hit&quot;&gt;Strike&lt;/span&gt;&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td class=&quot;num&quot;&gt;1 Jun 20:00&lt;/td&gt;&lt;td&gt;Iran–Israel&lt;/td&gt;&lt;td class=&quot;num&quot;&gt;18%&lt;/td&gt;&lt;td&gt;&lt;span class=&quot;hit&quot;&gt;Strike&lt;/span&gt;&lt;/td&gt;&lt;/tr&gt;&lt;/tbody&gt;&lt;/table&gt;&lt;/section&gt;
+&lt;section&gt;&lt;h2&gt;Sources&lt;/h2&gt;&lt;p class=&quot;small&quot; style=&quot;line-height:1.9&quot;&gt;GDELT events &lt;b class=&quot;num&quot; style=&quot;font-weight:600;color:inherit&quot;&gt;11 min&lt;/b&gt; · Travel advisories &lt;b class=&quot;num&quot; style=&quot;font-weight:600;color:inherit&quot;&gt;5 h&lt;/b&gt; · Air traffic &lt;b class=&quot;num&quot; style=&quot;font-weight:600;color:inherit&quot;&gt;48 min&lt;/b&gt; · Brent (EIA) &lt;b class=&quot;num&quot; style=&quot;font-weight:600;color:var(--sig)&quot;&gt;6 days&lt;/b&gt; · Wikipedia &lt;b class=&quot;num&quot; style=&quot;font-weight:600;color:inherit&quot;&gt;1 day&lt;/b&gt; · Headlines &lt;b class=&quot;num&quot; style=&quot;font-weight:600;color:inherit&quot;&gt;42 min&lt;/b&gt;&lt;/p&gt;&lt;/section&gt;&lt;/div&gt;&lt;/div&gt;&lt;/body&gt;&lt;/html&gt;" title="B desktop" class="dk"></iframe><figcaption>Desktop</figcaption></figure>
+<figure><iframe srcdoc="&lt;!doctype html&gt;&lt;html lang=&quot;en&quot;&gt;&lt;head&gt;&lt;meta charset=&quot;utf-8&quot;&gt;&lt;meta name=&quot;viewport&quot; content=&quot;width=device-width,initial-scale=1&quot;&gt;&lt;title&gt;B · Ledger&lt;/title&gt;&lt;style&gt;*{box-sizing:border-box}body{margin:0}.num{font-variant-numeric:tabular-nums}
+.sample{text-align:center;font-size:12px;padding:5px;background:#f3dfd4;color:#142023;font-family:system-ui,sans-serif}
+svg text{font-family:inherit}a{color:inherit;text-underline-offset:3px}
+:root{--bg:#0f1416;--row:#151c1f;--ink:#e6ecea;--ink2:#a3b1b0;--ink3:#7f8f8f;--rule:#263235;--sig:#f08a57;--base:#9fb4b2}
+@media (prefers-color-scheme:light){:root{--bg:#f2f4f3;--row:#fff;--ink:#121a1c;--ink2:#4b5a5d;--ink3:#667579;--rule:#d5dcdb;--sig:#b4471b;--base:#2b3a3d}}
+html{background:var(--bg);color:var(--ink);font:15px/1.45 system-ui,-apple-system,&quot;Segoe UI&quot;,sans-serif}
+.w{max-width:1180px;margin:0 auto;padding:16px}
+header{display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:8px;padding-bottom:12px;border-bottom:1px solid var(--rule)}
+header b{font-weight:650}header span{color:var(--ink3);font-size:13px}
+table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+.led th{font-size:12px;font-weight:600;color:var(--ink3);text-align:right;padding:10px 10px 6px;border-bottom:1px solid var(--rule)}
+.led th:first-child,.led td:first-child{text-align:left}
+.led td{background:var(--row);padding:14px 10px;border-bottom:1px solid var(--rule);text-align:right;vertical-align:top}
+.led .dy{font-weight:650;font-size:16px}.led .rg{display:block;font-size:12px;color:var(--ink3);font-weight:400;margin-top:2px}
+.led .rg.on{color:var(--sig);font-weight:600}
+.p{font-size:22px;font-weight:650;letter-spacing:-.02em;display:block}
+.b{font-size:12px;color:var(--ink3)}.bar{display:block;height:3px;background:var(--rule);margin-top:6px;position:relative}
+.bar i{position:absolute;left:0;top:0;bottom:0;background:var(--sig)}.bar u{position:absolute;top:-3px;width:2px;height:9px;background:var(--base)}
+.cols{display:grid;gap:24px;margin-top:28px}@media(min-width:860px){.cols{grid-template-columns:1fr 1fr}}
+h2{font-size:13px;font-weight:650;color:var(--ink2);margin:0 0 8px;text-transform:none}
+.dr{margin:0;padding:0;list-style:none}.dr li{padding:7px 0;border-bottom:1px solid var(--rule);font-size:14px}
+.dr li em{font-style:normal;color:var(--sig);font-weight:700;margin-right:6px}.dr li em.dn{color:var(--ink3)}
+.dr code{display:block;color:var(--ink3);font:12px ui-monospace,Consolas,monospace}
+.chart{width:100%;height:auto}.chart .g{stroke:var(--rule)}.chart text{fill:var(--ink3);font-size:13px}
+.small{font-size:12px;color:var(--ink3)}.sm td,.sm th{padding:6px 8px 6px 0;border-bottom:1px solid var(--rule);font-size:13px;text-align:left}
+.hit{color:var(--sig);font-weight:600}.scroll{overflow-x:auto}
+@media(max-width:640px){.led .hide{display:none}.p{font-size:19px}}&lt;/style&gt;&lt;/head&gt;&lt;body&gt;&lt;div class=&quot;sample&quot;&gt;Sample data for design review. Not a forecast.&lt;/div&gt;&lt;div class=&quot;w&quot;&gt;&lt;header&gt;&lt;b&gt;OSINT Iran&lt;/b&gt;&lt;span&gt;Estimates of a direct state-on-state strike. Not predictions.&lt;/span&gt;&lt;/header&gt;
+&lt;div class=&quot;scroll&quot;&gt;&lt;table class=&quot;led&quot;&gt;&lt;thead&gt;&lt;tr&gt;&lt;th&gt;Dyad&lt;/th&gt;&lt;th&gt;7 days&lt;/th&gt;&lt;th&gt;30 days&lt;/th&gt;&lt;th&gt;90 days&lt;/th&gt;&lt;th class=&quot;hide&quot;&gt;Likely window&lt;/th&gt;&lt;th class=&quot;hide&quot;&gt;Confidence&lt;/th&gt;&lt;/tr&gt;&lt;/thead&gt;&lt;tbody&gt;&lt;tr&gt;&lt;td&gt;&lt;span class=&quot;dy&quot;&gt;Iran–Israel&lt;/span&gt;&lt;span class=&quot;rg&quot;&gt;Quiet · 189 days&lt;/span&gt;&lt;/td&gt;&lt;td&gt;&lt;span class=&quot;p num&quot;&gt;6%&lt;/span&gt;&lt;span class=&quot;b num&quot;&gt;base 4%&lt;/span&gt;&lt;span class=&quot;bar&quot;&gt;&lt;i style=&quot;width:6%&quot;&gt;&lt;/i&gt;&lt;u style=&quot;left:4%&quot;&gt;&lt;/u&gt;&lt;/span&gt;&lt;/td&gt;&lt;td&gt;&lt;span class=&quot;p num&quot;&gt;21%&lt;/span&gt;&lt;span class=&quot;b num&quot;&gt;base 17%&lt;/span&gt;&lt;span class=&quot;bar&quot;&gt;&lt;i style=&quot;width:21%&quot;&gt;&lt;/i&gt;&lt;u style=&quot;left:17%&quot;&gt;&lt;/u&gt;&lt;/span&gt;&lt;/td&gt;&lt;td&gt;&lt;span class=&quot;p num&quot;&gt;44%&lt;/span&gt;&lt;span class=&quot;b num&quot;&gt;base 39%&lt;/span&gt;&lt;span class=&quot;bar&quot;&gt;&lt;i style=&quot;width:44%&quot;&gt;&lt;/i&gt;&lt;u style=&quot;left:39%&quot;&gt;&lt;/u&gt;&lt;/span&gt;&lt;/td&gt;&lt;td class=&quot;hide num&quot;&gt;23 Dec–13 Jan&lt;/td&gt;&lt;td class=&quot;hide&quot;&gt;Low&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td&gt;&lt;span class=&quot;dy&quot;&gt;Iran–US&lt;/span&gt;&lt;span class=&quot;rg on&quot;&gt;Active · strike today&lt;/span&gt;&lt;/td&gt;&lt;td&gt;&lt;span class=&quot;p num&quot;&gt;58%&lt;/span&gt;&lt;span class=&quot;b num&quot;&gt;base 51%&lt;/span&gt;&lt;span class=&quot;bar&quot;&gt;&lt;i style=&quot;width:58%&quot;&gt;&lt;/i&gt;&lt;u style=&quot;left:51%&quot;&gt;&lt;/u&gt;&lt;/span&gt;&lt;/td&gt;&lt;td&gt;&lt;span class=&quot;p num&quot;&gt;81%&lt;/span&gt;&lt;span class=&quot;b num&quot;&gt;base 77%&lt;/span&gt;&lt;span class=&quot;bar&quot;&gt;&lt;i style=&quot;width:81%&quot;&gt;&lt;/i&gt;&lt;u style=&quot;left:77%&quot;&gt;&lt;/u&gt;&lt;/span&gt;&lt;/td&gt;&lt;td&gt;&lt;span class=&quot;p num&quot;&gt;92%&lt;/span&gt;&lt;span class=&quot;b num&quot;&gt;base 90%&lt;/span&gt;&lt;span class=&quot;bar&quot;&gt;&lt;i style=&quot;width:92%&quot;&gt;&lt;/i&gt;&lt;u style=&quot;left:90%&quot;&gt;&lt;/u&gt;&lt;/span&gt;&lt;/td&gt;&lt;td class=&quot;hide num&quot;&gt;15 Dec–21 Dec&lt;/td&gt;&lt;td class=&quot;hide&quot;&gt;Medium&lt;/td&gt;&lt;/tr&gt;&lt;/tbody&gt;&lt;/table&gt;&lt;/div&gt;
+&lt;section style=&quot;margin-top:28px&quot;&gt;&lt;h2&gt;30-day estimate, past year&lt;/h2&gt;&lt;svg class=&quot;chart&quot; viewBox=&quot;0 0 1100 200&quot; role=&quot;img&quot; aria-label=&quot;30-day estimate, both dyads, past year&quot;&gt;&lt;line class=&quot;g&quot; x1=&quot;34&quot; x2=&quot;1040&quot; y1=&quot;176&quot; y2=&quot;176&quot;/&gt;&lt;text x=&quot;28&quot; y=&quot;179&quot; text-anchor=&quot;end&quot;&gt;0%&lt;/text&gt;&lt;line class=&quot;g&quot; x1=&quot;34&quot; x2=&quot;1040&quot; y1=&quot;93.0&quot; y2=&quot;93.0&quot;/&gt;&lt;text x=&quot;28&quot; y=&quot;96.0&quot; text-anchor=&quot;end&quot;&gt;50%&lt;/text&gt;&lt;line class=&quot;g&quot; x1=&quot;34&quot; x2=&quot;1040&quot; y1=&quot;10&quot; y2=&quot;10&quot;/&gt;&lt;text x=&quot;28&quot; y=&quot;13&quot; text-anchor=&quot;end&quot;&gt;100%&lt;/text&gt;&lt;path d=&quot;M34.0,146.1 L39.5,143.9 L45.0,141.8 L50.5,140.0 L56.0,138.5 L61.6,137.3 L67.1,136.5 L72.6,136.0 L78.1,135.6 L83.6,135.3 L89.1,134.9 L94.6,134.5 L100.1,133.8 L105.7,132.9 L111.2,131.8 L116.7,130.7 L122.2,129.6 L127.7,128.6 L133.2,127.9 L138.7,127.6 L144.2,127.8 L149.8,128.4 L155.3,129.3 L160.8,130.6 L166.3,132.0 L171.8,133.5 L177.3,135.0 L182.8,136.2 L188.3,137.3 L193.9,138.0 L199.4,138.6 L204.9,139.0 L210.4,139.3 L215.9,139.5 L221.4,139.5 L226.9,139.4 L232.4,139.0 L238.0,137.9 L243.5,136.0 L249.0,132.9 L254.5,128.5 L260.0,122.7 L265.5,115.7 L271.0,108.0 L276.5,100.3 L282.1,93.4 L287.6,88.2 L293.1,85.4 L298.6,85.4 L304.1,88.4 L309.6,94.1 L315.1,101.9 L320.6,111.2 L326.2,120.9 L331.7,130.4 L337.2,139.0 L342.7,146.2 L348.2,151.8 L353.7,155.8 L359.2,158.3 L364.7,159.4 L370.3,159.4 L375.8,158.7 L381.3,157.4 L386.8,155.9 L392.3,154.3 L397.8,152.7 L403.3,151.4 L408.8,150.4 L414.4,149.5 L419.9,148.8 L425.4,148.2 L430.9,147.5 L436.4,146.6 L441.9,145.5 L447.4,144.2 L452.9,142.5 L458.4,140.6 L464.0,138.6 L469.5,136.6 L475.0,134.7 L480.5,133.0 L486.0,131.7 L491.5,130.7 L497.0,129.4 L502.5,126.4 L508.1,118.6 L513.6,104.4 L519.1,88.6 L524.6,81.5 L530.1,89.1 L535.6,105.2 L541.1,119.5 L546.6,127.1 L552.2,129.6 L557.7,130.1 L563.2,130.2 L568.7,130.5 L574.2,131.1 L579.7,132.1 L585.2,133.6 L590.7,135.3 L596.3,137.3 L601.8,139.3 L607.3,141.3 L612.8,143.1 L618.3,144.7 L623.8,146.0 L629.3,147.0 L634.8,147.8 L640.4,148.4 L645.9,149.1 L651.4,149.8 L656.9,150.7 L662.4,151.9 L667.9,153.4 L673.4,155.0 L678.9,156.8 L684.5,158.6 L690.0,160.3 L695.5,161.7 L701.0,162.8 L706.5,163.5 L712.0,163.7 L717.5,163.6 L723.0,163.1 L728.6,162.4 L734.1,161.7 L739.6,161.0 L745.1,160.4 L750.6,160.0 L756.1,159.8 L761.6,159.7 L767.1,159.7 L772.7,159.7 L778.2,159.5 L783.7,159.0 L789.2,158.2 L794.7,157.0 L800.2,155.4 L805.7,153.5 L811.2,151.4 L816.8,149.2 L822.3,147.1 L827.8,145.1 L833.3,143.4 L838.8,142.1 L844.3,141.0 L849.8,140.2 L855.3,139.6 L860.8,139.1 L866.4,138.5 L871.9,137.8 L877.4,136.9 L882.9,135.8 L888.4,134.5 L893.9,133.0 L899.4,131.5 L904.9,130.1 L910.5,128.9 L916.0,128.1 L921.5,127.7 L927.0,127.7 L932.5,128.1 L938.0,128.9 L943.5,129.9 L949.0,131.1 L954.6,132.2 L960.1,133.2 L965.6,134.0 L971.1,134.6 L976.6,135.1 L982.1,135.4 L987.6,135.7 L993.1,136.1 L998.7,136.8 L1004.2,137.7 L1009.7,139.0 L1015.2,140.6 L1020.7,142.5 L1026.2,144.7 L1031.7,146.9 L1037.2,149.1&quot; fill=&quot;none&quot; stroke=&quot;var(--base)&quot; stroke-width=&quot;2&quot;/&gt;&lt;text x=&quot;1043.2438356164384&quot; y=&quot;153.10620552006847&quot; style=&quot;fill:var(--base);font-weight:600;font-size:12px&quot;&gt;Iran–Israel&lt;/text&gt;&lt;path d=&quot;M34.0,160.6 L39.5,159.1 L45.0,157.6 L50.5,156.2 L56.0,155.0 L61.6,154.1 L67.1,153.4 L72.6,152.8 L78.1,152.2 L83.6,151.6 L89.1,150.9 L94.6,149.8 L100.1,148.5 L105.7,146.8 L111.2,144.9 L116.7,142.8 L122.2,140.6 L127.7,138.5 L133.2,136.6 L138.7,135.0 L144.2,133.8 L149.8,133.0 L155.3,132.5 L160.8,132.3 L166.3,132.3 L171.8,132.3 L177.3,132.3 L182.8,132.1 L188.3,131.8 L193.9,131.2 L199.4,130.5 L204.9,129.6 L210.4,128.7 L215.9,127.8 L221.4,126.8 L226.9,125.8 L232.4,124.6 L238.0,122.8 L243.5,120.3 L249.0,116.7 L254.5,111.9 L260.0,105.9 L265.5,98.8 L271.0,91.2 L276.5,83.7 L282.1,77.0 L287.6,72.2 L293.1,69.9 L298.6,70.6 L304.1,74.3 L309.6,80.9 L315.1,89.7 L320.6,100.0 L326.2,110.9 L331.7,121.6 L337.2,131.5 L342.7,140.0 L348.2,147.0 L353.7,152.4 L359.2,156.3 L364.7,158.9 L370.3,160.4 L375.8,161.1 L381.3,161.3 L386.8,161.2 L392.3,160.9 L397.8,160.7 L403.3,160.7 L408.8,160.8 L414.4,161.1 L419.9,161.4 L425.4,161.7 L430.9,161.8 L436.4,161.7 L441.9,161.2 L447.4,160.3 L452.9,159.0 L458.4,157.3 L464.0,155.4 L469.5,153.3 L475.0,151.3 L480.5,149.3 L486.0,147.6 L491.5,146.0 L497.0,144.0 L502.5,140.1 L508.1,131.4 L513.6,116.1 L519.1,99.1 L524.6,90.7 L530.1,96.7 L535.6,111.2 L541.1,123.7 L546.6,129.3 L552.2,129.7 L557.7,127.8 L563.2,125.3 L568.7,122.7 L574.2,120.2 L579.7,117.8 L585.2,115.5 L590.7,113.2 L596.3,110.8 L601.8,108.3 L607.3,105.6 L612.8,102.7 L618.3,99.6 L623.8,96.4 L629.3,93.3 L634.8,90.3 L640.4,87.7 L645.9,85.5 L651.4,83.8 L656.9,82.8 L662.4,82.5 L667.9,82.8 L673.4,83.7 L678.9,85.0 L684.5,86.6 L690.0,88.3 L695.5,90.0 L701.0,91.5 L706.5,92.8 L712.0,93.8 L717.5,94.5 L723.0,95.1 L728.6,95.5 L734.1,96.0 L739.6,96.5 L745.1,97.3 L750.6,98.2 L756.1,99.4 L761.6,100.8 L767.1,102.3 L772.7,103.7 L778.2,104.9 L783.7,105.9 L789.2,106.4 L794.7,106.5 L800.2,106.2 L805.7,105.6 L811.2,104.6 L816.8,103.5 L822.3,102.3 L827.8,101.2 L833.3,100.2 L838.8,99.5 L844.3,98.9 L849.8,98.6 L855.3,98.2 L860.8,97.8 L866.4,97.3 L871.9,96.5 L877.4,95.4 L882.9,93.9 L888.4,92.0 L893.9,90.0 L899.4,87.8 L904.9,85.5 L910.5,83.4 L916.0,81.6 L921.5,80.1 L927.0,78.9 L932.5,78.1 L938.0,77.5 L943.5,77.2 L949.0,76.9 L954.6,76.6 L960.1,76.1 L965.6,75.5 L971.1,74.7 L976.6,73.6 L982.1,72.5 L987.6,71.5 L993.1,70.5 L998.7,69.9 L1004.2,69.6 L1009.7,69.7 L1015.2,70.3 L1020.7,71.3 L1026.2,72.6 L1031.7,74.0 L1037.2,75.6&quot; fill=&quot;none&quot; stroke=&quot;var(--sig)&quot; stroke-width=&quot;2&quot;/&gt;&lt;text x=&quot;1043.2438356164384&quot; y=&quot;79.5697439411368&quot; style=&quot;fill:var(--sig);font-weight:600;font-size:12px&quot;&gt;Iran–US&lt;/text&gt;&lt;/svg&gt;&lt;/section&gt;
+&lt;div class=&quot;cols&quot;&gt;&lt;section&gt;&lt;h2&gt;Iran–Israel · why&lt;/h2&gt;&lt;ul class=&quot;dr&quot;&gt;&lt;li&gt;&lt;em class=&quot;&quot;&gt;▲&lt;/em&gt;Material-conflict events between the two states are 2.4 SD above their 90-day norm&lt;code&gt;gdelt_daily.z_q4&lt;/code&gt;&lt;/li&gt;&lt;li&gt;&lt;em class=&quot;&quot;&gt;▲&lt;/em&gt;Threat statements in the last 24 h run at 1.8× the daily average&lt;code&gt;gdelt_live.n_r13.ratio&lt;/code&gt;&lt;/li&gt;&lt;li&gt;&lt;em class=&quot;dn&quot;&gt;▼&lt;/em&gt;Six months without a direct strike; quiet spells tend to persist&lt;code&gt;days_since_strike&lt;/code&gt;&lt;/li&gt;&lt;/ul&gt;&lt;/section&gt;&lt;section&gt;&lt;h2&gt;Iran–US · why&lt;/h2&gt;&lt;ul class=&quot;dr&quot;&gt;&lt;li&gt;&lt;em class=&quot;&quot;&gt;▲&lt;/em&gt;Material-conflict events between the two states are 2.4 SD above their 90-day norm&lt;code&gt;gdelt_daily.z_q4&lt;/code&gt;&lt;/li&gt;&lt;li&gt;&lt;em class=&quot;&quot;&gt;▲&lt;/em&gt;Threat statements in the last 24 h run at 1.8× the daily average&lt;code&gt;gdelt_live.n_r13.ratio&lt;/code&gt;&lt;/li&gt;&lt;li&gt;&lt;em class=&quot;dn&quot;&gt;▼&lt;/em&gt;Six months without a direct strike; quiet spells tend to persist&lt;code&gt;days_since_strike&lt;/code&gt;&lt;/li&gt;&lt;/ul&gt;&lt;/section&gt;&lt;/div&gt;
+&lt;div class=&quot;cols&quot;&gt;&lt;section&gt;&lt;h2&gt;Track record&lt;/h2&gt;&lt;p class=&quot;small&quot; style=&quot;margin:0 0 6px&quot;&gt;42 scored · Brier 0.071 vs base 0.083&lt;/p&gt;&lt;table class=&quot;sm&quot;&gt;&lt;tbody&gt;&lt;tr&gt;&lt;td class=&quot;num&quot;&gt;14 Dec 08:00&lt;/td&gt;&lt;td&gt;Iran–Israel&lt;/td&gt;&lt;td class=&quot;num&quot;&gt;6%&lt;/td&gt;&lt;td&gt;&lt;span class=&quot;small&quot;&gt;open&lt;/span&gt;&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td class=&quot;num&quot;&gt;13 Dec 20:00&lt;/td&gt;&lt;td&gt;Iran–Israel&lt;/td&gt;&lt;td class=&quot;num&quot;&gt;7%&lt;/td&gt;&lt;td&gt;&lt;span class=&quot;small&quot;&gt;open&lt;/span&gt;&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td class=&quot;num&quot;&gt;6 Dec 08:00&lt;/td&gt;&lt;td&gt;Iran–Israel&lt;/td&gt;&lt;td class=&quot;num&quot;&gt;5%&lt;/td&gt;&lt;td&gt;None&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td class=&quot;num&quot;&gt;2 Jun 08:00&lt;/td&gt;&lt;td&gt;Iran–Israel&lt;/td&gt;&lt;td class=&quot;num&quot;&gt;31%&lt;/td&gt;&lt;td&gt;&lt;span class=&quot;hit&quot;&gt;Strike&lt;/span&gt;&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td class=&quot;num&quot;&gt;1 Jun 20:00&lt;/td&gt;&lt;td&gt;Iran–Israel&lt;/td&gt;&lt;td class=&quot;num&quot;&gt;18%&lt;/td&gt;&lt;td&gt;&lt;span class=&quot;hit&quot;&gt;Strike&lt;/span&gt;&lt;/td&gt;&lt;/tr&gt;&lt;/tbody&gt;&lt;/table&gt;&lt;/section&gt;
+&lt;section&gt;&lt;h2&gt;Sources&lt;/h2&gt;&lt;p class=&quot;small&quot; style=&quot;line-height:1.9&quot;&gt;GDELT events &lt;b class=&quot;num&quot; style=&quot;font-weight:600;color:inherit&quot;&gt;11 min&lt;/b&gt; · Travel advisories &lt;b class=&quot;num&quot; style=&quot;font-weight:600;color:inherit&quot;&gt;5 h&lt;/b&gt; · Air traffic &lt;b class=&quot;num&quot; style=&quot;font-weight:600;color:inherit&quot;&gt;48 min&lt;/b&gt; · Brent (EIA) &lt;b class=&quot;num&quot; style=&quot;font-weight:600;color:var(--sig)&quot;&gt;6 days&lt;/b&gt; · Wikipedia &lt;b class=&quot;num&quot; style=&quot;font-weight:600;color:inherit&quot;&gt;1 day&lt;/b&gt; · Headlines &lt;b class=&quot;num&quot; style=&quot;font-weight:600;color:inherit&quot;&gt;42 min&lt;/b&gt;&lt;/p&gt;&lt;/section&gt;&lt;/div&gt;&lt;/div&gt;&lt;/body&gt;&lt;/html&gt;" title="B phone" class="ph"></iframe><figcaption>Phone</figcaption></figure></div>
+<p class="f">File: design/variants/b-ledger.html</p></section><section><h2>C · Timeline</h2><p>Time is the axis: past strikes on the left, the cumulative chance over the next 90 days on the right, likely window shaded.</p><div class="pair">
+<figure><iframe srcdoc="&lt;!doctype html&gt;&lt;html lang=&quot;en&quot;&gt;&lt;head&gt;&lt;meta charset=&quot;utf-8&quot;&gt;&lt;meta name=&quot;viewport&quot; content=&quot;width=device-width,initial-scale=1&quot;&gt;&lt;title&gt;C · Timeline&lt;/title&gt;&lt;style&gt;*{box-sizing:border-box}body{margin:0}.num{font-variant-numeric:tabular-nums}
+.sample{text-align:center;font-size:12px;padding:5px;background:#f3dfd4;color:#142023;font-family:system-ui,sans-serif}
+svg text{font-family:inherit}a{color:inherit;text-underline-offset:3px}
+:root{--bg:#f6f7f8;--ink:#15191e;--ink2:#4a535c;--ink3:#6a737c;--rule:#d8dde2;--sig:#2453a6;--sig2:#dfe7f5;--strike:#b4471b}
+@media (prefers-color-scheme:dark){:root{--bg:#0e1116;--ink:#e7ebf0;--ink2:#a9b2bd;--ink3:#8893a0;--rule:#28303a;--sig:#86a8ea;--sig2:#1b2638;--strike:#ef8a5a}}
+html{background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,&quot;Segoe UI&quot;,sans-serif}
+.w{max-width:1120px;margin:0 auto;padding:16px 16px 48px}
+header{display:flex;gap:20px;align-items:baseline;flex-wrap:wrap;border-bottom:1px solid var(--rule);padding-bottom:12px}
+header b{font-weight:650}header a{color:var(--ink2);text-decoration:none}header a[aria-current]{color:var(--ink);box-shadow:0 2px 0 var(--sig)}
+h1{font-size:clamp(22px,2.4vw,30px);letter-spacing:-.02em;line-height:1.2;margin:24px 0 4px;font-weight:650}
+.sub{color:var(--ink2);margin:0 0 18px}
+.tl{width:100%;height:auto;display:block}.tl .g{stroke:var(--rule)}.tl text{fill:var(--ink3);font-size:15px}
+.tl .now{stroke:var(--ink);stroke-width:1.5}.tl .lbl{fill:var(--ink);font-size:18px;font-weight:650}
+.key{display:flex;gap:18px;flex-wrap:wrap;font-size:13px;color:var(--ink2);margin-top:6px}
+.key i{display:inline-block;width:18px;height:0;border-top:2px solid var(--sig);vertical-align:middle;margin-right:6px}
+.key i.d{border-top-style:dashed;border-color:var(--ink3)}.key i.win{height:10px;border:0;background:var(--sig2)}
+.key i.s{width:2px;height:12px;border:0;background:var(--strike)}
+.cols{display:grid;gap:28px;margin-top:32px}@media(min-width:860px){.cols{grid-template-columns:1fr 1fr 1fr}}
+h2{font-size:15px;margin:0 0 8px;font-weight:650}ul{margin:0;padding-left:18px}li{padding:3px 0}
+.small{font-size:13px;color:var(--ink3)}table{width:100%;border-collapse:collapse;font-size:14px;font-variant-numeric:tabular-nums}
+td{padding:6px 6px 6px 0;border-bottom:1px solid var(--rule)}.hit{color:var(--strike);font-weight:600}&lt;/style&gt;&lt;/head&gt;&lt;body&gt;&lt;div class=&quot;sample&quot;&gt;Sample data for design review. Not a forecast.&lt;/div&gt;&lt;div class=&quot;w&quot;&gt;&lt;header&gt;&lt;b&gt;OSINT Iran&lt;/b&gt;&lt;a href=&quot;#&quot; aria-current=&quot;page&quot;&gt;Iran–Israel&lt;/a&gt;&lt;a href=&quot;#&quot;&gt;Iran–US&lt;/a&gt;&lt;/header&gt;
+&lt;h1&gt;When could Iran and Israel next strike each other directly?&lt;/h1&gt;
+&lt;p class=&quot;sub&quot;&gt;Quiet for 189 days. Estimated chance climbs to 21% within 30 days and 44% within 90; most likely 23 Dec–13 Jan. Confidence low.&lt;/p&gt;
+&lt;svg class=&quot;tl&quot; viewBox=&quot;0 0 1080 300&quot; role=&quot;img&quot; aria-label=&quot;Past strikes and the cumulative chance of a strike over the next 90 days&quot;&gt;&lt;line class=&quot;g&quot; x1=&quot;40&quot; x2=&quot;1060&quot; y1=&quot;260&quot; y2=&quot;260&quot;/&gt;&lt;text x=&quot;34&quot; y=&quot;264&quot; text-anchor=&quot;end&quot;&gt;0%&lt;/text&gt;&lt;line class=&quot;g&quot; x1=&quot;40&quot; x2=&quot;1060&quot; y1=&quot;200.0&quot; y2=&quot;200.0&quot;/&gt;&lt;text x=&quot;34&quot; y=&quot;204.0&quot; text-anchor=&quot;end&quot;&gt;25%&lt;/text&gt;&lt;line class=&quot;g&quot; x1=&quot;40&quot; x2=&quot;1060&quot; y1=&quot;140.0&quot; y2=&quot;140.0&quot;/&gt;&lt;text x=&quot;34&quot; y=&quot;144.0&quot; text-anchor=&quot;end&quot;&gt;50%&lt;/text&gt;&lt;line class=&quot;g&quot; x1=&quot;40&quot; x2=&quot;1060&quot; y1=&quot;80.0&quot; y2=&quot;80.0&quot;/&gt;&lt;text x=&quot;34&quot; y=&quot;84.0&quot; text-anchor=&quot;end&quot;&gt;75%&lt;/text&gt;&lt;line class=&quot;g&quot; x1=&quot;40&quot; x2=&quot;1060&quot; y1=&quot;20&quot; y2=&quot;20&quot;/&gt;&lt;text x=&quot;34&quot; y=&quot;24&quot; text-anchor=&quot;end&quot;&gt;100%&lt;/text&gt;&lt;rect x=&quot;666.5714285714286&quot; y=&quot;20&quot; width=&quot;102.0&quot; height=&quot;240&quot; fill=&quot;var(--sig2)&quot;/&gt;&lt;text x=&quot;717.5714285714286&quot; y=&quot;34&quot; text-anchor=&quot;middle&quot; style=&quot;fill:var(--sig);font-weight:600&quot;&gt;most likely&lt;/text&gt;&lt;path d=&quot;M44.9,242.2 L54.6,242.0 L64.3,241.4 L74.0,240.4 L83.7,239.3 L93.4,238.3 L103.1,237.4 L112.9,236.8 L122.6,236.5 L132.3,236.4 L142.0,236.4 L151.7,236.4 L161.4,236.1 L171.1,235.4 L180.9,234.2 L190.6,232.5 L200.3,230.2 L210.0,227.5 L219.7,224.4 L229.4,221.3 L239.1,218.2 L248.9,215.4 L258.6,212.9 L268.3,210.9 L278.0,209.4 L287.7,208.3 L297.4,207.4 L307.1,206.7 L316.9,205.8 L326.6,204.8 L336.3,203.5 L346.0,201.9 L355.7,200.0 L365.4,197.8 L375.1,195.7 L384.9,193.6 L394.6,192.0 L404.3,190.8 L414.0,190.1 L423.7,190.2 L433.4,190.8 L443.1,191.9 L452.9,193.4 L462.6,195.0 L472.3,196.7 L482.0,198.1 L491.7,199.3 L501.4,200.2 L511.1,200.8 L520.9,201.3 L530.6,201.8 L540.3,202.4 L550.0,203.3 L559.7,204.6 L569.4,206.5 L579.1,208.8 L588.9,211.6 L598.6,214.7 L608.3,218.0 L618.0,221.1&quot; fill=&quot;none&quot; stroke=&quot;var(--ink3)&quot; stroke-width=&quot;1.5&quot;/&gt;&lt;line x1=&quot;-295.14285714285717&quot; x2=&quot;-295.14285714285717&quot; y1=&quot;260&quot; y2=&quot;268&quot; stroke=&quot;var(--strike)&quot; stroke-width=&quot;3&quot;/&gt;&lt;line x1=&quot;-300.0&quot; x2=&quot;-300.0&quot; y1=&quot;260&quot; y2=&quot;268&quot; stroke=&quot;var(--strike)&quot; stroke-width=&quot;3&quot;/&gt;&lt;path d=&quot;M622.9,260.0 L656.9,250.4 L768.6,219.2 L1060.0,166.4&quot; fill=&quot;none&quot; stroke=&quot;var(--ink3)&quot; stroke-width=&quot;1.5&quot; stroke-dasharray=&quot;5 4&quot;/&gt;&lt;path d=&quot;M622.9,260.0 L656.9,245.6 L768.6,209.6 L1060.0,154.4&quot; fill=&quot;none&quot; stroke=&quot;var(--sig)&quot; stroke-width=&quot;2.5&quot;/&gt;&lt;circle cx=&quot;656.8571428571428&quot; cy=&quot;245.6&quot; r=&quot;4.5&quot; fill=&quot;var(--sig)&quot;/&gt;&lt;text class=&quot;lbl&quot; x=&quot;656.8571428571428&quot; y=&quot;235.6&quot; text-anchor=&quot;middle&quot;&gt;6%&lt;/text&gt;&lt;circle cx=&quot;768.5714285714286&quot; cy=&quot;209.60000000000002&quot; r=&quot;4.5&quot; fill=&quot;var(--sig)&quot;/&gt;&lt;text class=&quot;lbl&quot; x=&quot;768.5714285714286&quot; y=&quot;199.60000000000002&quot; text-anchor=&quot;middle&quot;&gt;21%&lt;/text&gt;&lt;circle cx=&quot;1060.0&quot; cy=&quot;154.4&quot; r=&quot;4.5&quot; fill=&quot;var(--sig)&quot;/&gt;&lt;text class=&quot;lbl&quot; x=&quot;1060.0&quot; y=&quot;144.4&quot; text-anchor=&quot;middle&quot;&gt;44%&lt;/text&gt;&lt;line class=&quot;now&quot; x1=&quot;622.8571428571428&quot; x2=&quot;622.8571428571428&quot; y1=&quot;20&quot; y2=&quot;260&quot;/&gt;&lt;text x=&quot;40.0&quot; y=&quot;284&quot; text-anchor=&quot;middle&quot;&gt;Aug&lt;/text&gt;&lt;text x=&quot;331.4285714285714&quot; y=&quot;284&quot; text-anchor=&quot;middle&quot;&gt;Oct&lt;/text&gt;&lt;text x=&quot;622.8571428571428&quot; y=&quot;284&quot; text-anchor=&quot;middle&quot;&gt;Today&lt;/text&gt;&lt;text x=&quot;656.8571428571428&quot; y=&quot;284&quot; text-anchor=&quot;middle&quot;&gt;+7 d&lt;/text&gt;&lt;text x=&quot;768.5714285714286&quot; y=&quot;284&quot; text-anchor=&quot;middle&quot;&gt;+30 d&lt;/text&gt;&lt;text x=&quot;1060.0&quot; y=&quot;284&quot; text-anchor=&quot;middle&quot;&gt;+90 d&lt;/text&gt;&lt;text x=&quot;331.4285714285714&quot; y=&quot;34&quot; text-anchor=&quot;middle&quot;&gt;what happened&lt;/text&gt;&lt;text x=&quot;890.0&quot; y=&quot;250&quot; text-anchor=&quot;middle&quot;&gt;what might&lt;/text&gt;&lt;/svg&gt;&lt;p class=&quot;key&quot;&gt;&lt;span&gt;&lt;i&gt;&lt;/i&gt;Estimate&lt;/span&gt;&lt;span&gt;&lt;i class=&quot;d&quot;&gt;&lt;/i&gt;Baseline (no AI)&lt;/span&gt;&lt;span&gt;&lt;i class=&quot;win&quot;&gt;&lt;/i&gt;Most likely window&lt;/span&gt;&lt;span&gt;&lt;i class=&quot;s&quot;&gt;&lt;/i&gt;Strike day&lt;/span&gt;&lt;/p&gt;
+&lt;div class=&quot;cols&quot;&gt;&lt;section&gt;&lt;h2&gt;Pushing it&lt;/h2&gt;&lt;ul&gt;&lt;li&gt;Material-conflict events between the two states are 2.4 SD above their 90-day norm&lt;/li&gt;&lt;li&gt;Threat statements in the last 24 h run at 1.8× the daily average&lt;/li&gt;&lt;li&gt;Six months without a direct strike; quiet spells tend to persist&lt;/li&gt;&lt;/ul&gt;&lt;/section&gt;&lt;section&gt;&lt;h2&gt;Would change the call&lt;/h2&gt;&lt;ul&gt;&lt;li&gt;Israeli cabinet approval of strikes, or a US statement backing them&lt;/li&gt;&lt;li&gt;Airborne traffic over Iran dropping (airspace closing)&lt;/li&gt;&lt;li&gt;Any direct strike resets the regime to active&lt;/li&gt;&lt;/ul&gt;&lt;/section&gt;
+&lt;section&gt;&lt;h2&gt;Track record&lt;/h2&gt;&lt;p class=&quot;small&quot;&gt;42 scored · Brier 0.071 vs 0.083 base&lt;/p&gt;&lt;table&gt;&lt;tr&gt;&lt;td&gt;14 Dec 08:00&lt;/td&gt;&lt;td&gt;6%&lt;/td&gt;&lt;td&gt;&lt;span class=&quot;small&quot;&gt;open&lt;/span&gt;&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td&gt;13 Dec 20:00&lt;/td&gt;&lt;td&gt;7%&lt;/td&gt;&lt;td&gt;&lt;span class=&quot;small&quot;&gt;open&lt;/span&gt;&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td&gt;6 Dec 08:00&lt;/td&gt;&lt;td&gt;5%&lt;/td&gt;&lt;td&gt;None&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td&gt;2 Jun 08:00&lt;/td&gt;&lt;td&gt;31%&lt;/td&gt;&lt;td&gt;&lt;span class=&quot;hit&quot;&gt;Strike&lt;/span&gt;&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td&gt;1 Jun 20:00&lt;/td&gt;&lt;td&gt;18%&lt;/td&gt;&lt;td&gt;&lt;span class=&quot;hit&quot;&gt;Strike&lt;/span&gt;&lt;/td&gt;&lt;/tr&gt;&lt;/table&gt;&lt;/section&gt;&lt;/div&gt;&lt;/div&gt;&lt;/body&gt;&lt;/html&gt;" title="C desktop" class="dk"></iframe><figcaption>Desktop</figcaption></figure>
+<figure><iframe srcdoc="&lt;!doctype html&gt;&lt;html lang=&quot;en&quot;&gt;&lt;head&gt;&lt;meta charset=&quot;utf-8&quot;&gt;&lt;meta name=&quot;viewport&quot; content=&quot;width=device-width,initial-scale=1&quot;&gt;&lt;title&gt;C · Timeline&lt;/title&gt;&lt;style&gt;*{box-sizing:border-box}body{margin:0}.num{font-variant-numeric:tabular-nums}
+.sample{text-align:center;font-size:12px;padding:5px;background:#f3dfd4;color:#142023;font-family:system-ui,sans-serif}
+svg text{font-family:inherit}a{color:inherit;text-underline-offset:3px}
+:root{--bg:#f6f7f8;--ink:#15191e;--ink2:#4a535c;--ink3:#6a737c;--rule:#d8dde2;--sig:#2453a6;--sig2:#dfe7f5;--strike:#b4471b}
+@media (prefers-color-scheme:dark){:root{--bg:#0e1116;--ink:#e7ebf0;--ink2:#a9b2bd;--ink3:#8893a0;--rule:#28303a;--sig:#86a8ea;--sig2:#1b2638;--strike:#ef8a5a}}
+html{background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,&quot;Segoe UI&quot;,sans-serif}
+.w{max-width:1120px;margin:0 auto;padding:16px 16px 48px}
+header{display:flex;gap:20px;align-items:baseline;flex-wrap:wrap;border-bottom:1px solid var(--rule);padding-bottom:12px}
+header b{font-weight:650}header a{color:var(--ink2);text-decoration:none}header a[aria-current]{color:var(--ink);box-shadow:0 2px 0 var(--sig)}
+h1{font-size:clamp(22px,2.4vw,30px);letter-spacing:-.02em;line-height:1.2;margin:24px 0 4px;font-weight:650}
+.sub{color:var(--ink2);margin:0 0 18px}
+.tl{width:100%;height:auto;display:block}.tl .g{stroke:var(--rule)}.tl text{fill:var(--ink3);font-size:15px}
+.tl .now{stroke:var(--ink);stroke-width:1.5}.tl .lbl{fill:var(--ink);font-size:18px;font-weight:650}
+.key{display:flex;gap:18px;flex-wrap:wrap;font-size:13px;color:var(--ink2);margin-top:6px}
+.key i{display:inline-block;width:18px;height:0;border-top:2px solid var(--sig);vertical-align:middle;margin-right:6px}
+.key i.d{border-top-style:dashed;border-color:var(--ink3)}.key i.win{height:10px;border:0;background:var(--sig2)}
+.key i.s{width:2px;height:12px;border:0;background:var(--strike)}
+.cols{display:grid;gap:28px;margin-top:32px}@media(min-width:860px){.cols{grid-template-columns:1fr 1fr 1fr}}
+h2{font-size:15px;margin:0 0 8px;font-weight:650}ul{margin:0;padding-left:18px}li{padding:3px 0}
+.small{font-size:13px;color:var(--ink3)}table{width:100%;border-collapse:collapse;font-size:14px;font-variant-numeric:tabular-nums}
+td{padding:6px 6px 6px 0;border-bottom:1px solid var(--rule)}.hit{color:var(--strike);font-weight:600}&lt;/style&gt;&lt;/head&gt;&lt;body&gt;&lt;div class=&quot;sample&quot;&gt;Sample data for design review. Not a forecast.&lt;/div&gt;&lt;div class=&quot;w&quot;&gt;&lt;header&gt;&lt;b&gt;OSINT Iran&lt;/b&gt;&lt;a href=&quot;#&quot; aria-current=&quot;page&quot;&gt;Iran–Israel&lt;/a&gt;&lt;a href=&quot;#&quot;&gt;Iran–US&lt;/a&gt;&lt;/header&gt;
+&lt;h1&gt;When could Iran and Israel next strike each other directly?&lt;/h1&gt;
+&lt;p class=&quot;sub&quot;&gt;Quiet for 189 days. Estimated chance climbs to 21% within 30 days and 44% within 90; most likely 23 Dec–13 Jan. Confidence low.&lt;/p&gt;
+&lt;svg class=&quot;tl&quot; viewBox=&quot;0 0 1080 300&quot; role=&quot;img&quot; aria-label=&quot;Past strikes and the cumulative chance of a strike over the next 90 days&quot;&gt;&lt;line class=&quot;g&quot; x1=&quot;40&quot; x2=&quot;1060&quot; y1=&quot;260&quot; y2=&quot;260&quot;/&gt;&lt;text x=&quot;34&quot; y=&quot;264&quot; text-anchor=&quot;end&quot;&gt;0%&lt;/text&gt;&lt;line class=&quot;g&quot; x1=&quot;40&quot; x2=&quot;1060&quot; y1=&quot;200.0&quot; y2=&quot;200.0&quot;/&gt;&lt;text x=&quot;34&quot; y=&quot;204.0&quot; text-anchor=&quot;end&quot;&gt;25%&lt;/text&gt;&lt;line class=&quot;g&quot; x1=&quot;40&quot; x2=&quot;1060&quot; y1=&quot;140.0&quot; y2=&quot;140.0&quot;/&gt;&lt;text x=&quot;34&quot; y=&quot;144.0&quot; text-anchor=&quot;end&quot;&gt;50%&lt;/text&gt;&lt;line class=&quot;g&quot; x1=&quot;40&quot; x2=&quot;1060&quot; y1=&quot;80.0&quot; y2=&quot;80.0&quot;/&gt;&lt;text x=&quot;34&quot; y=&quot;84.0&quot; text-anchor=&quot;end&quot;&gt;75%&lt;/text&gt;&lt;line class=&quot;g&quot; x1=&quot;40&quot; x2=&quot;1060&quot; y1=&quot;20&quot; y2=&quot;20&quot;/&gt;&lt;text x=&quot;34&quot; y=&quot;24&quot; text-anchor=&quot;end&quot;&gt;100%&lt;/text&gt;&lt;rect x=&quot;666.5714285714286&quot; y=&quot;20&quot; width=&quot;102.0&quot; height=&quot;240&quot; fill=&quot;var(--sig2)&quot;/&gt;&lt;text x=&quot;717.5714285714286&quot; y=&quot;34&quot; text-anchor=&quot;middle&quot; style=&quot;fill:var(--sig);font-weight:600&quot;&gt;most likely&lt;/text&gt;&lt;path d=&quot;M44.9,242.2 L54.6,242.0 L64.3,241.4 L74.0,240.4 L83.7,239.3 L93.4,238.3 L103.1,237.4 L112.9,236.8 L122.6,236.5 L132.3,236.4 L142.0,236.4 L151.7,236.4 L161.4,236.1 L171.1,235.4 L180.9,234.2 L190.6,232.5 L200.3,230.2 L210.0,227.5 L219.7,224.4 L229.4,221.3 L239.1,218.2 L248.9,215.4 L258.6,212.9 L268.3,210.9 L278.0,209.4 L287.7,208.3 L297.4,207.4 L307.1,206.7 L316.9,205.8 L326.6,204.8 L336.3,203.5 L346.0,201.9 L355.7,200.0 L365.4,197.8 L375.1,195.7 L384.9,193.6 L394.6,192.0 L404.3,190.8 L414.0,190.1 L423.7,190.2 L433.4,190.8 L443.1,191.9 L452.9,193.4 L462.6,195.0 L472.3,196.7 L482.0,198.1 L491.7,199.3 L501.4,200.2 L511.1,200.8 L520.9,201.3 L530.6,201.8 L540.3,202.4 L550.0,203.3 L559.7,204.6 L569.4,206.5 L579.1,208.8 L588.9,211.6 L598.6,214.7 L608.3,218.0 L618.0,221.1&quot; fill=&quot;none&quot; stroke=&quot;var(--ink3)&quot; stroke-width=&quot;1.5&quot;/&gt;&lt;line x1=&quot;-295.14285714285717&quot; x2=&quot;-295.14285714285717&quot; y1=&quot;260&quot; y2=&quot;268&quot; stroke=&quot;var(--strike)&quot; stroke-width=&quot;3&quot;/&gt;&lt;line x1=&quot;-300.0&quot; x2=&quot;-300.0&quot; y1=&quot;260&quot; y2=&quot;268&quot; stroke=&quot;var(--strike)&quot; stroke-width=&quot;3&quot;/&gt;&lt;path d=&quot;M622.9,260.0 L656.9,250.4 L768.6,219.2 L1060.0,166.4&quot; fill=&quot;none&quot; stroke=&quot;var(--ink3)&quot; stroke-width=&quot;1.5&quot; stroke-dasharray=&quot;5 4&quot;/&gt;&lt;path d=&quot;M622.9,260.0 L656.9,245.6 L768.6,209.6 L1060.0,154.4&quot; fill=&quot;none&quot; stroke=&quot;var(--sig)&quot; stroke-width=&quot;2.5&quot;/&gt;&lt;circle cx=&quot;656.8571428571428&quot; cy=&quot;245.6&quot; r=&quot;4.5&quot; fill=&quot;var(--sig)&quot;/&gt;&lt;text class=&quot;lbl&quot; x=&quot;656.8571428571428&quot; y=&quot;235.6&quot; text-anchor=&quot;middle&quot;&gt;6%&lt;/text&gt;&lt;circle cx=&quot;768.5714285714286&quot; cy=&quot;209.60000000000002&quot; r=&quot;4.5&quot; fill=&quot;var(--sig)&quot;/&gt;&lt;text class=&quot;lbl&quot; x=&quot;768.5714285714286&quot; y=&quot;199.60000000000002&quot; text-anchor=&quot;middle&quot;&gt;21%&lt;/text&gt;&lt;circle cx=&quot;1060.0&quot; cy=&quot;154.4&quot; r=&quot;4.5&quot; fill=&quot;var(--sig)&quot;/&gt;&lt;text class=&quot;lbl&quot; x=&quot;1060.0&quot; y=&quot;144.4&quot; text-anchor=&quot;middle&quot;&gt;44%&lt;/text&gt;&lt;line class=&quot;now&quot; x1=&quot;622.8571428571428&quot; x2=&quot;622.8571428571428&quot; y1=&quot;20&quot; y2=&quot;260&quot;/&gt;&lt;text x=&quot;40.0&quot; y=&quot;284&quot; text-anchor=&quot;middle&quot;&gt;Aug&lt;/text&gt;&lt;text x=&quot;331.4285714285714&quot; y=&quot;284&quot; text-anchor=&quot;middle&quot;&gt;Oct&lt;/text&gt;&lt;text x=&quot;622.8571428571428&quot; y=&quot;284&quot; text-anchor=&quot;middle&quot;&gt;Today&lt;/text&gt;&lt;text x=&quot;656.8571428571428&quot; y=&quot;284&quot; text-anchor=&quot;middle&quot;&gt;+7 d&lt;/text&gt;&lt;text x=&quot;768.5714285714286&quot; y=&quot;284&quot; text-anchor=&quot;middle&quot;&gt;+30 d&lt;/text&gt;&lt;text x=&quot;1060.0&quot; y=&quot;284&quot; text-anchor=&quot;middle&quot;&gt;+90 d&lt;/text&gt;&lt;text x=&quot;331.4285714285714&quot; y=&quot;34&quot; text-anchor=&quot;middle&quot;&gt;what happened&lt;/text&gt;&lt;text x=&quot;890.0&quot; y=&quot;250&quot; text-anchor=&quot;middle&quot;&gt;what might&lt;/text&gt;&lt;/svg&gt;&lt;p class=&quot;key&quot;&gt;&lt;span&gt;&lt;i&gt;&lt;/i&gt;Estimate&lt;/span&gt;&lt;span&gt;&lt;i class=&quot;d&quot;&gt;&lt;/i&gt;Baseline (no AI)&lt;/span&gt;&lt;span&gt;&lt;i class=&quot;win&quot;&gt;&lt;/i&gt;Most likely window&lt;/span&gt;&lt;span&gt;&lt;i class=&quot;s&quot;&gt;&lt;/i&gt;Strike day&lt;/span&gt;&lt;/p&gt;
+&lt;div class=&quot;cols&quot;&gt;&lt;section&gt;&lt;h2&gt;Pushing it&lt;/h2&gt;&lt;ul&gt;&lt;li&gt;Material-conflict events between the two states are 2.4 SD above their 90-day norm&lt;/li&gt;&lt;li&gt;Threat statements in the last 24 h run at 1.8× the daily average&lt;/li&gt;&lt;li&gt;Six months without a direct strike; quiet spells tend to persist&lt;/li&gt;&lt;/ul&gt;&lt;/section&gt;&lt;section&gt;&lt;h2&gt;Would change the call&lt;/h2&gt;&lt;ul&gt;&lt;li&gt;Israeli cabinet approval of strikes, or a US statement backing them&lt;/li&gt;&lt;li&gt;Airborne traffic over Iran dropping (airspace closing)&lt;/li&gt;&lt;li&gt;Any direct strike resets the regime to active&lt;/li&gt;&lt;/ul&gt;&lt;/section&gt;
+&lt;section&gt;&lt;h2&gt;Track record&lt;/h2&gt;&lt;p class=&quot;small&quot;&gt;42 scored · Brier 0.071 vs 0.083 base&lt;/p&gt;&lt;table&gt;&lt;tr&gt;&lt;td&gt;14 Dec 08:00&lt;/td&gt;&lt;td&gt;6%&lt;/td&gt;&lt;td&gt;&lt;span class=&quot;small&quot;&gt;open&lt;/span&gt;&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td&gt;13 Dec 20:00&lt;/td&gt;&lt;td&gt;7%&lt;/td&gt;&lt;td&gt;&lt;span class=&quot;small&quot;&gt;open&lt;/span&gt;&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td&gt;6 Dec 08:00&lt;/td&gt;&lt;td&gt;5%&lt;/td&gt;&lt;td&gt;None&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td&gt;2 Jun 08:00&lt;/td&gt;&lt;td&gt;31%&lt;/td&gt;&lt;td&gt;&lt;span class=&quot;hit&quot;&gt;Strike&lt;/span&gt;&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td&gt;1 Jun 20:00&lt;/td&gt;&lt;td&gt;18%&lt;/td&gt;&lt;td&gt;&lt;span class=&quot;hit&quot;&gt;Strike&lt;/span&gt;&lt;/td&gt;&lt;/tr&gt;&lt;/table&gt;&lt;/section&gt;&lt;/div&gt;&lt;/div&gt;&lt;/body&gt;&lt;/html&gt;" title="C phone" class="ph"></iframe><figcaption>Phone</figcaption></figure></div>
+<p class="f">File: design/variants/c-timeline.html</p></section><section><h2>D · Plain brief</h2><p>Written for a stranger: '21 in 100', a 100-dot picture, plain-language reasons, and 'is this any good?'.</p><div class="pair">
+<figure><iframe srcdoc="&lt;!doctype html&gt;&lt;html lang=&quot;en&quot;&gt;&lt;head&gt;&lt;meta charset=&quot;utf-8&quot;&gt;&lt;meta name=&quot;viewport&quot; content=&quot;width=device-width,initial-scale=1&quot;&gt;&lt;title&gt;D · Plain brief&lt;/title&gt;&lt;style&gt;*{box-sizing:border-box}body{margin:0}.num{font-variant-numeric:tabular-nums}
+.sample{text-align:center;font-size:12px;padding:5px;background:#f3dfd4;color:#142023;font-family:system-ui,sans-serif}
+svg text{font-family:inherit}a{color:inherit;text-underline-offset:3px}
+:root{--bg:#fbfbfa;--ink:#1b1d24;--ink2:#4c5160;--ink3:#6b7080;--rule:#e1e2e6;--sig:#b4471b;--empty:#dfe1e6;--base:#1b1d24}
+@media (prefers-color-scheme:dark){:root{--bg:#121318;--ink:#ecedf1;--ink2:#b3b6c2;--ink3:#8f93a1;--rule:#2a2c35;--sig:#ef8a5a;--empty:#2c2f39;--base:#ecedf1}}
+html{background:var(--bg);color:var(--ink);font:17px/1.55 system-ui,-apple-system,&quot;Segoe UI&quot;,sans-serif}
+.w{max-width:980px;margin:0 auto;padding:16px 18px 56px}
+header{display:flex;gap:20px;align-items:baseline;flex-wrap:wrap;padding-bottom:10px;border-bottom:1px solid var(--rule);font-size:15px}
+header a{text-decoration:none;color:var(--ink2)}header a[aria-current]{color:var(--ink);font-weight:600}
+.lead{display:grid;gap:28px;align-items:center;margin:32px 0 8px}@media(min-width:780px){.lead{grid-template-columns:240px 1fr}}
+.dots{display:grid;grid-template-columns:repeat(10,1fr);gap:5px;width:240px;max-width:100%}
+.dots i{aspect-ratio:1;border-radius:50%;background:var(--empty)}.dots i.on{background:var(--sig)}
+.dots i.bl{box-shadow:inset 0 0 0 2px var(--base)}
+.big{font-size:clamp(28px,4vw,44px);line-height:1.12;letter-spacing:-.025em;font-weight:650;margin:0}
+.big b{color:var(--sig)}.lead p.s{color:var(--ink2);margin:10px 0 0;max-width:60ch}
+.other{display:flex;gap:28px;flex-wrap:wrap;margin:22px 0 0;color:var(--ink2);font-size:15px}.other b{color:var(--ink);font-size:20px}
+h2{font-size:19px;letter-spacing:-.01em;margin:40px 0 10px;font-weight:650}
+ul{margin:0;padding-left:20px;max-width:68ch}li{padding:4px 0}
+.cal{display:flex;gap:20px;flex-wrap:wrap;align-items:flex-end}.cal div{text-align:center;font-size:13px;color:var(--ink3)}
+.cal span{display:block;width:44px;background:var(--empty);position:relative;margin:0 auto 6px;border-radius:3px 3px 0 0}
+.cal span i{position:absolute;left:0;right:0;bottom:0;background:var(--sig);border-radius:3px 3px 0 0}
+.small{font-size:14px;color:var(--ink3)}&lt;/style&gt;&lt;/head&gt;&lt;body&gt;&lt;div class=&quot;sample&quot;&gt;Sample data for design review. Not a forecast.&lt;/div&gt;&lt;div class=&quot;w&quot;&gt;&lt;header&gt;&lt;b&gt;OSINT Iran&lt;/b&gt;&lt;a href=&quot;#&quot; aria-current=&quot;page&quot;&gt;Iran and Israel&lt;/a&gt;&lt;a href=&quot;#&quot;&gt;Iran and the US&lt;/a&gt;&lt;a href=&quot;#&quot; style=&quot;margin-left:auto&quot;&gt;How this works&lt;/a&gt;&lt;/header&gt;
+&lt;div class=&quot;lead&quot;&gt;&lt;div class=&quot;dots&quot; role=&quot;img&quot; aria-label=&quot;21 of 100 dots filled&quot;&gt;&lt;i class=&quot;on&quot;&gt;&lt;/i&gt;&lt;i class=&quot;on&quot;&gt;&lt;/i&gt;&lt;i class=&quot;on&quot;&gt;&lt;/i&gt;&lt;i class=&quot;on&quot;&gt;&lt;/i&gt;&lt;i class=&quot;on&quot;&gt;&lt;/i&gt;&lt;i class=&quot;on&quot;&gt;&lt;/i&gt;&lt;i class=&quot;on&quot;&gt;&lt;/i&gt;&lt;i class=&quot;on&quot;&gt;&lt;/i&gt;&lt;i class=&quot;on&quot;&gt;&lt;/i&gt;&lt;i class=&quot;on&quot;&gt;&lt;/i&gt;&lt;i class=&quot;on&quot;&gt;&lt;/i&gt;&lt;i class=&quot;on&quot;&gt;&lt;/i&gt;&lt;i class=&quot;on&quot;&gt;&lt;/i&gt;&lt;i class=&quot;on&quot;&gt;&lt;/i&gt;&lt;i class=&quot;on&quot;&gt;&lt;/i&gt;&lt;i class=&quot;on&quot;&gt;&lt;/i&gt;&lt;i class=&quot;on bl&quot;&gt;&lt;/i&gt;&lt;i class=&quot;on&quot;&gt;&lt;/i&gt;&lt;i class=&quot;on&quot;&gt;&lt;/i&gt;&lt;i class=&quot;on&quot;&gt;&lt;/i&gt;&lt;i class=&quot;on&quot;&gt;&lt;/i&gt;&lt;i class=&quot;&quot;&gt;&lt;/i&gt;&lt;i class=&quot;&quot;&gt;&lt;/i&gt;&lt;i class=&quot;&quot;&gt;&lt;/i&gt;&lt;i class=&quot;&quot;&gt;&lt;/i&gt;&lt;i class=&quot;&quot;&gt;&lt;/i&gt;&lt;i class=&quot;&quot;&gt;&lt;/i&gt;&lt;i class=&quot;&quot;&gt;&lt;/i&gt;&lt;i class=&quot;&quot;&gt;&lt;/i&gt;&lt;i class=&quot;&quot;&gt;&lt;/i&gt;&lt;i class=&quot;&quot;&gt;&lt;/i&gt;&lt;i class=&quot;&quot;&gt;&lt;/i&gt;&lt;i class=&quot;&quot;&gt;&lt;/i&gt;&lt;i class=&quot;&quot;&gt;&lt;/i&gt;&lt;i class=&quot;&quot;&gt;&lt;/i&gt;&lt;i class=&quot;&quot;&gt;&lt;/i&gt;&lt;i class=&quot;&quot;&gt;&lt;/i&gt;&lt;i class=&quot;&quot;&gt;&lt;/i&gt;&lt;i class=&quot;&quot;&gt;&lt;/i&gt;&lt;i class=&quot;&quot;&gt;&lt;/i&gt;&lt;i class=&quot;&quot;&gt;&lt;/i&gt;&lt;i class=&quot;&quot;&gt;&lt;/i&gt;&lt;i class=&quot;&quot;&gt;&lt;/i&gt;&lt;i class=&quot;&quot;&gt;&lt;/i&gt;&lt;i class=&quot;&quot;&gt;&lt;/i&gt;&lt;i class=&quot;&quot;&gt;&lt;/i&gt;&lt;i class=&quot;&quot;&gt;&lt;/i&gt;&lt;i class=&quot;&quot;&gt;&lt;/i&gt;&lt;i class=&quot;&quot;&gt;&lt;/i&gt;&lt;i class=&quot;&quot;&gt;&lt;/i&gt;&lt;i class=&quot;&quot;&gt;&lt;/i&gt;&lt;i class=&quot;&quot;&gt;&lt;/i&gt;&lt;i class=&quot;&quot;&gt;&lt;/i&gt;&lt;i class=&quot;&quot;&gt;&lt;/i&gt;&lt;i class=&quot;&quot;&gt;&lt;/i&gt;&lt;i class=&quot;&quot;&gt;&lt;/i&gt;&lt;i class=&quot;&quot;&gt;&lt;/i&gt;&lt;i class=&quot;&quot;&gt;&lt;/i&gt;&lt;i class=&quot;&quot;&gt;&lt;/i&gt;&lt;i class=&quot;&quot;&gt;&lt;/i&gt;&lt;i class=&quot;&quot;&gt;&lt;/i&gt;&lt;i class=&quot;&quot;&gt;&lt;/i&gt;&lt;i class=&quot;&quot;&gt;&lt;/i&gt;&lt;i class=&quot;&quot;&gt;&lt;/i&gt;&lt;i class=&quot;&quot;&gt;&lt;/i&gt;&lt;i class=&quot;&quot;&gt;&lt;/i&gt;&lt;i class=&quot;&quot;&gt;&lt;/i&gt;&lt;i class=&quot;&quot;&gt;&lt;/i&gt;&lt;i class=&quot;&quot;&gt;&lt;/i&gt;&lt;i class=&quot;&quot;&gt;&lt;/i&gt;&lt;i class=&quot;&quot;&gt;&lt;/i&gt;&lt;i class=&quot;&quot;&gt;&lt;/i&gt;&lt;i class=&quot;&quot;&gt;&lt;/i&gt;&lt;i class=&quot;&quot;&gt;&lt;/i&gt;&lt;i class=&quot;&quot;&gt;&lt;/i&gt;&lt;i class=&quot;&quot;&gt;&lt;/i&gt;&lt;i class=&quot;&quot;&gt;&lt;/i&gt;&lt;i class=&quot;&quot;&gt;&lt;/i&gt;&lt;i class=&quot;&quot;&gt;&lt;/i&gt;&lt;i class=&quot;&quot;&gt;&lt;/i&gt;&lt;i class=&quot;&quot;&gt;&lt;/i&gt;&lt;i class=&quot;&quot;&gt;&lt;/i&gt;&lt;i class=&quot;&quot;&gt;&lt;/i&gt;&lt;i class=&quot;&quot;&gt;&lt;/i&gt;&lt;i class=&quot;&quot;&gt;&lt;/i&gt;&lt;i class=&quot;&quot;&gt;&lt;/i&gt;&lt;i class=&quot;&quot;&gt;&lt;/i&gt;&lt;i class=&quot;&quot;&gt;&lt;/i&gt;&lt;i class=&quot;&quot;&gt;&lt;/i&gt;&lt;i class=&quot;&quot;&gt;&lt;/i&gt;&lt;i class=&quot;&quot;&gt;&lt;/i&gt;&lt;i class=&quot;&quot;&gt;&lt;/i&gt;&lt;i class=&quot;&quot;&gt;&lt;/i&gt;&lt;i class=&quot;&quot;&gt;&lt;/i&gt;&lt;i class=&quot;&quot;&gt;&lt;/i&gt;&lt;i class=&quot;&quot;&gt;&lt;/i&gt;&lt;i class=&quot;&quot;&gt;&lt;/i&gt;&lt;i class=&quot;&quot;&gt;&lt;/i&gt;&lt;i class=&quot;&quot;&gt;&lt;/i&gt;&lt;i class=&quot;&quot;&gt;&lt;/i&gt;&lt;/div&gt;
+&lt;div&gt;&lt;p class=&quot;big&quot;&gt;About &lt;b&gt;21 in 100&lt;/b&gt; chance of a direct Iran–Israel strike in the next 30 days.&lt;/p&gt;
+&lt;p class=&quot;s&quot;&gt;That is a little above what the statistics alone say (17 in 100, the outlined dot). The last direct strike was 189 days ago. If one comes, the most likely time is 23 Dec to 13 Jan. We are not very sure about this.&lt;/p&gt;
+&lt;p class=&quot;other&quot;&gt;&lt;span&gt;Next 7 days &lt;b&gt;6%&lt;/b&gt;&lt;/span&gt;&lt;span&gt;Next 90 days &lt;b&gt;44%&lt;/b&gt;&lt;/span&gt;&lt;/p&gt;&lt;/div&gt;&lt;/div&gt;
+&lt;h2&gt;What is pushing the number&lt;/h2&gt;&lt;ul&gt;&lt;li&gt;Material-conflict events between the two states are 2.4 SD above their 90-day norm.&lt;/li&gt;&lt;li&gt;Threat statements in the last 24 h run at 1.8× the daily average.&lt;/li&gt;&lt;li&gt;Six months without a direct strike; quiet spells tend to persist.&lt;/li&gt;&lt;/ul&gt;
+&lt;h2&gt;What would change it&lt;/h2&gt;&lt;ul&gt;&lt;li&gt;Israeli cabinet approval of strikes, or a US statement backing them.&lt;/li&gt;&lt;li&gt;Airborne traffic over Iran dropping (airspace closing).&lt;/li&gt;&lt;li&gt;Any direct strike resets the regime to active.&lt;/li&gt;&lt;/ul&gt;
+&lt;h2&gt;Is this any good?&lt;/h2&gt;&lt;p class=&quot;small&quot; style=&quot;max-width:62ch;margin:0 0 14px&quot;&gt;When we said about 20%, a strike followed 23% of the time. 42 forecasts scored so far, slightly better than guessing the average rate.&lt;/p&gt;&lt;div class=&quot;cal&quot;&gt;&lt;div&gt;&lt;span style=&quot;height:90px&quot;&gt;&lt;i style=&quot;height:4px&quot;&gt;&lt;/i&gt;&lt;/span&gt;said ~5%&lt;br&gt;happened 4%&lt;/div&gt;&lt;div&gt;&lt;span style=&quot;height:90px&quot;&gt;&lt;i style=&quot;height:21px&quot;&gt;&lt;/i&gt;&lt;/span&gt;said ~20%&lt;br&gt;happened 23%&lt;/div&gt;&lt;div&gt;&lt;span style=&quot;height:90px&quot;&gt;&lt;i style=&quot;height:40px&quot;&gt;&lt;/i&gt;&lt;/span&gt;said ~50%&lt;br&gt;happened 44%&lt;/div&gt;&lt;div&gt;&lt;span style=&quot;height:90px&quot;&gt;&lt;i style=&quot;height:77px&quot;&gt;&lt;/i&gt;&lt;/span&gt;said ~80%&lt;br&gt;happened 86%&lt;/div&gt;&lt;/div&gt;
+&lt;p class=&quot;small&quot; style=&quot;margin-top:36px&quot;&gt;An estimate from public data. Often wrong. Not for safety or travel decisions.&lt;/p&gt;&lt;/div&gt;&lt;/body&gt;&lt;/html&gt;" title="D desktop" class="dk"></iframe><figcaption>Desktop</figcaption></figure>
+<figure><iframe srcdoc="&lt;!doctype html&gt;&lt;html lang=&quot;en&quot;&gt;&lt;head&gt;&lt;meta charset=&quot;utf-8&quot;&gt;&lt;meta name=&quot;viewport&quot; content=&quot;width=device-width,initial-scale=1&quot;&gt;&lt;title&gt;D · Plain brief&lt;/title&gt;&lt;style&gt;*{box-sizing:border-box}body{margin:0}.num{font-variant-numeric:tabular-nums}
+.sample{text-align:center;font-size:12px;padding:5px;background:#f3dfd4;color:#142023;font-family:system-ui,sans-serif}
+svg text{font-family:inherit}a{color:inherit;text-underline-offset:3px}
+:root{--bg:#fbfbfa;--ink:#1b1d24;--ink2:#4c5160;--ink3:#6b7080;--rule:#e1e2e6;--sig:#b4471b;--empty:#dfe1e6;--base:#1b1d24}
+@media (prefers-color-scheme:dark){:root{--bg:#121318;--ink:#ecedf1;--ink2:#b3b6c2;--ink3:#8f93a1;--rule:#2a2c35;--sig:#ef8a5a;--empty:#2c2f39;--base:#ecedf1}}
+html{background:var(--bg);color:var(--ink);font:17px/1.55 system-ui,-apple-system,&quot;Segoe UI&quot;,sans-serif}
+.w{max-width:980px;margin:0 auto;padding:16px 18px 56px}
+header{display:flex;gap:20px;align-items:baseline;flex-wrap:wrap;padding-bottom:10px;border-bottom:1px solid var(--rule);font-size:15px}
+header a{text-decoration:none;color:var(--ink2)}header a[aria-current]{color:var(--ink);font-weight:600}
+.lead{display:grid;gap:28px;align-items:center;margin:32px 0 8px}@media(min-width:780px){.lead{grid-template-columns:240px 1fr}}
+.dots{display:grid;grid-template-columns:repeat(10,1fr);gap:5px;width:240px;max-width:100%}
+.dots i{aspect-ratio:1;border-radius:50%;background:var(--empty)}.dots i.on{background:var(--sig)}
+.dots i.bl{box-shadow:inset 0 0 0 2px var(--base)}
+.big{font-size:clamp(28px,4vw,44px);line-height:1.12;letter-spacing:-.025em;font-weight:650;margin:0}
+.big b{color:var(--sig)}.lead p.s{color:var(--ink2);margin:10px 0 0;max-width:60ch}
+.other{display:flex;gap:28px;flex-wrap:wrap;margin:22px 0 0;color:var(--ink2);font-size:15px}.other b{color:var(--ink);font-size:20px}
+h2{font-size:19px;letter-spacing:-.01em;margin:40px 0 10px;font-weight:650}
+ul{margin:0;padding-left:20px;max-width:68ch}li{padding:4px 0}
+.cal{display:flex;gap:20px;flex-wrap:wrap;align-items:flex-end}.cal div{text-align:center;font-size:13px;color:var(--ink3)}
+.cal span{display:block;width:44px;background:var(--empty);position:relative;margin:0 auto 6px;border-radius:3px 3px 0 0}
+.cal span i{position:absolute;left:0;right:0;bottom:0;background:var(--sig);border-radius:3px 3px 0 0}
+.small{font-size:14px;color:var(--ink3)}&lt;/style&gt;&lt;/head&gt;&lt;body&gt;&lt;div class=&quot;sample&quot;&gt;Sample data for design review. Not a forecast.&lt;/div&gt;&lt;div class=&quot;w&quot;&gt;&lt;header&gt;&lt;b&gt;OSINT Iran&lt;/b&gt;&lt;a href=&quot;#&quot; aria-current=&quot;page&quot;&gt;Iran and Israel&lt;/a&gt;&lt;a href=&quot;#&quot;&gt;Iran and the US&lt;/a&gt;&lt;a href=&quot;#&quot; style=&quot;margin-left:auto&quot;&gt;How this works&lt;/a&gt;&lt;/header&gt;
+&lt;div class=&quot;lead&quot;&gt;&lt;div class=&quot;dots&quot; role=&quot;img&quot; aria-label=&quot;21 of 100 dots filled&quot;&gt;&lt;i class=&quot;on&quot;&gt;&lt;/i&gt;&lt;i class=&quot;on&quot;&gt;&lt;/i&gt;&lt;i class=&quot;on&quot;&gt;&lt;/i&gt;&lt;i class=&quot;on&quot;&gt;&lt;/i&gt;&lt;i class=&quot;on&quot;&gt;&lt;/i&gt;&lt;i class=&quot;on&quot;&gt;&lt;/i&gt;&lt;i class=&quot;on&quot;&gt;&lt;/i&gt;&lt;i class=&quot;on&quot;&gt;&lt;/i&gt;&lt;i class=&quot;on&quot;&gt;&lt;/i&gt;&lt;i class=&quot;on&quot;&gt;&lt;/i&gt;&lt;i class=&quot;on&quot;&gt;&lt;/i&gt;&lt;i class=&quot;on&quot;&gt;&lt;/i&gt;&lt;i class=&quot;on&quot;&gt;&lt;/i&gt;&lt;i class=&quot;on&quot;&gt;&lt;/i&gt;&lt;i class=&quot;on&quot;&gt;&lt;/i&gt;&lt;i class=&quot;on&quot;&gt;&lt;/i&gt;&lt;i class=&quot;on bl&quot;&gt;&lt;/i&gt;&lt;i class=&quot;on&quot;&gt;&lt;/i&gt;&lt;i class=&quot;on&quot;&gt;&lt;/i&gt;&lt;i class=&quot;on&quot;&gt;&lt;/i&gt;&lt;i class=&quot;on&quot;&gt;&lt;/i&gt;&lt;i class=&quot;&quot;&gt;&lt;/i&gt;&lt;i class=&quot;&quot;&gt;&lt;/i&gt;&lt;i class=&quot;&quot;&gt;&lt;/i&gt;&lt;i class=&quot;&quot;&gt;&lt;/i&gt;&lt;i class=&quot;&quot;&gt;&lt;/i&gt;&lt;i class=&quot;&quot;&gt;&lt;/i&gt;&lt;i class=&quot;&quot;&gt;&lt;/i&gt;&lt;i class=&quot;&quot;&gt;&lt;/i&gt;&lt;i class=&quot;&quot;&gt;&lt;/i&gt;&lt;i class=&quot;&quot;&gt;&lt;/i&gt;&lt;i class=&quot;&quot;&gt;&lt;/i&gt;&lt;i class=&quot;&quot;&gt;&lt;/i&gt;&lt;i class=&quot;&quot;&gt;&lt;/i&gt;&lt;i class=&quot;&quot;&gt;&lt;/i&gt;&lt;i class=&quot;&quot;&gt;&lt;/i&gt;&lt;i class=&quot;&quot;&gt;&lt;/i&gt;&lt;i class=&quot;&quot;&gt;&lt;/i&gt;&lt;i class=&quot;&quot;&gt;&lt;/i&gt;&lt;i class=&quot;&quot;&gt;&lt;/i&gt;&lt;i class=&quot;&quot;&gt;&lt;/i&gt;&lt;i class=&quot;&quot;&gt;&lt;/i&gt;&lt;i class=&quot;&quot;&gt;&lt;/i&gt;&lt;i class=&quot;&quot;&gt;&lt;/i&gt;&lt;i class=&quot;&quot;&gt;&lt;/i&gt;&lt;i class=&quot;&quot;&gt;&lt;/i&gt;&lt;i class=&quot;&quot;&gt;&lt;/i&gt;&lt;i class=&quot;&quot;&gt;&lt;/i&gt;&lt;i class=&quot;&quot;&gt;&lt;/i&gt;&lt;i class=&quot;&quot;&gt;&lt;/i&gt;&lt;i class=&quot;&quot;&gt;&lt;/i&gt;&lt;i class=&quot;&quot;&gt;&lt;/i&gt;&lt;i class=&quot;&quot;&gt;&lt;/i&gt;&lt;i class=&quot;&quot;&gt;&lt;/i&gt;&lt;i class=&quot;&quot;&gt;&lt;/i&gt;&lt;i class=&quot;&quot;&gt;&lt;/i&gt;&lt;i class=&quot;&quot;&gt;&lt;/i&gt;&lt;i class=&quot;&quot;&gt;&lt;/i&gt;&lt;i class=&quot;&quot;&gt;&lt;/i&gt;&lt;i class=&quot;&quot;&gt;&lt;/i&gt;&lt;i class=&quot;&quot;&gt;&lt;/i&gt;&lt;i class=&quot;&quot;&gt;&lt;/i&gt;&lt;i class=&quot;&quot;&gt;&lt;/i&gt;&lt;i class=&quot;&quot;&gt;&lt;/i&gt;&lt;i class=&quot;&quot;&gt;&lt;/i&gt;&lt;i class=&quot;&quot;&gt;&lt;/i&gt;&lt;i class=&quot;&quot;&gt;&lt;/i&gt;&lt;i class=&quot;&quot;&gt;&lt;/i&gt;&lt;i class=&quot;&quot;&gt;&lt;/i&gt;&lt;i class=&quot;&quot;&gt;&lt;/i&gt;&lt;i class=&quot;&quot;&gt;&lt;/i&gt;&lt;i class=&quot;&quot;&gt;&lt;/i&gt;&lt;i class=&quot;&quot;&gt;&lt;/i&gt;&lt;i class=&quot;&quot;&gt;&lt;/i&gt;&lt;i class=&quot;&quot;&gt;&lt;/i&gt;&lt;i class=&quot;&quot;&gt;&lt;/i&gt;&lt;i class=&quot;&quot;&gt;&lt;/i&gt;&lt;i class=&quot;&quot;&gt;&lt;/i&gt;&lt;i class=&quot;&quot;&gt;&lt;/i&gt;&lt;i class=&quot;&quot;&gt;&lt;/i&gt;&lt;i class=&quot;&quot;&gt;&lt;/i&gt;&lt;i class=&quot;&quot;&gt;&lt;/i&gt;&lt;i class=&quot;&quot;&gt;&lt;/i&gt;&lt;i class=&quot;&quot;&gt;&lt;/i&gt;&lt;i class=&quot;&quot;&gt;&lt;/i&gt;&lt;i class=&quot;&quot;&gt;&lt;/i&gt;&lt;i class=&quot;&quot;&gt;&lt;/i&gt;&lt;i class=&quot;&quot;&gt;&lt;/i&gt;&lt;i class=&quot;&quot;&gt;&lt;/i&gt;&lt;i class=&quot;&quot;&gt;&lt;/i&gt;&lt;i class=&quot;&quot;&gt;&lt;/i&gt;&lt;i class=&quot;&quot;&gt;&lt;/i&gt;&lt;i class=&quot;&quot;&gt;&lt;/i&gt;&lt;i class=&quot;&quot;&gt;&lt;/i&gt;&lt;i class=&quot;&quot;&gt;&lt;/i&gt;&lt;i class=&quot;&quot;&gt;&lt;/i&gt;&lt;i class=&quot;&quot;&gt;&lt;/i&gt;&lt;i class=&quot;&quot;&gt;&lt;/i&gt;&lt;i class=&quot;&quot;&gt;&lt;/i&gt;&lt;i class=&quot;&quot;&gt;&lt;/i&gt;&lt;/div&gt;
+&lt;div&gt;&lt;p class=&quot;big&quot;&gt;About &lt;b&gt;21 in 100&lt;/b&gt; chance of a direct Iran–Israel strike in the next 30 days.&lt;/p&gt;
+&lt;p class=&quot;s&quot;&gt;That is a little above what the statistics alone say (17 in 100, the outlined dot). The last direct strike was 189 days ago. If one comes, the most likely time is 23 Dec to 13 Jan. We are not very sure about this.&lt;/p&gt;
+&lt;p class=&quot;other&quot;&gt;&lt;span&gt;Next 7 days &lt;b&gt;6%&lt;/b&gt;&lt;/span&gt;&lt;span&gt;Next 90 days &lt;b&gt;44%&lt;/b&gt;&lt;/span&gt;&lt;/p&gt;&lt;/div&gt;&lt;/div&gt;
+&lt;h2&gt;What is pushing the number&lt;/h2&gt;&lt;ul&gt;&lt;li&gt;Material-conflict events between the two states are 2.4 SD above their 90-day norm.&lt;/li&gt;&lt;li&gt;Threat statements in the last 24 h run at 1.8× the daily average.&lt;/li&gt;&lt;li&gt;Six months without a direct strike; quiet spells tend to persist.&lt;/li&gt;&lt;/ul&gt;
+&lt;h2&gt;What would change it&lt;/h2&gt;&lt;ul&gt;&lt;li&gt;Israeli cabinet approval of strikes, or a US statement backing them.&lt;/li&gt;&lt;li&gt;Airborne traffic over Iran dropping (airspace closing).&lt;/li&gt;&lt;li&gt;Any direct strike resets the regime to active.&lt;/li&gt;&lt;/ul&gt;
+&lt;h2&gt;Is this any good?&lt;/h2&gt;&lt;p class=&quot;small&quot; style=&quot;max-width:62ch;margin:0 0 14px&quot;&gt;When we said about 20%, a strike followed 23% of the time. 42 forecasts scored so far, slightly better than guessing the average rate.&lt;/p&gt;&lt;div class=&quot;cal&quot;&gt;&lt;div&gt;&lt;span style=&quot;height:90px&quot;&gt;&lt;i style=&quot;height:4px&quot;&gt;&lt;/i&gt;&lt;/span&gt;said ~5%&lt;br&gt;happened 4%&lt;/div&gt;&lt;div&gt;&lt;span style=&quot;height:90px&quot;&gt;&lt;i style=&quot;height:21px&quot;&gt;&lt;/i&gt;&lt;/span&gt;said ~20%&lt;br&gt;happened 23%&lt;/div&gt;&lt;div&gt;&lt;span style=&quot;height:90px&quot;&gt;&lt;i style=&quot;height:40px&quot;&gt;&lt;/i&gt;&lt;/span&gt;said ~50%&lt;br&gt;happened 44%&lt;/div&gt;&lt;div&gt;&lt;span style=&quot;height:90px&quot;&gt;&lt;i style=&quot;height:77px&quot;&gt;&lt;/i&gt;&lt;/span&gt;said ~80%&lt;br&gt;happened 86%&lt;/div&gt;&lt;/div&gt;
+&lt;p class=&quot;small&quot; style=&quot;margin-top:36px&quot;&gt;An estimate from public data. Often wrong. Not for safety or travel decisions.&lt;/p&gt;&lt;/div&gt;&lt;/body&gt;&lt;/html&gt;" title="D phone" class="ph"></iframe><figcaption>Phone</figcaption></figure></div>
+<p class="f">File: design/variants/d-brief.html</p></section></div></body></html>
