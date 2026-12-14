@@ -61,7 +61,10 @@ def run_forecast(con, cfg, order=None):
         row = df[(df.index == t) & (df.dyad == dyad)].iloc[0]
         strike_rows = [r for r in labels.expand(rows) if r[1] == dyad and r[0] < t.date().isoformat()]
         dig = digest.trim(digest.build(con, cfg, dyad, row, b, t.date().isoformat(), strike_rows), budget)
+        made_at = datetime.now(TZ).isoformat(timespec="seconds")
         out, provider, mdl, tin, tout, ms, status = llm.forecast(con, cfg, dig, order)
+        if out and "monthly" in dig:
+            shadow(con, cfg, dig, provider, made_at)
         if out:
             p, win, conf, drivers, changes = (out["p7"], out["p30"], out["p90"]), out["window"], out["confidence"], \
                 out["drivers"], out["would_change"]
@@ -75,11 +78,46 @@ def run_forecast(con, cfg, order=None):
                 "INSERT INTO forecasts(made_at,dyad,provider,model,p7,p30,p90,window_start,window_end,confidence,"
                 "drivers,changes,baseline_p7,baseline_p30,baseline_p90,digest,tokens_in,tokens_out,latency_ms,status) "
                 "VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
-                (datetime.now(TZ).isoformat(timespec="seconds"), dyad, provider, mdl, *p, win["start"], win["end"],
+                (made_at, dyad, provider, mdl, *p, win["start"], win["end"],
                  conf, json.dumps(drivers), json.dumps(changes), b["p7"], b["p30"], b["p90"],
                  json.dumps(dig, ensure_ascii=False), tin, tout, ms, status))
         made.append((dyad, provider, p, status, digest.tokens(dig)))
     return made
+
+
+def shadow(con, cfg, dig, provider, made_at):
+    """Same provider, digest without the monthly research. Never shown; compared once there is enough history."""
+    alt = {k: v for k, v in dig.items() if k != "monthly"}
+    out, prov, mdl, *_, status = llm.forecast(con, cfg, alt, [provider])
+    p = (out["p7"], out["p30"], out["p90"]) if out else (None, None, None)
+    with con:
+        con.execute("INSERT OR REPLACE INTO forecast_shadow VALUES(?,?,?,?,?,?,?,?,?)",
+                    (made_at, dig["dyad"], "no_monthly", prov, mdl, *p, status))
+
+
+# research/protocol.md: screen on 2019-23, confirm once on 2024+, and check the result without the 2026 war
+WINDOWS = {"screen": ("2019-01-01", "2023-12-31"), "confirm": ("2024-01-01", None),
+           "confirm_ex2026": ("2024-01-01", "2025-12-31")}
+MIN_GAIN, MAX_LOSS = 0.01, 0.01
+
+
+def experiment(con, cfg, add=(), drop=(), windows=("screen",)):
+    """Skill with and without a feature change, per window and horizon. Returns (rows, verdict)."""
+    df = frame(con, cfg, today())
+    unknown = [c for c in [*add, *drop] if c not in df.columns]
+    if unknown:
+        raise model.NoData(f"unknown feature column {', '.join(unknown)}; build it in features.py first")
+    base = list(features.FEATURES)
+    cand = [f for f in base if f not in drop] + [a for a in add if a not in base]
+    rows = []
+    for w in windows:
+        start, end = WINDOWS[w]
+        sk = [model.score(model.backtest(df, start, features=fs, test_end=end)).query("regime == 'all'")
+              .set_index("h")["skill"] for fs in (base, cand)]
+        for h in model.HORIZONS:
+            rows.append({"window": w, "h": h, "base": sk[0][h], "new": sk[1][h], "delta": round(sk[1][h] - sk[0][h], 3)})
+    ok = all(r["delta"] >= MIN_GAIN for r in rows if r["h"] == 30) and all(r["delta"] >= -MAX_LOSS for r in rows)
+    return pd.DataFrame(rows), "keep" if ok else "drop"
 
 
 def backtest_report(con, cfg, test_start="2024-01-01"):

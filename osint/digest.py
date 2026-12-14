@@ -4,10 +4,11 @@ import math
 
 import pandas as pd
 
+from . import research
 from .sources import ALL
 
 # lowest priority first: trimmed in this order when over the token cap
-TRIM_ORDER = ["air", "advisories", "headlines", "brent", "wiki_z", "recent_strikes", "gdelt_live", "gdelt_daily"]
+TRIM_ORDER = ["air", "advisories", "headlines", "monthly", "brent", "wiki_z", "recent_strikes", "gdelt_live", "gdelt_daily"]
 
 
 def tokens(obj):
@@ -82,6 +83,9 @@ def build(con, cfg, dyad, feat_row, baseline, today, strike_rows):
         air["us_mil_callsigns_region"] = int(mil)
     if air:
         out["air"] = air
+    monthly = research.digest_section(con, dyad, today)
+    if monthly:
+        out["monthly"] = monthly
     return out
 
 

@@ -121,3 +121,21 @@ def test_public_pages_are_cached_private_pages_are_live(dbfile):
     con.close()
     assert pub.get("/dyad/IRN-ISR").text == before_pub          # 60 s cache: load stays off the DB
     assert "97 in 100" in priv.get("/dyad/IRN-ISR").text != before_priv
+
+
+def test_monthly_research_section_shows_scores_events_and_escapes_text(dbfile):
+    from datetime import date as d_
+    from osint import research
+    from tests.test_research import doc, raw
+    today = datetime.now(web.TZ).date()
+    month = today.isoformat()[:7]
+    made = max(d_.fromisoformat(month + "-01"), today - timedelta(days=3)).isoformat()
+    x = doc(month=month, made=made)
+    x["summary"]["IRN-ISR"] = "Talks <script>alert(1)</script> stalled this month, threats rose."
+    con = db.connect(dbfile)
+    research.ingest(con, CFG, raw(x))
+    con.close()
+    html = client(dbfile, True).get("/dyad/IRN-ISR").text
+    assert "This month" in html and "Leaders&#39; threats" in html and "(higher is calmer)" in html
+    assert "<script>alert" not in html and "&lt;script&gt;" in html
+    assert CFG["research"]["web"] + month in html

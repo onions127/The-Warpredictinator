@@ -20,18 +20,18 @@ MIN_POS = 3  # below this many positive training rows we fall back to the base r
 C = 0.03
 
 
-def fit(train, h):
+def fit(train, h, features=FEATURES):
     y = train[f"y{h}"]
     if y.sum() < MIN_POS or y.sum() == len(y):
         return float(y.mean())  # too few events to fit: base rate
     m = make_pipeline(StandardScaler(), LogisticRegression(C=C, max_iter=1000))
-    return m.fit(train[FEATURES].fillna(0), y.astype(int))
+    return m.fit(train[features].fillna(0), y.astype(int))
 
 
-def predict(m, X):
+def predict(m, X, features=FEATURES):
     if isinstance(m, float):
         return np.full(len(X), m)
-    return m.predict_proba(X[FEATURES].fillna(0))[:, 1]
+    return m.predict_proba(X[features].fillna(0))[:, 1]
 
 
 def monotone(p7, p30, p90):
@@ -40,21 +40,22 @@ def monotone(p7, p30, p90):
     return p7, p30, max(p90, p30)
 
 
-def backtest(df, test_start="2024-01-01", horizons=HORIZONS):
+def backtest(df, test_start="2024-01-01", horizons=HORIZONS, features=FEATURES, test_end=None):
     """Walk-forward: refit at each month start on rows whose label window closed before it."""
     df = df.sort_index()
+    end = pd.Timestamp(test_end) if test_end else df.index.max()
     out = []
-    months = pd.date_range(pd.Timestamp(test_start), df.index.max(), freq="MS")
+    months = pd.date_range(pd.Timestamp(test_start), end, freq="MS")
     for h in horizons:
         for m0 in months:
             m1 = m0 + pd.offsets.MonthBegin(1)
-            test = df[(df.index >= m0) & (df.index < m1)].dropna(subset=[f"y{h}"])
+            test = df[(df.index >= m0) & (df.index < m1) & (df.index <= end)].dropna(subset=[f"y{h}"])
             if test.empty:
                 continue
             train = df[df.index + pd.Timedelta(days=h) < m0].dropna(subset=[f"y{h}"])
-            model = fit(train, h)
+            model = fit(train, h, features)
             out.append(pd.DataFrame({
-                "h": h, "dyad": test["dyad"].values, "date": test.index, "p": predict(model, test),
+                "h": h, "dyad": test["dyad"].values, "date": test.index, "p": predict(model, test, features),
                 "base": float(train[f"y{h}"].mean()), "y": test[f"y{h}"].values, "active": test["active"].values,
                 "next_strike": test["next_strike"].values if "next_strike" in test else pd.NaT,
             }))

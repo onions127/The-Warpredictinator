@@ -11,8 +11,10 @@ key patterns (none). Status: **complete for the code; dependency CVE scan not ru
   the filesystem except the dyad id, checked against config before use and before the cache key.
 - **Tailnet:** private `web` incl. read-only `/admin` (no actions). Runs need SSH + `docker compose exec`.
 - **Upstream data:** GDELT zips, RSS XML, JSON APIs, EIA XLS, all over HTTPS from URLs in config.
-- **LLM:** sees only `digest.build` output: numbers plus the hand-cited strike file. No headline titles, links or
-  other third-party text, so there is **no prompt-injection path** from RSS. Output is schema-checked; its text is
+- **LLM:** sees only `digest.build` output: numbers, the hand-cited strike file and, since the monthly research,
+  up to four event titles (60 chars) from `research/YYYY-MM/indicators.*.json`. No headline titles or links, so there
+  is **no prompt-injection path** from RSS. Research files reach the worker only after a merge to `main` (owner
+  review), are schema-checked (links must be http(s), sizes capped at 1 MB) and shown autoescaped. Output is schema-checked; its text is
   shown HTML-escaped (Jinja autoescape); only the server-built SVG and the sample-mode CSS use `|safe`.
 
 ## Findings

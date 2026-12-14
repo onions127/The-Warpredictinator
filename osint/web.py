@@ -13,17 +13,19 @@ from fastapi.responses import HTMLResponse, PlainTextResponse, RedirectResponse
 from fastapi.staticfiles import StaticFiles
 from jinja2 import Environment, FileSystemLoader
 
-from . import config, db
+from . import config, db, research
 from .charts import series_svg
 
 HERE = Path(__file__).resolve().parent
 TZ = ZoneInfo(os.environ.get("TZ", "Asia/Jerusalem"))
 ACTIVE_DAYS = 30  # same as features.ACTIVE_DAYS (kept here so the web tier needs no pandas)
 EXPECTED_MIN = {"gdelt_live": 15, "opensky": 60, "rss": 60, "polymarket": 60,
-                "advisories": 360, "eia": 360, "wiki": 360, "gdelt_daily": 360}
+                "advisories": 360, "eia": 360, "wiki": 360, "gdelt_daily": 360,
+                "research": 1440}
 SOURCE_NAMES = {"gdelt_live": "GDELT events (15 min)", "gdelt_daily": "GDELT events (daily)",
                 "advisories": "Travel advisories", "opensky": "Air traffic (OpenSky)", "eia": "Brent oil price (EIA)",
-                "wiki": "Wikipedia pageviews", "polymarket": "Polymarket (benchmark)", "rss": "News headlines"}
+                "wiki": "Wikipedia pageviews", "polymarket": "Polymarket (benchmark)", "rss": "News headlines",
+                "research": "Monthly research (from GitHub)"}
 PROVIDERS = {"gemini": "Gemini", "ollama": "local model (Ollama)"}
 
 env = Environment(loader=FileSystemLoader(HERE / "templates"), autoescape=True)
@@ -137,6 +139,23 @@ def forecast_view(r):
             "drivers": json.loads(r["drivers"] or "[]"), "changes": json.loads(r["changes"] or "[]")}
 
 
+def monthly_view(con, cfg, dyad_id, t):
+    v = research.view(con, dyad_id, t.isoformat())
+    if not v:
+        return None
+    names = research.indicators(cfg)
+    y, m = map(int, v["month"].split("-"))
+    rows = [{"name": names[i]["name"] if i in names else i, "score": f"{s['score']:g}",
+             "sign": names.get(i, {}).get("sign", 1),
+             "change": None if not s["change"] else ("up" if s["change"] > 0 else "down"),
+             "delta": f"{s['change']:+g}" if s["change"] else ""} for i, s in v["scores"].items()]
+    who = {"claude": "Claude", "gemini": "Gemini"}
+    return {"label": date(y, m, 1).strftime("%B %Y"), "rows": rows,
+            "summaries": [(who.get(s, s), text) for s, text in v["summaries"]],
+            "events": [{"date": day_label(date.fromisoformat(d)), "title": title, "url": url} for d, title, url in v["events"]],
+            "link": (cfg.get("research") or {}).get("web", "") + v["month"] if (cfg.get("research") or {}).get("web") else None}
+
+
 def dyad_page(con, cfg, dyad_id, admin):
     t, now = today(), datetime.now()
     meta = dyad_meta(cfg, dyad_id)
@@ -160,7 +179,8 @@ def dyad_page(con, cfg, dyad_id, admin):
         nav=[dyad_meta(cfg, d) for d in cfg["dyads"]], current=dyad_id, dyad=meta, admin=admin,
         regime=regime(con, dyad_id, t), f=forecast_view(latest),
         series=series_svg(sorted(daily.items()), s_days, start, t, label="30-day chance"),
-        series_points=len(daily), score=score_summary(scored), log=log, freshness=freshness(con, now))
+        series_points=len(daily), score=score_summary(scored), log=log, freshness=freshness(con, now),
+        monthly=monthly_view(con, cfg, dyad_id, t))
 
 
 class RateLimit:

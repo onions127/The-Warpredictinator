@@ -27,6 +27,10 @@ CREATE INDEX IF NOT EXISTS headlines_ts ON headlines(ts);
 CREATE TABLE IF NOT EXISTS llm_calls(
   id INTEGER PRIMARY KEY, ts TEXT, dyad TEXT, provider TEXT, model TEXT,
   tokens_in INTEGER, tokens_out INTEGER, latency_ms INTEGER, ok INTEGER, error TEXT);
+-- hidden A/B: the same AI call without the monthly research, scored later to see whether research helps
+CREATE TABLE IF NOT EXISTS forecast_shadow(
+  made_at TEXT, dyad TEXT, variant TEXT, provider TEXT, model TEXT,
+  p7 REAL, p30 REAL, p90 REAL, status TEXT, PRIMARY KEY(made_at, dyad, variant));
 CREATE TABLE IF NOT EXISTS research_reports(
   month TEXT, source TEXT, produced_at TEXT, sha TEXT, ingested_at TEXT, doc TEXT,
   PRIMARY KEY(month, source));

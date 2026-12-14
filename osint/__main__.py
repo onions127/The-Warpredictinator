@@ -36,7 +36,8 @@ def run_source(con, name, fn):
 
 def collect(cfg, con, only=None):
     jobs = {"gdelt_live": lambda c: gdelt.live(con, cfg, c),
-            "gdelt_daily": lambda c: gdelt.daily_recent(con, cfg, c)}
+            "gdelt_daily": lambda c: gdelt.daily_recent(con, cfg, c),
+            "research": lambda c: research.fetch(con, cfg, c)}
     jobs.update({k: (lambda c, f=f: f(con, cfg, c)) for k, f in sources.SOURCES.items()})
     unknown = sorted(set(only or ()) - set(jobs))
     if unknown:
@@ -76,6 +77,11 @@ def _main(argv=None):
     bt.add_argument("--test-start", default="2024-01-01")
     fc = sub.add_parser("forecast", help="make one forecast per dyad now")
     fc.add_argument("--provider", nargs="*", help="override provider order, e.g. --provider none")
+    ex = sub.add_parser("experiment", help="test adding/dropping model features (research/protocol.md)")
+    ex.add_argument("--add", nargs="*", default=[])
+    ex.add_argument("--drop", nargs="*", default=[])
+    ex.add_argument("--window", nargs="+", default=["screen"], choices=["screen", "confirm", "confirm_ex2026"])
+    ex.add_argument("--note", default="", help="hypothesis and expected sign, written before running")
     rp = sub.add_parser("research-prompt", help="print the monthly deep-research prompt")
     rp.add_argument("--month", help="YYYY-MM (default: this month)")
     ri = sub.add_parser("research-ingest", help="validate and load research/YYYY-MM files")
@@ -148,6 +154,17 @@ def _main(argv=None):
         for dyad, provider, p, status, ntok in pipeline.run_forecast(con, cfg, args.provider):
             print(f"{dyad}: p7={p[0]:.3f} p30={p[1]:.3f} p90={p[2]:.3f} via {provider} "
                   f"(digest ~{ntok} tokens) {status}")
+        return 0
+    if args.cmd == "experiment":
+        res, verdict = pipeline.experiment(con, cfg, args.add, args.drop, args.window)
+        print(res.to_string(index=False))
+        print(f"verdict: {verdict}")
+        change = " ".join([f"+{a}" for a in args.add] + [f"-{d}" for d in args.drop])
+        deltas = "; ".join(f"{r.window} {r.h}d {r.delta:+.3f}" for r in res.itertuples())
+        log = research.RESEARCH / "experiments.md"
+        with open(log, "a", encoding="utf-8") as f:
+            f.write(f"| {date.today()} | {change} | {args.note} | {deltas} | {verdict} |\n")
+        print(f"logged to {log}")
         return 0
     if args.cmd == "run":
         return scheduler(cfg, con)

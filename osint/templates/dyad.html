@@ -62,6 +62,30 @@
       <summary>What would change it</summary>
       <div><ul class="changes">{% for c in f.changes %}<li>{{ c }}</li>{% endfor %}</ul></div>
     </details>
+    {% if monthly %}
+    <details>
+      <summary>This month's picture<span>{{ monthly.label }}</span></summary>
+      <div>
+        {% for who, text in monthly.summaries %}<p>{{ text }}{% if monthly.summaries|length > 1 %} <span class="muted">({{ who }})</span>{% endif %}</p>{% endfor %}
+        <div class="scroll">
+        <table>
+          <thead><tr><th>Indicator</th><th class="r">Score (0-4)</th><th class="r">Since last month</th></tr></thead>
+          <tbody>
+          {% for r in monthly.rows %}
+          <tr><td>{{ r.name }}{% if r.sign < 0 %} <span class="muted">(higher is calmer)</span>{% endif %}</td><td class="r num">{{ r.score }}</td>
+            <td class="r num">{% if r.change %}<span class="visually-hidden">{{ "Up" if r.change == "up" else "Down" }} </span>{{ "↑" if r.change == "up" else "↓" }} {{ r.delta }}{% else %}–{% endif %}</td></tr>
+          {% endfor %}
+          </tbody>
+        </table>
+        </div>
+        {% if monthly.events %}
+        <p class="small">Coming up:</p>
+        <ul class="changes">{% for e in monthly.events %}<li><span class="num">{{ e.date }}</span> · <a href="{{ e.url }}" rel="noopener noreferrer">{{ e.title }}</a></li>{% endfor %}</ul>
+        {% endif %}
+        <p class="small">Deep research done once a month. It goes to the AI step as background and does not move the statistics.{% if monthly.link %} <a href="{{ monthly.link }}" rel="noopener noreferrer">Full report and sources</a>{% endif %}</p>
+      </div>
+    </details>
+    {% endif %}
     <details>
       <summary>The past year<span>30-day chance</span></summary>
       <div class="wide">{{ series|safe }}<p class="small">{% if series_points is defined and series_points < 2 %}Builds up as forecasts are made: one point per day. {% endif %}Ticks under the axis mark recorded strike days.</p></div>

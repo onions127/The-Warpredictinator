@@ -52,6 +52,11 @@ rss:
   timesofisrael: https://www.timesofisrael.com/feed/
   jpost: https://www.jpost.com/rss/rssfeedsfrontpage.aspx
 
+# Monthly deep research (research/YYYY-MM/). The worker fetches latest.json once a day; public repo, no token.
+research:
+  raw: https://raw.githubusercontent.com/onions127/The-Warpredictinator/main/research/
+  web: https://github.com/onions127/The-Warpredictinator/tree/main/research/
+
 forecast:
   times: ['08:00', '20:00']        # Asia/Jerusalem
   every_6h_if_p7: 0.25

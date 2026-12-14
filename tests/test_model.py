@@ -157,9 +157,9 @@ def test_walk_forward_trains_only_on_closed_label_windows(monkeypatch):
     f, _ = _synthetic()
     seen, real_fit, real_predict = [], model.fit, model.predict
     last = {}
-    monkeypatch.setattr(model, "fit", lambda train, h: (last.update(train_max=train.index.max(), h=h), real_fit(train, h))[1])
-    monkeypatch.setattr(model, "predict", lambda m, X: (seen.append((last["train_max"], last["h"], X.index.min())),
-                                                         real_predict(m, X))[1])
+    monkeypatch.setattr(model, "fit", lambda train, h, fs: (last.update(train_max=train.index.max(), h=h), real_fit(train, h, fs))[1])
+    monkeypatch.setattr(model, "predict", lambda m, X, fs: (seen.append((last["train_max"], last["h"], X.index.min())),
+                                                             real_predict(m, X, fs))[1])
     model.backtest(f.dropna(subset=["z_q4"]), test_start="2025-01-01", horizons=(7, 30))
     assert seen and all(tmax + pd.Timedelta(days=h) < tmin for tmax, h, tmin in seen)
 
