@@ -27,6 +27,12 @@ CREATE INDEX IF NOT EXISTS headlines_ts ON headlines(ts);
 CREATE TABLE IF NOT EXISTS llm_calls(
   id INTEGER PRIMARY KEY, ts TEXT, dyad TEXT, provider TEXT, model TEXT,
   tokens_in INTEGER, tokens_out INTEGER, latency_ms INTEGER, ok INTEGER, error TEXT);
+CREATE TABLE IF NOT EXISTS research_reports(
+  month TEXT, source TEXT, produced_at TEXT, sha TEXT, ingested_at TEXT, doc TEXT,
+  PRIMARY KEY(month, source));
+CREATE TABLE IF NOT EXISTS research_scores(
+  month TEXT, source TEXT, indicator TEXT, dyad TEXT, score REAL, change REAL, confidence TEXT,
+  PRIMARY KEY(month, source, indicator, dyad));
 """
 
 

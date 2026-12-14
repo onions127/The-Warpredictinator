@@ -1,0 +1,127 @@
+# Indicators the monthly deep research scores. PROVISIONAL: replaced by the shortlist from the indicator study
+# (research/00-indicators/). Each is scored per dyad (the dyad as a whole: the more escalatory side counts).
+# sign: +1 = a higher score should raise the chance of a direct strike, -1 = lower it. Written down BEFORE any test
+# (research/protocol.md). dyads: which pairs it applies to ("all" = every dyad in config).
+# Scores are 0-4 using the anchors; evidence from the 3 months before the run, every claim with a URL.
+
+indicators:
+  leader_rhetoric:
+    name: Leaders' threats
+    tier: soft
+    sign: 1
+    dyads: all
+    definition: Hostility of statements by heads of state/government, defence ministers and top commanders toward the other side.
+    rubric:
+      0: Conciliatory; public interest in talks or de-escalation.
+      1: Routine hostility, no specific threats.
+      2: Specific threats without conditions or timing.
+      3: Explicit threat of military action tied to a condition or deadline.
+      4: Announced intent to strike, or an ultimatum about to expire.
+  red_lines:
+    name: Red lines under pressure
+    tier: soft
+    sign: 1
+    dyads: all
+    definition: How close either side is to crossing a red line the other has declared (enrichment level, weapons work, attacks on forces or territory).
+    rubric:
+      0: No declared red line is being approached.
+      1: A red line is discussed but far off.
+      2: Movement toward a declared red line.
+      3: A red line is close to being crossed, or is ambiguously crossed.
+      4: A red line has clearly been crossed and the response is pending.
+  nuclear_program:
+    name: Nuclear programme
+    tier: soft
+    sign: 1
+    dyads: [IRN-ISR, IRN-USA]
+    definition: Iran's position relative to weapons capability, from IAEA reports and official estimates (enrichment level and stockpile, inspector access, breakout time).
+    rubric:
+      0: Under an agreement with full IAEA access.
+      1: Outside an agreement but with access and limited enrichment.
+      2: High enrichment (60%+) or reduced access.
+      3: Large 60%+ stockpile and little or no access.
+      4: Credible reports of weapons work or enrichment to 90%.
+  military_posture:
+    name: Forces in position
+    tier: soft
+    sign: 1
+    dyads: all
+    definition: Forward deployment and readiness of strike-capable forces (carrier groups, bombers, air defence moves, reserve call-ups, large exercises, evacuations of dependants).
+    rubric:
+      0: Normal peacetime posture.
+      1: Routine rotations or exercises.
+      2: Notable reinforcement in the region.
+      3: Surge of strike-capable forces, or defensive dispersal by the other side.
+      4: Forces in strike position plus civil-defence or evacuation steps.
+  diplomacy:
+    name: Talks and mediation
+    tier: soft
+    sign: -1
+    dyads: all
+    definition: Strength of active diplomacy between the two (direct or mediated talks, agreements in force, mediator activity).
+    rubric:
+      0: No talks; channels closed.
+      1: Talks announced or attempted, no progress.
+      2: Regular talks, little progress.
+      3: Talks with visible progress or an interim deal.
+      4: An agreement in force and being kept.
+  proxy_pressure:
+    name: Proxy attacks
+    tier: soft
+    sign: 1
+    dyads: all
+    definition: Attacks by allied armed groups (Hezbollah, Houthis, Iraqi militias) on the other side's territory or forces that could trigger direct retaliation.
+    rubric:
+      0: None reported.
+      1: Rare, minor attacks.
+      2: Regular attacks without deaths.
+      3: Deadly attacks attributed to groups the other side holds the state responsible for.
+      4: Mass-casualty attack with explicit retaliation threats against the sponsoring state.
+  domestic_incentive:
+    name: Domestic pressure to escalate
+    tier: soft
+    sign: 1
+    dyads: all
+    definition: Whether domestic politics push leaders toward or away from military action (elections, coalition stability, protests, regime security, war-weariness).
+    rubric:
+      0: Strong domestic reasons to avoid conflict.
+      1: Mild reasons to avoid conflict.
+      2: Neutral or mixed.
+      3: Leaders gain politically from a tough line.
+      4: Leaders face pressure that military action would relieve.
+  public_support:
+    name: Public support for force
+    tier: soft
+    sign: 1
+    dyads: all
+    definition: Public support for military action against the other side, from named polls (pollster, date, sample size in the claim).
+    rubric:
+      0: Clear majority opposes.
+      1: Plurality opposes.
+      2: Split or no recent poll (say so).
+      3: Plurality supports.
+      4: Clear majority supports.
+  outside_restraint:
+    name: Outside restraint
+    tier: soft
+    sign: -1
+    dyads: all
+    definition: Pressure from allies and major powers (US, Gulf states, Russia, China, Europe) restraining military action.
+    rubric:
+      0: Allies encourage or would join action.
+      1: Allies tolerate action.
+      2: Mixed signals.
+      3: Allies publicly urge restraint.
+      4: Allies actively block action (denied airspace, withheld support).
+  deadlines:
+    name: Deadlines ahead
+    tier: soft
+    sign: 1
+    dyads: all
+    definition: Scheduled moments in the next 60 days that could trigger action (IAEA Board meetings, snapback dates, ultimatum expiries, elections, anniversaries of past strikes).
+    rubric:
+      0: None.
+      1: Routine dates only.
+      2: A date with possible consequences.
+      3: A hard deadline with stated consequences within 60 days.
+      4: A hard deadline with stated military consequences within 30 days.

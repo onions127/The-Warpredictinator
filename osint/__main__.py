@@ -7,7 +7,7 @@ from datetime import date
 import httpx
 import pandas as pd
 
-from . import config, db, features, gdelt, model, sources
+from . import config, db, features, gdelt, model, research, sources
 
 log = logging.getLogger("osint")
 UA = "osint-iran/0.1 (self-hosted research tool; https://www.gdeltproject.org attribution)"
@@ -56,7 +56,7 @@ def collect(cfg, con, only=None):
 def main(argv=None):
     try:
         return _main(argv)
-    except model.NoData as e:  # expected states (no history yet, typo): one line, no traceback
+    except (model.NoData, research.Invalid) as e:  # expected states (no history yet, typo): one line, no traceback
         print(f"error: {e}", file=sys.stderr)
         return 1
 
@@ -76,6 +76,11 @@ def _main(argv=None):
     bt.add_argument("--test-start", default="2024-01-01")
     fc = sub.add_parser("forecast", help="make one forecast per dyad now")
     fc.add_argument("--provider", nargs="*", help="override provider order, e.g. --provider none")
+    rp = sub.add_parser("research-prompt", help="print the monthly deep-research prompt")
+    rp.add_argument("--month", help="YYYY-MM (default: this month)")
+    ri = sub.add_parser("research-ingest", help="validate and load research/YYYY-MM files")
+    ri.add_argument("paths", nargs="+")
+    ri.add_argument("--check", action="store_true", help="validate only (no database needed)")
     sub.add_parser("run", help="scheduler loop: collectors + adaptive forecasts")
     sv = sub.add_parser("serve", help="web dashboard (OSINT_PUBLIC=1 for the read-only public profile)")
     sv.add_argument("--host", default="127.0.0.1")
@@ -89,7 +94,25 @@ def _main(argv=None):
         from .web import create_app
         uvicorn.run(create_app(cfg=cfg), host=args.host, port=args.port, proxy_headers=False, access_log=False)
         return 0
+    if args.cmd == "research-ingest" and args.check:
+        from pathlib import Path
+        for f in [f for p in args.paths for f in research.files(Path(p))]:
+            print(f, *research.ingest(None, cfg, f.read_bytes(), check=True))
+        return 0
+    if args.cmd == "research-prompt" and not config.db_path().exists():
+        print(research.build_prompt(cfg, args.month or date.today().isoformat()[:7]))
+        return 0
     con = db.connect(config.db_path())
+    if args.cmd == "research-prompt":
+        print(research.build_prompt(cfg, args.month or date.today().isoformat()[:7], con))
+        return 0
+    if args.cmd == "research-ingest":
+        from pathlib import Path
+        for f in [f for p in args.paths for f in research.files(Path(p))]:
+            print(f, *research.ingest(con, cfg, f.read_bytes()))
+        if any(Path(p).resolve().is_relative_to(research.RESEARCH) for p in args.paths):
+            print("latest.json:", research.write_latest())
+        return 0
 
     if args.cmd == "collect":
         res = collect(cfg, con, args.only)

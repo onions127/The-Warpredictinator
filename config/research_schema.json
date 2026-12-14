@@ -1,0 +1,51 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Monthly research output (research/YYYY-MM/indicators.<source>.json)",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["month", "produced_by", "produced_at", "summary", "scores", "events", "statements", "forecast"],
+  "properties": {
+    "month": {"type": "string", "pattern": "^[0-9]{4}-(0[1-9]|1[0-2])$"},
+    "produced_by": {"type": "string", "pattern": "^[a-z0-9-]{2,30}$", "description": "claude, gemini, ..."},
+    "produced_at": {"$ref": "#/$defs/date"},
+    "summary": {"type": "object", "description": "dyad id -> plain-language summary, under 120 words",
+                "additionalProperties": {"type": "string", "minLength": 20, "maxLength": 900}},
+    "scores": {"type": "array", "items": {
+      "type": "object", "additionalProperties": false,
+      "required": ["indicator", "dyad", "score", "change", "confidence", "evidence"],
+      "properties": {
+        "indicator": {"type": "string"},
+        "dyad": {"type": "string"},
+        "score": {"type": "number"},
+        "change": {"type": ["number", "null"], "description": "vs last month's score, null if none"},
+        "confidence": {"enum": ["low", "medium", "high"]},
+        "evidence": {"type": "array", "minItems": 1, "maxItems": 6, "items": {"$ref": "#/$defs/evidence"}}}}},
+    "events": {"type": "array", "maxItems": 20, "items": {
+      "type": "object", "additionalProperties": false, "required": ["date", "dyads", "title", "url"],
+      "properties": {
+        "date": {"$ref": "#/$defs/date"},
+        "dyads": {"type": "array", "minItems": 1, "items": {"type": "string"}},
+        "title": {"type": "string", "minLength": 5, "maxLength": 120},
+        "url": {"$ref": "#/$defs/url"}}}},
+    "statements": {"type": "array", "maxItems": 20, "items": {
+      "type": "object", "additionalProperties": false, "required": ["date", "who", "dyad", "quote", "url"],
+      "properties": {
+        "date": {"$ref": "#/$defs/date"},
+        "who": {"type": "string", "maxLength": 80},
+        "dyad": {"type": "string"},
+        "quote": {"type": "string", "maxLength": 200, "description": "short exact quote, under 25 words"},
+        "url": {"$ref": "#/$defs/url"}}}},
+    "forecast": {"type": "object", "description": "dyad id -> the researcher's own chances, scored later",
+                 "additionalProperties": {"type": "object", "additionalProperties": false, "required": ["p30", "p90"],
+                   "properties": {"p30": {"type": "number", "minimum": 0, "maximum": 1},
+                                  "p90": {"type": "number", "minimum": 0, "maximum": 1}}}}
+  },
+  "$defs": {
+    "date": {"type": "string", "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"},
+    "url": {"type": "string", "pattern": "^https?://[^\\s\"'<>]+$", "maxLength": 500},
+    "evidence": {"type": "object", "additionalProperties": false, "required": ["claim", "url", "date"],
+                 "properties": {"claim": {"type": "string", "minLength": 10, "maxLength": 300},
+                                "url": {"$ref": "#/$defs/url"},
+                                "date": {"$ref": "#/$defs/date"}}}
+  }
+}
