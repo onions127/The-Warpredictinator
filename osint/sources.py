@@ -1,4 +1,6 @@
 """Small collectors. Each: fetch -> parse (pure function, tested on fixtures) -> upsert."""
+import csv
+import io
 import json
 import re
 import xml.etree.ElementTree as ET
@@ -124,6 +126,27 @@ def ovx(con, cfg, client):
 
 
 # --- Free-market rial (bonbast via github.com/SamadiPour/rial-exchange-rates-archive, MIT) -----
+
+BOI = "https://edge.boi.gov.il/FusionEdgeServer/sdmx/v2/data/dataflow/BOI.STATISTICS/EXR/1.0/{code}?format=csv&startperiod=2014-01-01"
+
+
+def parse_boi(text, name):
+    """Bank of Israel representative rate CSV -> (date, 'ALL', name, rate)."""
+    out = []
+    for r in csv.DictReader(io.StringIO(text)):
+        if r.get("OBS_VALUE"):
+            out.append((r["TIME_PERIOD"], "ALL", name, float(r["OBS_VALUE"])))
+    return out
+
+
+def boi_ils(con, cfg, client):
+    """USD/ILS and EUR/ILS representative rates (published each business day afternoon)."""
+    rows = []
+    for code, name in [("RER_USD_ILS", "usdils"), ("RER_EUR_ILS", "eurils")]:
+        rows += parse_boi(client.get(BOI.format(code=code)).raise_for_status().text, name)
+    db.put_signals(con, rows, add=False)
+    return len(rows)
+
 
 RIAL = "https://raw.githubusercontent.com/SamadiPour/rial-exchange-rates-archive/main/gregorian/{y}/full"
 

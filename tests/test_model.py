@@ -153,6 +153,19 @@ def test_ovx_percentile_uses_closes_up_to_t_minus_1():
     assert f.loc["2025-06-08", "ovx_pct250"] == f.loc["2025-06-07", "ovx_pct250"]  # weekend carries Friday
 
 
+def test_shekel_stress_uses_rates_up_to_t_minus_1():
+    con = db.connect(":memory:")
+    days = pd.bdate_range("2024-01-01", "2025-06-30")
+    rows = []
+    for i, d in enumerate(days):
+        jump = 1.05 if d >= pd.Timestamp("2025-06-10") else 1.0  # shekel drops 5% on Tue 10 Jun
+        rows += [(d.date().isoformat(), "ALL", "usdils", 3.6 * jump * (1 + 0.002 * (i % 3))),
+                 (d.date().isoformat(), "ALL", "eurils", 3.9 * jump * (1 + 0.002 * (i % 2)))]
+    db.put_signals(con, rows)
+    f = features.build(con, "IRN-ISR", [], "2025-06-01", "2025-06-20")
+    assert abs(f.loc["2025-06-10", "ils_z"]) < 3 and f.loc["2025-06-11", "ils_z"] > 3
+
+
 def test_imminence_warning_flags_t_plus_1_to_t_plus_3_for_its_dyad_only():
     idx = pd.date_range("2024-08-01", "2024-08-20")
     w = labels.killed_within(idx, labels.warnings_known("IRN-ISR"), 3)

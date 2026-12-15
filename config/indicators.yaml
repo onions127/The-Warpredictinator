@@ -317,6 +317,7 @@ backtest:
     lead: coincident-2 weeks
     source: Bank of Israel rates; TA-35 index
     measure: 5-day log change of USD/ILS minus the DXY-implied change, and TA-35 5-day return minus MSCI EM; z-scored.
+    result: 'shekel half dropped at screening 2026-12-15 as ils_z (5-day shekel move against an equal USD-EUR basket, Bank of Israel rates, z vs 250 days): 7d +0.002, 30d -0.001, 90d -0.003; sign mixed (-0.05/+0.14/-0.09). TA-35 half not tested: no free source permits automated access (Yahoo and Stooq robots.txt disallow all).'
   israel_5y_cds:
     tier: 2
     sign: {IRN-ISR: 1, IRN-USA: 0}

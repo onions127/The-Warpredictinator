@@ -100,6 +100,17 @@ def build(con, dyad, strikes, start, end, prefix="g1", others=(), iran_strikes=(
         ovx_pct = pct.reindex(idx.union(pct.index)).ffill().reindex(idx)
     else:
         ovx_pct = pd.Series(np.nan, index=idx)
+    fx = pd.read_sql_query("SELECT ts, name, value FROM signals WHERE dyad='ALL' AND name IN ('usdils','eurils')", con)
+    if len(fx):
+        fx = fx.assign(ts=pd.to_datetime(fx["ts"])).pivot(index="ts", columns="name", values="value").sort_index().dropna()
+        basket = 0.5 * (np.log(fx["usdils"]) + np.log(fx["eurils"]))  # shekel price of a USD-EUR basket
+        c5 = basket.diff(5)  # 5 business days
+        base = c5.shift(5).rolling(250, min_periods=200)
+        z = ((c5 - base.mean()) / base.std()).clip(-10, 10)
+        z.index = z.index + pd.Timedelta(days=1)  # published in the afternoon; usable from the next day
+        ils_z = z.reindex(idx.union(z.index)).ffill().reindex(idx)
+    else:
+        ils_z = pd.Series(np.nan, index=idx)
 
     f = pd.DataFrame(index=idx)
     f["z_q4"] = _z(pd.Series(col("n_q4"), index=idx))
@@ -147,6 +158,7 @@ def build(con, dyad, strikes, start, end, prefix="g1", others=(), iran_strikes=(
     heu_kg, heu_chg = labels.heu_known(idx)
     f["heu_log"] = np.log1p(heu_kg)  # candidate: log(1 + kg of 60% uranium), latest IAEA report by t-1
     f["heu_chg"] = heu_chg  # candidate: kg change from the previous IAEA report
+    f["ils_z"] = ils_z  # candidate: z of the 5-day shekel move against a USD-EUR basket, to t-1
     f["ovx_pct250"] = ovx_pct  # candidate: 250-close percentile of OVX on t-1
     f["gpr_z7"] = gpr_z7  # candidate: 7-day mean of daily GPR threats, z vs 90 days, as of the last Monday update
     f["dyad"] = dyad
