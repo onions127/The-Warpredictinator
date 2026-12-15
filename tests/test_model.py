@@ -205,6 +205,24 @@ def test_election_window_spans_45_days_before_to_14_after():
     assert f["2024-09-20"] == 0 and f["2024-09-21"] == 1 and f["2024-11-19"] == 1 and f["2024-11-20"] == 0
 
 
+def test_nuclear_deadline_counts_down_only_after_it_is_public():
+    d = labels.nuclear_deadline_left(pd.date_range("2025-08-27", "2025-09-29"))
+    assert d["2025-08-28"] == 51 and d["2025-08-29"] == 29 and d["2025-09-27"] == 0 and d["2025-09-28"] == 20
+    assert labels.nuclear_deadline_left(pd.DatetimeIndex(["2015-07-20", "2015-07-21"])).tolist() == [120, 89]
+    assert all(x["citations"].startswith("http") for x in labels.load(labels.NUCDL))
+
+
+def test_tier2_event_files_count_only_after_the_day_known():
+    i = pd.date_range("2024-04-12", "2024-04-16")
+    assert labels.killed_within(i, labels.dates_known(labels.HOMEFRONT), 2).tolist() == [0, 0, 1, 1, 0]
+    d = labels.days_since(pd.date_range("2022-06-09", "2022-06-11"), labels.dates_known(labels.IAEA_ACCESS))
+    assert d["2022-06-09"] > 100 and d["2022-06-10"] == 1
+    rel = labels.dates_known(labels.DSCA, lambda r: r["relevant"] == "1")
+    assert labels.recent_count(pd.DatetimeIndex(["2020-03-03", "2020-03-04", "2020-06-01", "2020-06-02"]), rel, 90).tolist() == [0, 1, 1, 0]
+    for path in (labels.HOMEFRONT, labels.IAEA_ACCESS, labels.DSCA):
+        assert all(x["citations"].startswith("http") for x in labels.load(path))
+
+
 def test_airdef_flags_the_21_days_after_an_announcement():
     f = labels.killed_within(pd.date_range("2024-10-13", "2024-11-04"), labels.airdef_known(), 21)
     assert f["2024-10-13"] == 0 and f["2024-10-14"] == 1 and f["2024-11-03"] == 1 and f["2024-11-04"] == 0

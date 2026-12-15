@@ -157,6 +157,10 @@ def build(con, dyad, strikes, start, end, prefix="g1", others=(), iran_strikes=(
     f["surge_logdays"] = np.log1p(labels.days_since(idx, labels.surges_known()))  # candidate: log days since a carrier/bomber surge
     f["airdef21"] = labels.killed_within(idx, labels.airdef_known(), 21)  # candidate: THAAD/Patriot deployment announced in [t-21, t-1]
     f["nucsite_logdays"] = np.log1p(labels.days_since(idx, labels.nucsite_known()))  # candidate: log days since a Fordow/Natanz/Isfahan activity report
+    f["nucdl_left"] = labels.nuclear_deadline_left(idx)  # candidate: days to the next legal nuclear deadline, capped at 120
+    f["homefront2"] = labels.killed_within(idx, labels.dates_known(labels.HOMEFRONT), 2) * (dyad == "IRN-ISR")  # candidate: Home Front tightening or reserve call-up in t-2..t-1 (IRN-ISR only)
+    f["iaeaacc_logdays"] = np.log1p(labels.days_since(idx, labels.dates_known(labels.IAEA_ACCESS)))  # candidate: log days since Iran cut IAEA access
+    f["dsca90"] = labels.recent_count(idx, labels.dates_known(labels.DSCA, lambda r: r["relevant"] == "1"), 90) * (dyad == "IRN-ISR")  # candidate: relevant DSCA sales to Israel in t-90..t-1 (IRN-ISR only)
     f["us_election"] = labels.election_window(idx)  # candidate: 45 days before to 14 days after a US federal election
     heu_kg, heu_chg = labels.heu_known(idx)
     f["heu_log"] = np.log1p(heu_kg)  # candidate: log(1 + kg of 60% uranium), latest IAEA report by t-1

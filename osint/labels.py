@@ -23,6 +23,10 @@ SURGES = ROOT / "config" / "surge_events.csv"
 AIRDEF = ROOT / "config" / "air_defense_events.csv"
 HEU = ROOT / "config" / "iaea_heu.csv"
 NUCSITE = ROOT / "config" / "nuclear_site_alerts.csv"
+NUCDL = ROOT / "config" / "nuclear_deadlines.csv"
+HOMEFRONT = ROOT / "config" / "homefront_guidance.csv"
+IAEA_ACCESS = ROOT / "config" / "iaea_access_restrictions.csv"
+DSCA = ROOT / "config" / "dsca_israel.csv"
 
 
 def load(path=CSV):
@@ -242,6 +246,23 @@ def election_window(index, before=45, after=14, dates=US_ELECTIONS):
     for e in pd.to_datetime(dates):
         out[(idx >= e - pd.Timedelta(days=before)) & (idx <= e + pd.Timedelta(days=after))] = 1.0
     return out
+
+
+def dates_known(path, keep=lambda r: True):
+    """date_known of every row of a hand-coded event file that passes keep."""
+    with open(path, encoding="utf-8", newline="") as f:
+        return sorted({r["date_known"] for r in csv.DictReader(f) if keep(r)})
+
+
+def nuclear_deadline_left(index, cap=120, path=NUCDL):
+    """Days until the next legal nuclear deadline public by t-1 and not yet passed (deadline day itself = 0), capped."""
+    with open(path, encoding="utf-8", newline="") as f:
+        rows = [(pd.Timestamp(r["date_known"]), pd.Timestamp(r["deadline"])) for r in csv.DictReader(f)]
+    out = []
+    for t in pd.DatetimeIndex(index):
+        left = [(d - t).days for k, d in rows if k < t and d >= t]
+        out.append(min(min(left), cap) if left else cap)
+    return pd.Series(out, index=index, dtype=float)
 
 
 def heu_known(index, path=HEU):

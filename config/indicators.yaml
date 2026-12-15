@@ -363,15 +363,18 @@ backtest:
     lead: 1-3 months
     source: IAEA statements, ACA chronology
     measure: log days since the last Iranian measure reducing IAEA access.
+    result: 'dropped at screening 2026-12-15 as iaeaacc_logdays (log days since one of 9 cited Iranian access cuts, 2019-11 to 2025-11, config/iaea_access_restrictions.csv): 7d -0.022, 30d -0.032, 90d -0.014; sign wrong (+0.24/+0.20/+0.07, expected -). Held-out 2025 much worse (30d 0.1122 -> 0.1234): the Jul and Oct-Nov 2025 cuts came after the June war, not before it. 2023-2024 coverage thinner (ACA timeline stops Jan 2023).'
   nuclear_deadline_days_left:
     tier: 2
     sign: {IRN-ISR: 1, IRN-USA: 1}
     lead: 0-30 days
     source: UNSCR 2231, JCPOA calendar
     measure: days until the next legal nuclear deadline (snapback clock, Termination Day), capped at 120. Weak - snapback 2025 was a false alarm.
+    result: 'dropped 2026-12-15 at the sign check as nucdl_left (days to the next public legal deadline, capped at 120; 8 cited deadlines in config/nuclear_deadlines.csv). Screen numbers passed (7d +0.006, 30d +0.028, 90d +0.055), carried by 2025 (30d 0.1122 -> 0.1010), but the coefficient fitted on 2015-2025 is + at every horizon (+0.37/+0.66/+1.12), against the expected -: far-from-deadline periods carried more risk, so it acts as a regime marker, not a trigger.'
   us_arms_transfer_israel:
     tier: 2
     sign: {IRN-ISR: 1, IRN-USA: 0}
     lead: 1-6 months
     source: DSCA major arms sales notifications
     measure: count of DSCA notifications to Israel in t-90..t-1 involving penetrators, tankers or interceptors. Test last.
+    result: 'dropped at screening 2026-12-15 as dsca90 (relevant DSCA/emergency sales to Israel in t-90..t-1, IRN-ISR only): 7d -0.042, 30d -0.197, 90d +0.007; sign + (0.11/0.27/0.31) but held-out 2025 collapsed (30d 0.1122 -> 0.1882): three relevant 2025 sales in Feb and Jun kept it high through quiet months. config/dsca_israel.csv: 18 sales 2015-2025, 6 relevant; dsca.mil blocked the fetcher, so most dates come from press; 2016-2019 and 2022 none found.'
