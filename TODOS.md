@@ -21,3 +21,4 @@
   - Rate limiter keys on the proxy (PUBLIC.md gate 5) and is in-process only.
 - From /qa 2026-12-14 (low): web page shows a bare "Internal Server Error" when the DB file does not exist yet (first boot before the worker runs); pages answer HEAD with 405 (matters only for uptime monitors that use HEAD); the scheduler logs a full traceback every 30 min while history is missing (could be one warning line).
 - homefront2 is a model input (2026-12-15) fed by hand: add a row to config/homefront_guidance.csv the day Home Front Command tightens nationwide/central guidance or calls up reserves ahead of an Iran exchange, or it reads 0 live.
+- Make a live map of known places of the forces of each party.
