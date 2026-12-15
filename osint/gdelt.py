@@ -90,6 +90,23 @@ def hits_us_forces(c):
     return root >= 18 and c[53 if len(c) >= 61 else 51] in US_FORCES_AREA
 
 
+GKG_THEMES = {"ARMEDCONFLICT", "MILITARY", "WMD", "KILL"}  # plus any TAX_WEAPONS_MISSILE*
+GKG_PAIRS = {"IRN-ISR": "IS", "IRN-USA": "US"}  # FIPS code of the dyad's other country
+
+
+def gkg_military_hits(c):
+    """Dyads a GKG 2.0 record counts toward (Iran and the other country among its V1 locations, with a military
+    theme) and the record's tone. Fields: 7 V1Themes, 9 V1Locations (type#name#FIPS#...), 15 V2Tone."""
+    if len(c) < 16:
+        return [], 0.0
+    locs = {l.split("#")[2] for l in c[9].split(";") if l.count("#") >= 2}
+    if "IR" not in locs or not any(t in GKG_THEMES or t.startswith("TAX_WEAPONS_MISSILE") for t in c[7].split(";")):
+        return [], 0.0
+    try: tone = float(c[15].split(",")[0])
+    except ValueError: tone = 0.0
+    return [d for d, cc in GKG_PAIRS.items() if cc in locs], tone
+
+
 def read_zip(content):
     with zipfile.ZipFile(io.BytesIO(content)) as z:
         with z.open(z.namelist()[0]) as f:

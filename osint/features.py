@@ -117,6 +117,10 @@ def build(con, dyad, strikes, start, end, prefix="g1", others=(), iran_strikes=(
     f["z_r13"] = _z(pd.Series(col("n_r13"), index=idx))
     f["z_r15"] = _z(pd.Series(col("n_r15"), index=idx))  # candidate: CAMEO 15 force posture, not a model input
     f["z_r17"] = _z(pd.Series(col("n_r17"), index=idx))  # candidate: CAMEO 17 coerce, not a model input
+    def r7(name): return pd.Series(sig.get(f"{prefix}_{name}", 0), index=idx).rolling(7, min_periods=1).sum()
+    share7 = (r7("gkgmil_n") / r7("gkg_total").replace(0, np.nan)).clip(upper=1)
+    f["z_gkgmil"] = ((share7 - share7.shift(7).rolling(90, min_periods=45).mean()) / share7.shift(7).rolling(90, min_periods=45).std()).clip(-10, 10)  # candidate: GKG military share Iran+other
+    f["gkgmil_tone"] = r7("gkgmil_tonesum") / r7("gkgmil_n").replace(0, np.nan)  # candidate: mean tone of those records, 7 days
     f["z_usmil"] = _z(pd.Series(sig.get(f"{prefix}_usmil_r18_20", 0), index=idx))  # candidate: CAMEO 18-20 against US forces in IZ/SY/JO
     f["z_isrlbn"] = _z(pd.Series(sig.get(f"{prefix}_isrlbn_n_r18_20", 0), index=idx))  # candidate: ISR->LBN CAMEO 18-20 (IRN-ISR only)
     f["z_r18"] = _z(pd.Series(col("n_r18_20"), index=idx))

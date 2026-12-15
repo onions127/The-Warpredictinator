@@ -195,3 +195,13 @@ def test_hits_us_forces_needs_us_military_target_violence_and_place():
     assert gdelt.hits_us_forces(row()) and gdelt.hits_us_forces(row(geo="SY", v2=True))
     assert not gdelt.hits_us_forces(row(t2="GOV")) and not gdelt.hits_us_forces(row(root="17"))
     assert not gdelt.hits_us_forces(row(geo="AF")) and not gdelt.hits_us_forces(row(a1="USA"))
+
+
+def test_gkg_military_hits_need_iran_the_other_country_and_a_military_theme():
+    def row(themes, locs, tone="-5.2,1,6"):
+        c = [""] * 27; c[7], c[9], c[15] = themes, locs, tone; return c
+    ir, us, il = "1#Iran#IR#IR#32#53#IR", "1#United States#US#US#39#-98#US", "1#Israel#IS#IS#31#35#IS"
+    assert gdelt.gkg_military_hits(row("ARMEDCONFLICT;TAX_ETHNICITY", f"{ir};{us}")) == (["IRN-USA"], -5.2)
+    assert gdelt.gkg_military_hits(row("TAX_WEAPONS_MISSILE_BALLISTIC", f"{ir};{il};{us}"))[0] == ["IRN-ISR", "IRN-USA"]
+    assert gdelt.gkg_military_hits(row("ECON_TRADE", f"{ir};{us}"))[0] == []
+    assert gdelt.gkg_military_hits(row("KILL", f"{il};{us}"))[0] == []

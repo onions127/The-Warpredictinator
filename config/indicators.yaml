@@ -351,6 +351,7 @@ backtest:
     lead: 1-8 weeks
     source: GDELT GKG 2.0 (from Feb 2015; BigQuery for backfill)
     measure: daily share of GKG records with locations Iran and (Israel or US) carrying ARMEDCONFLICT, MILITARY, TAX_WEAPONS_MISSILE*, WMD or KILL; 7-day mean z-scored against 90 days; mean tone of those records.
+    result: 'dropped at screening 2026-12-15 as z_gkgmil + gkgmil_tone (GKG 2.0 sampled 4 files/day, 2015-02-19 on): 7d -0.005, 30d +0.005, 90d +0.004; signs as expected (share +0.14/+0.32/+0.04, tone -0.18/-0.28/-0.43) but gain under the +0.01 bar'
   idf_homefront_guidance_change:
     tier: 2
     sign: {IRN-ISR: 1, IRN-USA: 0}
