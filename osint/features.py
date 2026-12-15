@@ -7,7 +7,9 @@ from . import labels
 # log_s30/log_s365/o30 = recent strike history (own dyad, other dyads). Added after the first backtest predicted
 # far too low in 2024-26; they fix 30/90-day calibration and keep the three horizons consistent with each other.
 FEATURES = ["z_q4", "z_r13", "z_r18", "z_all", "gold7", "tone7", "z_wiki", "brent_chg5",
-            "log_days_since", "active", "log_s30", "log_s365", "o30"]
+            "log_days_since", "active", "log_s30", "log_s365", "o30", "homefront2"]
+# homefront2 (Tier 2 #15) kept 2026-12-15: screen 30d +0.016, confirm +0.010 / ex-2026 +0.012. Hand-coded:
+# config/homefront_guidance.csv must get a row the day Home Front Command tightens guidance, or it reads 0 live.
 # log_deesc7 / log_deesc_since (GDELT ceasefire/truce/retreat events) are built but NOT model inputs: in the walk-forward
 # test (2026-12-14) they added +0.02 skill at 30 days, cost -0.07 at 90 days, and did not fix post-war over-calling.
 # They go to the LLM digest instead, where a ceasefire can be read in context.
