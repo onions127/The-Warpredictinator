@@ -203,6 +203,7 @@ backtest:
     source: hand-coded from White House statements and wires
     measure: days left on an active public US deadline (negative after expiry, until resolved or 30 days past), with flag deadline_active; mostly 0 before 2025.
     result: PASSED screen 2026-12-15 as deadline_active (+0.019/+0.033/+0.032 at 7/30/90d; 2025 held out 0.1122 -> 0.1030). deadline_due14 dropped (7d -0.017 despite 30d +0.130). Only 3 deadlines 2015-2025 (config/us_deadlines.csv); 2026 deadlines must be coded before the one confirm run.
+    result_2: DROPPED at confirm 2026-12-15 (one run, 7 deadlines incl. 4 in 2026 coded first). confirm (2024+) 7d -0.015, 30d -0.015, 90d +0.057; confirm_ex2026 +0.112/+0.010/+0.137. Helps 2024-2025, hurts 2026, where most strike days fell outside any open deadline.
   agreement_expiry_days_left:
     tier: 1
     sign: {IRN-ISR: 1, IRN-USA: 1}
