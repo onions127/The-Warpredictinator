@@ -188,6 +188,7 @@ backtest:
     lead: 0-4 weeks
     source: IAEA GOV resolutions; Iran Watch library
     measure: ordinal of the latest Board resolution in t-30..t-1 (1 censure, 2 non-compliance finding, 3 UNSC referral), else 0.
+    result: 2026-12-15 leave-one-year-out screen - drop (iaea_res30 7d -0.034, 30d -0.022, 90d -0.026). Censures in 2020, 2022 and 2024 preceded no strike, so held-out 2025 got worse even though the non-compliance finding came the day before the war. Data in config/iaea_resolutions.csv.
   iaea_board_week:
     tier: 1
     sign: {IRN-ISR: 1, IRN-USA: 1}

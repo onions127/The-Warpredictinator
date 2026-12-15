@@ -10,6 +10,7 @@ CSV = ROOT / "config" / "strike_days.csv"
 KILLINGS = ROOT / "config" / "senior_killings.csv"
 VOWS = ROOT / "config" / "retaliation_vows.csv"
 DEPARTURES = ROOT / "config" / "us_departures.csv"
+IAEA = ROOT / "config" / "iaea_resolutions.csv"
 
 
 def load(path=CSV):
@@ -110,3 +111,14 @@ def departures_known(path=DEPARTURES):
     """Dates a US ordered or authorized departure from a listed regional post was announced (all dyads)."""
     with open(path, encoding="utf-8", newline="") as f:
         return sorted({r["date_known"] for r in csv.DictReader(f)})
+
+
+def iaea_resolution(index, w=30, path=IAEA):
+    """Highest ordinal (1 censure, 2 non-compliance, 3 UNSC referral) of Board resolutions in [t-w, t-1], else 0."""
+    with open(path, encoding="utf-8", newline="") as f:
+        res = [(pd.Timestamp(r["date"]), int(r["ordinal"])) for r in csv.DictReader(f)]
+    out = pd.Series(0.0, index=index)
+    for d, o in res:
+        m = (index > d) & (index <= d + pd.Timedelta(days=w))
+        out[m] = out[m].clip(lower=o)
+    return out

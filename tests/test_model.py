@@ -67,6 +67,13 @@ def test_departures_csv_is_valid_and_seen_only_after_the_announcement_day():
     assert f.loc["2019-05-29", "departure14"] == 1 and f.loc["2019-05-30", "departure14"] == 0
 
 
+def test_iaea_resolution_counts_from_the_day_after_the_vote_for_30_days():
+    idx = pd.date_range("2025-06-01", "2025-07-31")
+    r = labels.iaea_resolution(idx)
+    assert r["2025-06-12"] == 0 and r["2025-06-13"] == 2 and r["2025-07-12"] == 2 and r["2025-07-13"] == 0
+    assert all(x["citations"].startswith("http") for x in labels.load(labels.IAEA))
+
+
 def test_zscore_flags_a_spike_and_handles_flat_history():
     x = pd.Series([1.0] * 120 + [10.0] * 7)
     z = features._z(x)
