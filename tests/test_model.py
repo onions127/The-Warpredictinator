@@ -92,6 +92,9 @@ def test_us_deadline_opens_the_day_after_it_is_public_and_closes_on_resolution()
     assert d["2025-05-04"] == 0 and d["2025-05-05"] == 1 and d["2025-03-20"] == 0
     assert a["2025-06-19"] == 0 and a["2025-06-20"] == 1 and a["2025-06-22"] == 1 and a["2025-06-23"] == 0
     assert all(x["citations"].startswith("http") for x in labels.load(labels.DEADLINES))
+    b = labels.us_deadline(pd.date_range("2026-02-15", "2026-04-15"))
+    assert b["2026-02-19"] == 0 and b["2026-02-20"] == 1 and b["2026-03-21"] == 0 and b["2026-03-22"] == 1
+    assert b["2026-04-07"] == 1 and b["2026-04-08"] == 0
 
 
 def test_zscore_flags_a_spike_and_handles_flat_history():
