@@ -217,7 +217,7 @@ backtest:
     lead: 0-14 days
     source: hand-coded from wires; GDELT CAMEO 16 and 125-128 as a check
     measure: 1 if in t-14..t-1 a scheduled round was cancelled, a party withdrew, a proposal was formally rejected or an agreement declared over. Timestamp carefully to avoid same-day leakage.
-    result: 'dropped at screening 2026-12-15 as talks_break14: 7d -0.011, 30d -0.005, 90d -0.001. 9 cited breakdowns 2018-2025 in config/talks_breakdowns.csv; hurt held-out 2018 and 2019 (the US withdrawal and the Abe rejection were not followed by strikes within 14 days).'
+    result: 'dropped at screening 2026-12-15 as talks_break14: 7d -0.011, 30d -0.005, 90d -0.001. 9 cited breakdowns 2018-2025 in config/talks_breakdowns.csv; held-out 2018 and 2019 got worse even though strikes followed both breakdowns there (10 May 2018, 20 Jun 2019): 7 of 9 breakdowns had no strike within 14 days, so the model learned a weak or wrong weight.'
   gdelt_cameo_15_force_posture:
     tier: 1
     sign: {IRN-ISR: 1, IRN-USA: 1}
