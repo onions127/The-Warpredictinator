@@ -69,7 +69,7 @@
         {% for who, text in monthly.summaries %}<p>{{ text }}{% if monthly.summaries|length > 1 %} <span class="muted">({{ who }})</span>{% endif %}</p>{% endfor %}
         <div class="scroll">
         <table>
-          <thead><tr><th>Indicator</th><th class="r">Score (0-4)</th><th class="r">Since last month</th></tr></thead>
+          <thead><tr><th>Indicator</th><th class="r">Score</th><th class="r">Change</th></tr></thead>
           <tbody>
           {% for r in monthly.rows %}
           <tr><td>{{ r.name }}{% if r.sign < 0 %} <span class="muted">(higher is calmer)</span>{% endif %}</td><td class="r num">{{ r.score }}</td>
@@ -82,7 +82,7 @@
         <p class="small">Coming up:</p>
         <ul class="changes">{% for e in monthly.events %}<li><span class="num">{{ e.date }}</span> · <a href="{{ e.url }}" rel="noopener noreferrer">{{ e.title }}</a></li>{% endfor %}</ul>
         {% endif %}
-        <p class="small">Deep research done once a month. It goes to the AI step as background and does not move the statistics.{% if monthly.link %} <a href="{{ monthly.link }}" rel="noopener noreferrer">Full report and sources</a>{% endif %}</p>
+        <p class="small">Scores run from 0 to 4; change is since last month. Deep research done once a month. It goes to the AI step as background and does not move the statistics.{% if monthly.link %} <a href="{{ monthly.link }}" rel="noopener noreferrer">Full report and sources</a>{% endif %}</p>
       </div>
     </details>
     {% endif %}
