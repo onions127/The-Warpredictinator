@@ -87,6 +87,9 @@ def build(con, dyad, strikes, start, end, prefix="g1", others=()):
     f["log_s365"] = np.log1p(labels.recent_count(idx, strikes, 365))
     f["o30"] = labels.recent_count(idx, others, 30)
     f["log_deesc_since"] = np.log1p(deesc_since_strike(cum, ds))
+    kill = labels.killings_known(dyad)  # candidates, not model inputs (research/experiments.md)
+    f["killed14"] = labels.killed_within(idx, kill, 14)
+    f["killed_decay10"] = labels.killed_decay(idx, kill, 10)
     f["dyad"] = dyad
     return f
 

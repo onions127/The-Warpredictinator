@@ -7,6 +7,7 @@ import pandas as pd
 from .config import ROOT
 
 CSV = ROOT / "config" / "strike_days.csv"
+KILLINGS = ROOT / "config" / "senior_killings.csv"
 
 
 def load(path=CSV):
@@ -62,3 +63,22 @@ def days_since(index, strikes, cap=3650):
         prev = st[st < t]
         out.append(min((t - prev[-1]).days, cap) if len(prev) else cap)
     return pd.Series(out, index=index, dtype=float)
+
+
+def killings_known(dyad, path=KILLINGS):
+    """Dates on which a senior-figure killing by the dyad's other state became public (date_known)."""
+    other = dyad.split("-")[1] if "-" in dyad else None
+    with open(path, encoding="utf-8", newline="") as f:  # own reader: tests stub load() for strike labels
+        rows = list(csv.DictReader(f))
+    return sorted({r["date_known"] for r in rows if other and other in r["by"].split("+")})
+
+
+def killed_within(index, known, w=14):
+    """1 if a killing became public in [t-w, t-1]: known on the morning of t."""
+    return (recent_count(index, known, w) > 0).astype(float)
+
+
+def killed_decay(index, known, tau=10, cap=3650):
+    """exp(-days/tau) since the last killing made public before t."""
+    import numpy as np
+    return np.exp(-days_since(index, known, cap) / tau)

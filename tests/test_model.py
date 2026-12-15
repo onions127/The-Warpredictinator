@@ -32,6 +32,22 @@ def test_label_csv_is_valid():
     assert "2025-06-13" in labels.strike_dates(rows, "IRN-ISR")
 
 
+def test_killings_csv_is_valid_and_read_per_other_state():
+    rows = labels.load(labels.KILLINGS)
+    assert all(r["citations"].startswith("http") and r["by"] for r in rows)
+    assert all(r["date_known"] >= r["date_attack"] for r in rows)
+    assert "2020-01-03" in labels.killings_known("IRN-USA") and "2020-01-03" not in labels.killings_known("IRN-ISR")
+    assert labels.killings_known("X") == []
+
+
+def test_killing_features_see_only_killings_known_before_t():
+    idx = pd.date_range("2026-01-01", periods=20)
+    k = labels.killed_within(idx, ["2026-01-05"], 14)
+    assert k["2026-01-05"] == 0 and k["2026-01-06"] == 1 and k["2026-01-19"] == 1 and k["2026-01-20"] == 0
+    d = labels.killed_decay(idx, ["2026-01-05"], 10)
+    assert d["2026-01-05"] < 1e-100 and d["2026-01-06"] == pytest.approx(np.exp(-0.1))
+
+
 def test_zscore_flags_a_spike_and_handles_flat_history():
     x = pd.Series([1.0] * 120 + [10.0] * 7)
     z = features._z(x)

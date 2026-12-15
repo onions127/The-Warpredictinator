@@ -165,6 +165,7 @@ backtest:
     lead: 4-14 days
     source: hand-coded from contemporaneous wire reports
     measure: 1 if an IRGC brigadier general or above, or the top leader of Hezbollah, Hamas, the Houthis or Kataib Hezbollah, was killed in an attack attributed to the other state in t-14..t-1; also log days since the last such killing. Second form - exp(-days/10).
+    result: 2026-12-15 dropped at screening, both forms (killed14 7d -0.10, killed_decay10 30d -0.04; research/experiments.md). Only 3 killings before 2024 (Allahdadi, Soleimani, Fakhrizadeh), so the screen trains on 1-2 events. The data stays in config/senior_killings.csv for the LLM digest and a re-test once live history grows.
   retaliation_vow_open:
     tier: 1
     sign: {IRN-ISR: 1, IRN-USA: 1}
