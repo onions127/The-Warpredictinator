@@ -94,6 +94,8 @@ def build(con, dyad, strikes, start, end, prefix="g1", others=(), iran_strikes=(
     f["departure14"] = labels.killed_within(idx, labels.departures_known(), 14)  # candidate: departure in t-14..t-1
     f["iaea_res30"] = labels.iaea_resolution(idx)  # candidate: latest IAEA Board resolution ordinal in t-30..t-1
     f["iaea_board_week"] = labels.iaea_board_week(idx)  # candidate: regular Board meeting starts in t..t+6 (schedule known ahead)
+    f["deadline_active"] = labels.us_deadline(idx)  # candidate: public US deadline to Iran open
+    f["deadline_due14"] = labels.us_deadline(idx, due=14)  # candidate: ...and expiry within 14 days or past
     f["dyad"] = dyad
     return f
 

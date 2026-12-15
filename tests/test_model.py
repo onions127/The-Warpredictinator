@@ -85,6 +85,15 @@ def test_iaea_board_week_flags_the_seven_days_up_to_a_regular_meeting_only():
     assert all(sum(d.startswith(str(y)) for d in regular) == 4 for y in range(2015, 2027))
 
 
+def test_us_deadline_opens_the_day_after_it_is_public_and_closes_on_resolution():
+    idx = pd.date_range("2025-03-01", "2025-07-31")
+    a, d = labels.us_deadline(idx), labels.us_deadline(idx, due=14)
+    assert a["2025-03-19"] == 0 and a["2025-03-20"] == 1 and a["2025-06-13"] == 1 and a["2025-06-14"] == 0
+    assert d["2025-05-04"] == 0 and d["2025-05-05"] == 1 and d["2025-03-20"] == 0
+    assert a["2025-06-19"] == 0 and a["2025-06-20"] == 1 and a["2025-06-22"] == 1 and a["2025-06-23"] == 0
+    assert all(x["citations"].startswith("http") for x in labels.load(labels.DEADLINES))
+
+
 def test_zscore_flags_a_spike_and_handles_flat_history():
     x = pd.Series([1.0] * 120 + [10.0] * 7)
     z = features._z(x)

@@ -12,6 +12,7 @@ VOWS = ROOT / "config" / "retaliation_vows.csv"
 DEPARTURES = ROOT / "config" / "us_departures.csv"
 IAEA = ROOT / "config" / "iaea_resolutions.csv"
 BOARD = ROOT / "config" / "iaea_board_meetings.csv"
+DEADLINES = ROOT / "config" / "us_deadlines.csv"
 
 
 def load(path=CSV):
@@ -133,4 +134,19 @@ def iaea_board_week(index, ahead=6, path=BOARD):
     out = pd.Series(0.0, index=index)
     for d in starts:
         out[(index >= d - pd.Timedelta(days=ahead)) & (index <= d)] = 1.0
+    return out
+
+
+def us_deadline(index, due=None, path=DEADLINES):
+    """1 while a public US deadline to Iran is open: from the day after it became public until it was resolved
+    (deal, walk-out, strike) or 30 days past expiry. With due=k, only when expiry is k days away or past."""
+    with open(path, encoding="utf-8", newline="") as f:
+        rows = [(pd.Timestamp(r["date_known"]), pd.Timestamp(r["expiry"]), pd.Timestamp(r["resolved"]))
+                for r in csv.DictReader(f)]
+    out = pd.Series(0.0, index=index)
+    for known, exp, res in rows:
+        m = (index > known) & (index <= min(res, exp + pd.Timedelta(days=30)))
+        if due is not None:
+            m &= index >= exp - pd.Timedelta(days=due)
+        out[m] = 1.0
     return out
