@@ -357,6 +357,8 @@ backtest:
     lead: days (7-day horizon)
     source: oref.org.il, wires
     measure: 1 if Home Front Command tightened nationwide or central-Israel guidance, or a reserve call-up was announced, in t-2..t-1 without a preceding attack.
+    result: 'PASSED screen 2026-12-15 as homefront2 (flag t-2..t-1, IRN-ISR only): 7d -0.004, 30d +0.016, 90d +0.005; sign + (0.05/0.15/0.15); gain mostly held-out 2024 (30d 0.1510 -> 0.1466).'
+    result_2: 'PASSED confirm 2026-12-15 (one run, 2026 coded first: 1 row, 2026-02-28): confirm 7d -0.002, 30d +0.010, 90d +0.006; confirm_ex2026 +0.002/+0.012/+0.002. Rule 5 met, but only at the +0.01 line and on 5 events, 2 of them (2025-06-13, 2026-02-28) announced as Israel struck, so the flag falls on days 1-2 of a war already under way. Not yet added to features.FEATURES: owner decision.'
   inspector_access_restriction:
     tier: 2
     sign: {IRN-ISR: 1, IRN-USA: 1}
