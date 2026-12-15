@@ -97,8 +97,10 @@ def shadow(con, cfg, dig, provider, made_at):
 
 
 # research/protocol.md: screen on 2019-23, confirm once on 2024+, and check the result without the 2026 war
-WINDOWS = {"screen": ("2019-01-01", "2023-12-31"), "confirm": ("2024-01-01", None),
-           "confirm_ex2026": ("2024-01-01", "2025-12-31")}
+# screen: leave-one-year-out over SCREEN_YEARS (changed 2026-12-15 from walk-forward 2019-2023, which held 2 onsets
+# and trained on 1: see research/protocol.md). confirm windows stay walk-forward.
+SCREEN_YEARS = list(range(2015, 2026))
+WINDOWS = {"screen": None, "confirm": ("2024-01-01", None), "confirm_ex2026": ("2024-01-01", "2025-12-31")}
 MIN_GAIN, MAX_LOSS = 0.01, 0.01
 
 
@@ -110,15 +112,29 @@ def experiment(con, cfg, add=(), drop=(), windows=("screen",)):
         raise model.NoData(f"unknown feature column {', '.join(unknown)}; build it in features.py first")
     base = list(features.FEATURES)
     cand = [f for f in base if f not in drop] + [a for a in add if a not in base]
-    rows = []
+    rows, years = [], None
     for w in windows:
-        start, end = WINDOWS[w]
-        sk = [model.score(model.backtest(df, start, features=fs, test_end=end)).query("regime == 'all'")
-              .set_index("h")["skill"] for fs in (base, cand)]
+        if w == "screen":
+            bts = [model.cv_years(df, SCREEN_YEARS, features=fs) for fs in (base, cand)]
+            years = by_year(*bts)
+        else:
+            start, end = WINDOWS[w]
+            bts = [model.backtest(df, start, features=fs, test_end=end) for fs in (base, cand)]
+        sk = [model.score(bt).query("regime == 'all'").set_index("h")["skill"] for bt in bts]
         for h in model.HORIZONS:
             rows.append({"window": w, "h": h, "base": sk[0][h], "new": sk[1][h], "delta": round(sk[1][h] - sk[0][h], 3)})
     ok = all(r["delta"] >= MIN_GAIN for r in rows if r["h"] == 30) and all(r["delta"] >= -MAX_LOSS for r in rows)
-    return pd.DataFrame(rows), "keep" if ok else "drop"
+    return pd.DataFrame(rows), "keep" if ok else "drop", years
+
+
+def by_year(base_bt, new_bt, h=30):
+    """Brier change per held-out year at horizon h (negative = the candidate helped), with that year's events."""
+    out = []
+    for yr, b in base_bt[base_bt.h == h].groupby(base_bt.date.dt.year):
+        n = new_bt[(new_bt.h == h) & (new_bt.date.dt.year == yr)]
+        out.append({"year": yr, "event_days": int(b.y.sum()), "brier_base": round(model.brier(b.p, b.y), 4),
+                    "brier_new": round(model.brier(n.p, n.y), 4)})
+    return pd.DataFrame(out)
 
 
 def backtest_report(con, cfg, test_start="2024-01-01"):

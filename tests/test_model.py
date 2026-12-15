@@ -227,3 +227,18 @@ def test_backtest_after_the_last_known_outcome_says_so():
     f["dyad"] = "IND-PAK"
     with pytest.raises(model.NoData, match="2030-01-01"):
         model.backtest(f, "2030-01-01")
+
+
+def test_cv_years_never_trains_on_the_held_out_year_or_the_purge_before_it(monkeypatch):
+    idx = pd.date_range("2015-01-01", "2018-12-31")
+    df = pd.DataFrame({f: 0.0 for f in features.FEATURES}, index=idx)
+    df["dyad"], df["active"] = "X", 0.0
+    for h in model.HORIZONS:
+        df[f"y{h}"] = 0.0
+    seen = []
+    monkeypatch.setattr(model, "fit", lambda train, h, fs: seen.append((h, train.index)) or 0.0)
+    model.cv_years(df, [2016, 2017])
+    for (h, tr), yr in zip(seen, [2016, 2017] * 3):
+        y0 = pd.Timestamp(f"{yr}-01-01")
+        inside = (tr >= y0 - pd.Timedelta(days=h)) & (tr <= pd.Timestamp(f"{yr}-12-31"))
+        assert not inside.any() and (tr > pd.Timestamp(f"{yr}-12-31")).any() and (tr < y0).any()

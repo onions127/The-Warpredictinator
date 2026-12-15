@@ -156,8 +156,11 @@ def _main(argv=None):
                   f"(digest ~{ntok} tokens) {status}")
         return 0
     if args.cmd == "experiment":
-        res, verdict = pipeline.experiment(con, cfg, args.add, args.drop, args.window)
+        res, verdict, years = pipeline.experiment(con, cfg, args.add, args.drop, args.window)
         print(res.to_string(index=False))
+        if years is not None:
+            print("\nscreen, 30-day Brier per held-out year (lower is better):")
+            print(years.to_string(index=False))
         print(f"verdict: {verdict}")
         change = " ".join([f"+{a}" for a in args.add] + [f"-{d}" for d in args.drop])
         deltas = "; ".join(f"{r.window} {r.h}d {r.delta:+.3f}" for r in res.itertuples())

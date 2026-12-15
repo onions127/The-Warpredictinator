@@ -64,6 +64,27 @@ def backtest(df, test_start="2024-01-01", horizons=HORIZONS, features=FEATURES, 
     return pd.concat(out, ignore_index=True)
 
 
+def cv_years(df, years, horizons=HORIZONS, features=FEATURES):
+    """Leave-one-year-out (the feature screen, research/protocol.md). Each year is predicted by a model trained on
+    all other years, minus the h days before the held-out year: their labels look into it."""
+    df = df.sort_index()
+    out = []
+    for h in horizons:
+        for yr in years:
+            y0, y1 = pd.Timestamp(f"{yr}-01-01"), pd.Timestamp(f"{yr}-12-31")
+            test = df[(df.index >= y0) & (df.index <= y1)].dropna(subset=[f"y{h}"])
+            if test.empty:
+                continue
+            train = df[(df.index < y0 - pd.Timedelta(days=h)) | (df.index > y1)].dropna(subset=[f"y{h}"])
+            model = fit(train, h, features)
+            out.append(pd.DataFrame({
+                "h": h, "dyad": test["dyad"].values, "date": test.index, "p": predict(model, test, features),
+                "base": float(train[f"y{h}"].mean()), "y": test[f"y{h}"].values, "active": test["active"].values}))
+    if not out:
+        raise NoData(f"no rows with a known outcome in {years[0]}-{years[-1]}")
+    return pd.concat(out, ignore_index=True)
+
+
 def brier(p, y):
     return float(np.mean((np.asarray(p) - np.asarray(y)) ** 2))
 

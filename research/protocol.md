@@ -16,7 +16,10 @@ reason, and never in the same commit as a test result.
 1. Before running, write the hypothesis and the **expected sign** in the `--note` of the command.
 2. Build the column in `osint/features.py` using only data published by the end of the day before (the as-of rule;
    `tests/test_model.py` enforces it for existing features and a new feature needs the same test).
-3. Screen: `python -m osint experiment --add <col> --window screen --note "..."` (test years 2019-2023).
+3. Screen: `python -m osint experiment --add <col> --window screen --note "..."`. Leave-one-year-out over
+   2015-2025: each year is predicted by a model trained on every other year, minus the 90 (or 7, 30) days before
+   it, whose labels look into it. The command also prints the 30-day Brier per held-out year: a pass carried by one
+   year is read as weak.
 4. Only if it passes screening, confirm **once**: `--window confirm confirm_ex2026` (2024 onward, and 2024-2025 to
    check that the result is not only the 2026 war).
 5. **Keep it only if** 30-day skill improves by at least **+0.01** in every window run, **no** horizon loses more than
@@ -25,6 +28,16 @@ reason, and never in the same commit as a test result.
    many were made.
 
 The command prints `keep` or `drop` from rule 5; the sign check is done by reading the fitted coefficient.
+
+### Change log
+
+- **2026-12-15, screen changed** from walk-forward 2019-2023 to leave-one-year-out 2015-2025. The old window held
+  2 strike onsets (both IRN-USA, none IRN-ISR) and its models trained on 1 earlier strike, so a trigger feature could
+  only be punished for false alarms, never rewarded for a hit; the current model itself scored below the base rate
+  there. The new screen scores 6 onsets with up to 5 in each training set. It trains on later years to predict
+  earlier ones, which is acceptable for picking features because the confirm windows and live scoring stay
+  forward-only. Decided after two candidates (killings, vows) failed the old screen; their re-runs under the new one
+  count as new tries in `experiments.md`. Rule 5 is unchanged.
 
 ## Soft indicators: watch them live
 
