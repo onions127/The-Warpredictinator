@@ -166,6 +166,7 @@ backtest:
     source: hand-coded from contemporaneous wire reports
     measure: 1 if an IRGC brigadier general or above, or the top leader of Hezbollah, Hamas, the Houthis or Kataib Hezbollah, was killed in an attack attributed to the other state in t-14..t-1; also log days since the last such killing. Second form - exp(-days/10).
     result: 2026-12-15 dropped at screening, both forms (killed14 7d -0.10, killed_decay10 30d -0.04; research/experiments.md). Only 3 killings before 2024 (Allahdadi, Soleimani, Fakhrizadeh), so the screen trains on 1-2 events. The data stays in config/senior_killings.csv for the LLM digest and a re-test once live history grows.
+    result_2: 2026-12-15 leave-one-year-out screen, killed14 - drop, near the line (7d -0.012, 30d +0.009, 90d -0.005; worse in 2020).
   retaliation_vow_open:
     tier: 1
     sign: {IRN-ISR: 1, IRN-USA: 1}
@@ -173,6 +174,7 @@ backtest:
     source: hand-coded (khamenei.ir, IRGC statements via wires)
     measure: 1 from an explicit vow naming a specific act of the other state until Iran strikes that state or 90 days pass; also days open.
     result: 2026-12-15 dropped at screening (vow_open 7d -0.13, 30d -0.71, 90d -0.24; research/experiments.md). In 2019-2023 one vow was followed by a strike (Soleimani) and three were not (Fakhrizadeh, Natanz 2021, Khodaei). Second form (days open) not run. Data in config/retaliation_vows.csv, coded through 2025 only.
+    result_2: 2026-12-15 leave-one-year-out screen - drop, but close (7d +0.005, 30d +0.004, 90d +0.008; helps 2018 and 2025, hurts 2021 Natanz).
   us_ordered_departure_14d:
     tier: 1
     sign: {IRN-ISR: 1, IRN-USA: 1}
