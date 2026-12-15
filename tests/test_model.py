@@ -59,6 +59,14 @@ def test_vow_opens_the_day_after_and_closes_after_irans_strike_or_90_days():
     assert all(r["citations"].startswith("http") and r["against"] in {"ISR", "USA"} for r in rows)
 
 
+def test_departures_csv_is_valid_and_seen_only_after_the_announcement_day():
+    rows = labels.load(labels.DEPARTURES)
+    assert all(r["citations"].startswith("http") and r["kind"] in {"ordered", "authorized"} for r in rows)
+    f = features.build(db.connect(":memory:"), "IRN-USA", [], "2019-05-01", "2019-06-30")
+    assert f.loc["2019-05-15", "departure14"] == 0 and f.loc["2019-05-16", "departure14"] == 1
+    assert f.loc["2019-05-29", "departure14"] == 1 and f.loc["2019-05-30", "departure14"] == 0
+
+
 def test_zscore_flags_a_spike_and_handles_flat_history():
     x = pd.Series([1.0] * 120 + [10.0] * 7)
     z = features._z(x)

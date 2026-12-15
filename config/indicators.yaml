@@ -181,6 +181,7 @@ backtest:
     lead: 1 day-5 weeks
     source: travel.state.gov, embassy alerts, Wayback snapshots, wires
     measure: 1 if an ordered or authorized departure was announced for a US post in Iraq, Israel, Jordan, Lebanon, Bahrain, Kuwait, Qatar, UAE or Saudi Arabia in t-14..t-1; separate flag for DoD family departures.
+    result: 2026-12-15 leave-one-year-out screen - drop (departure14 7d -0.032, 30d -0.009, 90d -0.008). Helps 2019 and 2025; hurt by the March 2020 COVID drawdown and the October 2023 Gaza-war departures, which preceded no Iranian strike. Data in config/us_departures.csv (2026 partly coded; Israel Feb 2026 missing). DoD-family flag untested (1 event).
   iaea_resolution_against_iran:
     tier: 1
     sign: {IRN-ISR: 1, IRN-USA: 1}

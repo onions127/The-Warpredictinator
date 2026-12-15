@@ -91,6 +91,7 @@ def build(con, dyad, strikes, start, end, prefix="g1", others=(), iran_strikes=(
     f["killed14"] = labels.killed_within(idx, kill, 14)
     f["killed_decay10"] = labels.killed_decay(idx, kill, 10)
     f["vow_open"] = labels.vow_open(idx, dyad, iran_strikes)  # candidate, not a model input
+    f["departure14"] = labels.killed_within(idx, labels.departures_known(), 14)  # candidate: departure in t-14..t-1
     f["dyad"] = dyad
     return f
 

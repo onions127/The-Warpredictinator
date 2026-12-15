@@ -9,6 +9,7 @@ from .config import ROOT
 CSV = ROOT / "config" / "strike_days.csv"
 KILLINGS = ROOT / "config" / "senior_killings.csv"
 VOWS = ROOT / "config" / "retaliation_vows.csv"
+DEPARTURES = ROOT / "config" / "us_departures.csv"
 
 
 def load(path=CSV):
@@ -103,3 +104,9 @@ def vow_open(index, dyad, iran_strikes, max_days=90, path=VOWS):
         end = min(v + pd.Timedelta(days=max_days), after[0] if len(after) else pd.Timestamp.max)
         out[(index > v) & (index <= end)] = 1.0   # the strike day itself is still open (it is in t-1's future)
     return out
+
+
+def departures_known(path=DEPARTURES):
+    """Dates a US ordered or authorized departure from a listed regional post was announced (all dyads)."""
+    with open(path, encoding="utf-8", newline="") as f:
+        return sorted({r["date_known"] for r in csv.DictReader(f)})
