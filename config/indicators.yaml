@@ -231,7 +231,8 @@ backtest:
     lead: 1 day-3 weeks
     source: GDELT 1.0 events ISR->LBN CAMEO 18-20 (not ACLED - licence); hand-coded Beirut strike flag
     measure: 7-day count of CAMEO 18-20 with Actor1 ISR and Actor2 LBN or Hezbollah, z-scored against 90 days; plus 1 if Israel struck Beirut in t-7..t-1.
-    result: 'Beirut form dropped at screening 2026-12-15 as beirut7 (IRN-ISR only): 7d -0.082, 30d +0.021, 90d +0.011; 2024 held out improved (0.1510 -> 0.1443) but the 7-day loss exceeds the limit. 9 cited strikes/ranges in config/beirut_strikes.csv. GDELT form (z_isrlbn) pending backfill.'
+    result: 'Beirut form dropped at screening 2026-12-15 as beirut7 (IRN-ISR only): 7d -0.082, 30d +0.021, 90d +0.011; 2024 held out improved (0.1510 -> 0.1443) but the 7-day loss exceeds the limit. 9 cited strikes/ranges in config/beirut_strikes.csv.'
+    result_2: 'GDELT form dropped at screening 2026-12-15 as z_isrlbn (ISR->LBN root 18-20, IRN-ISR only): 7d -0.025, 30d -0.003, 90d -0.002. Held-out 2023 got worse (0.0063 -> 0.0071): the Oct 2023 Israel-Hezbollah fire preceded no Iranian strike. Backfilled 2015-2026 by a one-off pass; not counted in the daily ingest.'
   rial_free_market_return:
     tier: 1
     sign: {IRN-ISR: 1, IRN-USA: 1}
