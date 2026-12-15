@@ -175,6 +175,12 @@ def test_carrier_count_uses_presence_on_t_minus_1():
     assert all("http" in x["citations"] for x in labels.load(labels.CARRIERS))
 
 
+def test_surge_days_count_from_the_day_after_the_announcement():
+    d = labels.days_since(pd.date_range("2024-08-01", "2024-08-05"), labels.surges_known())
+    assert d["2024-08-02"] > 30 and d["2024-08-03"] == 1 and d["2024-08-05"] == 3
+    assert all(x["citations"].startswith("http") for x in labels.load(labels.SURGES))
+
+
 def test_zscore_flags_a_spike_and_handles_flat_history():
     x = pd.Series([1.0] * 120 + [10.0] * 7)
     z = features._z(x)

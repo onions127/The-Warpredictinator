@@ -19,6 +19,7 @@ BEIRUT = ROOT / "config" / "beirut_strikes.csv"
 WARNINGS = ROOT / "config" / "imminence_warnings.csv"
 MEETINGS = ROOT / "config" / "leader_meetings.csv"
 CARRIERS = ROOT / "config" / "carrier_presence.csv"
+SURGES = ROOT / "config" / "surge_events.csv"
 
 
 def load(path=CSV):
@@ -209,3 +210,9 @@ def carriers_present(index, path=CARRIERS):
             days = pd.date_range(r["date_start"], r["date_end"]) + pd.Timedelta(days=1)  # known on t-1 -> usable at t
             n.loc[n.index.isin(days)] += 1
     return n
+
+
+def surges_known(path=SURGES):
+    """Days a carrier or bomber deployment to CENTCOM or Diego Garcia framed as about Iran was announced."""
+    with open(path, encoding="utf-8", newline="") as f:
+        return sorted({r["date_known"] for r in csv.DictReader(f)})

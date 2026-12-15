@@ -290,6 +290,7 @@ backtest:
     lead: 1-10 weeks (90-day horizon)
     source: wires, DoD statements, imagery reporting
     measure: log days since the last announced carrier or bomber (B-1/B-2/B-52) deployment to CENTCOM or Diego Garcia framed as about Iran.
+    result: 'dropped at screening 2026-12-15 as surge_logdays: 7d -0.005, 30d -0.025, 90d -0.009. Fitted sign as expected (negative: risk higher soon after a surge; -0.16/-0.49/-0.67) but held-out 2020, 2021 and 2025 got worse: the Nov 2020-Mar 2021 bomber flights and Jan 2021 Nimitz reversal preceded no strike. config/surge_events.csv: 14 cited announcements 2019-2025, none found for 2015-2018; 2026 not coded.'
   air_defense_deployment_event:
     tier: 2
     sign: {IRN-ISR: 1, IRN-USA: 1}
