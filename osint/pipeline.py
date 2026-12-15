@@ -23,7 +23,8 @@ def frame(con, cfg, end, rows=None):
     for dyad in cfg["dyads"]:
         strikes = labels.strike_dates(rows, dyad)
         others = sorted({d for o in cfg["dyads"] if o != dyad for d in labels.strike_dates(rows, o)})
-        f = features.with_targets(features.build(con, dyad, strikes, START, end, others=others), strikes)
+        f = features.with_targets(features.build(con, dyad, strikes, START, end, others=others,
+                                                    iran_strikes=labels.iran_strike_dates(rows, dyad)), strikes)
         first = f["z_q4"].first_valid_index()
         if first is None:  # a newly added dyad with no history yet must not stop the others' forecasts
             continue

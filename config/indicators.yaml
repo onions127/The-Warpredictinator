@@ -172,6 +172,7 @@ backtest:
     lead: 1-10 weeks
     source: hand-coded (khamenei.ir, IRGC statements via wires)
     measure: 1 from an explicit vow naming a specific act of the other state until Iran strikes that state or 90 days pass; also days open.
+    result: 2026-12-15 dropped at screening (vow_open 7d -0.13, 30d -0.71, 90d -0.24; research/experiments.md). In 2019-2023 one vow was followed by a strike (Soleimani) and three were not (Fakhrizadeh, Natanz 2021, Khodaei). Second form (days open) not run. Data in config/retaliation_vows.csv, coded through 2025 only.
   us_ordered_departure_14d:
     tier: 1
     sign: {IRN-ISR: 1, IRN-USA: 1}

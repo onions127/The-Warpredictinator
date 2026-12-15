@@ -8,6 +8,7 @@ from .config import ROOT
 
 CSV = ROOT / "config" / "strike_days.csv"
 KILLINGS = ROOT / "config" / "senior_killings.csv"
+VOWS = ROOT / "config" / "retaliation_vows.csv"
 
 
 def load(path=CSV):
@@ -82,3 +83,23 @@ def killed_decay(index, known, tau=10, cap=3650):
     """exp(-days/tau) since the last killing made public before t."""
     import numpy as np
     return np.exp(-days_since(index, known, cap) / tau)
+
+
+def iran_strike_dates(rows, dyad):
+    """Days Iran struck the dyad's other state (attacker IRN), from the strike labels."""
+    return sorted({e[0] for e in expand(rows) if e[1] == dyad and e[2] == "IRN"})
+
+
+def vow_open(index, dyad, iran_strikes, max_days=90, path=VOWS):
+    """1 on t if an Iranian vow against the dyad's other state was made before t, Iran has not struck that
+    state from the vow day through t-1, and the vow is at most max_days old."""
+    other = dyad.split("-")[1] if "-" in dyad else None
+    with open(path, encoding="utf-8", newline="") as f:
+        vows = sorted(pd.Timestamp(r["vow_date"]) for r in csv.DictReader(f) if r["against"] == other)
+    hits = pd.to_datetime(sorted(iran_strikes))
+    out = pd.Series(0.0, index=index)
+    for v in vows:
+        after = hits[hits >= v]
+        end = min(v + pd.Timedelta(days=max_days), after[0] if len(after) else pd.Timestamp.max)
+        out[(index > v) & (index <= end)] = 1.0   # the strike day itself is still open (it is in t-1's future)
+    return out

@@ -44,7 +44,7 @@ def gdelt_outages(con, idx):
     return inside.difference(seen)
 
 
-def build(con, dyad, strikes, start, end, prefix="g1", others=()):
+def build(con, dyad, strikes, start, end, prefix="g1", others=(), iran_strikes=()):
     """others: strike days of the other watched dyads (spill-over)."""
     idx = pd.date_range(start, end, freq="D")
     raw = _signals(con, dyad, prefix)
@@ -90,6 +90,7 @@ def build(con, dyad, strikes, start, end, prefix="g1", others=()):
     kill = labels.killings_known(dyad)  # candidates, not model inputs (research/experiments.md)
     f["killed14"] = labels.killed_within(idx, kill, 14)
     f["killed_decay10"] = labels.killed_decay(idx, kill, 10)
+    f["vow_open"] = labels.vow_open(idx, dyad, iran_strikes)  # candidate, not a model input
     f["dyad"] = dyad
     return f
 

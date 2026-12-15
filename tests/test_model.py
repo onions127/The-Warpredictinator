@@ -48,6 +48,17 @@ def test_killing_features_see_only_killings_known_before_t():
     assert d["2026-01-05"] < 1e-100 and d["2026-01-06"] == pytest.approx(np.exp(-0.1))
 
 
+def test_vow_opens_the_day_after_and_closes_after_irans_strike_or_90_days():
+    idx = pd.date_range("2020-01-01", "2020-12-31")
+    v = labels.vow_open(idx, "IRN-USA", ["2020-01-08"])          # Soleimani vow 3 Jan, Iranian strike 8 Jan
+    assert v["2020-01-03"] == 0 and v["2020-01-04"] == 1 and v["2020-01-08"] == 1 and v["2020-01-09"] == 0
+    w = labels.vow_open(idx, "IRN-ISR", [])                        # Fakhrizadeh vow 28 Nov 2020, no strike
+    assert w["2020-11-29"] == 1 and w["2020-12-31"] == 1
+    assert labels.vow_open(idx, "X", []).sum() == 0
+    rows = labels.load(labels.VOWS)
+    assert all(r["citations"].startswith("http") and r["against"] in {"ISR", "USA"} for r in rows)
+
+
 def test_zscore_flags_a_spike_and_handles_flat_history():
     x = pd.Series([1.0] * 120 + [10.0] * 7)
     z = features._z(x)
