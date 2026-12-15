@@ -16,6 +16,7 @@ DEADLINES = ROOT / "config" / "us_deadlines.csv"
 EXPIRIES = ROOT / "config" / "agreement_expiries.csv"
 BREAKDOWNS = ROOT / "config" / "talks_breakdowns.csv"
 BEIRUT = ROOT / "config" / "beirut_strikes.csv"
+WARNINGS = ROOT / "config" / "imminence_warnings.csv"
 
 
 def load(path=CSV):
@@ -184,3 +185,9 @@ def beirut_strike_days(path=BEIRUT):
         for r in csv.DictReader(f):
             out.update(d.date().isoformat() for d in pd.date_range(r["date_start"], r["date_end"]))
     return sorted(out)
+
+
+def warnings_known(dyad, path=WARNINGS):
+    """Days a US or Israeli official was reported saying a strike within the dyad is imminent or days away."""
+    with open(path, encoding="utf-8", newline="") as f:
+        return sorted({r["date_known"] for r in csv.DictReader(f) if r["dyad"] == dyad})

@@ -139,6 +139,7 @@ def build(con, dyad, strikes, start, end, prefix="g1", others=(), iran_strikes=(
     f["beirut7"] = labels.killed_within(idx, labels.beirut_strike_days(), 7) * (dyad == "IRN-ISR")  # candidate: Israel struck Beirut in t-7..t-1 (IRN-ISR only)
     f["rial_chg30"] = rial30.reindex(idx)  # candidate: log change of free-market USD/IRR over the 30 days to t-1
     f["rial_z7"] = rial_z7.reindex(idx)  # candidate: 7-day change z-scored against the prior year
+    f["imminent3"] = labels.killed_within(idx, labels.warnings_known(dyad), 3)  # candidate: imminence warning in t-3..t-1
     f["ovx_pct250"] = ovx_pct  # candidate: 250-close percentile of OVX on t-1
     f["gpr_z7"] = gpr_z7  # candidate: 7-day mean of daily GPR threats, z vs 90 days, as of the last Monday update
     f["dyad"] = dyad

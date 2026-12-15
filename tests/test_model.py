@@ -153,6 +153,14 @@ def test_ovx_percentile_uses_closes_up_to_t_minus_1():
     assert f.loc["2025-06-08", "ovx_pct250"] == f.loc["2025-06-07", "ovx_pct250"]  # weekend carries Friday
 
 
+def test_imminence_warning_flags_t_plus_1_to_t_plus_3_for_its_dyad_only():
+    idx = pd.date_range("2024-08-01", "2024-08-20")
+    w = labels.killed_within(idx, labels.warnings_known("IRN-ISR"), 3)
+    assert w["2024-08-05"] == 0 and w["2024-08-06"] == 1 and w["2024-08-08"] == 1 and w["2024-08-09"] == 0
+    assert "2024-08-05" not in labels.warnings_known("IRN-USA")
+    assert all(x["citations"].startswith("http") for x in labels.load(labels.WARNINGS))
+
+
 def test_zscore_flags_a_spike_and_handles_flat_history():
     x = pd.Series([1.0] * 120 + [10.0] * 7)
     z = features._z(x)

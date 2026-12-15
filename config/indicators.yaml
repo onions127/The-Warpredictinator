@@ -269,6 +269,7 @@ backtest:
     lead: hours-5 days (7-day horizon)
     source: hand-coded from wires
     measure: 1 if a named or senior US or Israeli official is quoted in t-3..t-1 saying a strike is imminent or expected within days.
+    result: 'dropped at screening 2026-12-15 as imminent3 (flag per dyad): 7d -0.019, 30d +0.018, 90d +0.010. Passes at 30 and 90 days, fails on the 7-day loss limit, the horizon it was meant for: 5 of 10 warnings (Apr 14, Aug 5, Aug 12, Oct 1 and Oct 2 2024) had no new strike in the next 3 days. config/imminence_warnings.csv: 10 cited rows 2018-2025, all IRN-ISR; vaguer "credible threat" language (May 2019, Jan 2020) not counted; 2026 not coded.'
   us_israel_leader_meeting:
     tier: 2
     sign: {IRN-ISR: 1, IRN-USA: 1}
