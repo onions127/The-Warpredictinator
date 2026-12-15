@@ -100,6 +100,29 @@ def gpr(con, cfg, client):
     return db.put_signals(con, [r for r in parse_gpr(r.content) if r[0] >= "2014-01-01"])
 
 
+# --- CBOE crude oil volatility index (OVX), daily close -----------------------------------
+
+OVX = "https://cdn.cboe.com/api/global/us_indices/daily_prices/OVX_History.csv"
+
+
+def parse_ovx(text):
+    """DATE (MM/DD/YYYY),OVX -> (date, 'ALL', 'ovx', close)."""
+    rows = []
+    for line in text.splitlines()[1:]:
+        d, _, v = line.partition(",")
+        try:
+            m, dd, y = d.split("/")
+            rows.append((f"{y}-{m}-{dd}", ALL, "ovx", float(v)))
+        except ValueError:
+            continue
+    return rows
+
+
+def ovx(con, cfg, client):
+    r = client.get(OVX).raise_for_status()
+    return db.put_signals(con, [r for r in parse_ovx(r.text) if r[0] >= "2014-01-01"])
+
+
 # --- Free-market rial (bonbast via github.com/SamadiPour/rial-exchange-rates-archive, MIT) -----
 
 RIAL = "https://raw.githubusercontent.com/SamadiPour/rial-exchange-rates-archive/main/gregorian/{y}/full"

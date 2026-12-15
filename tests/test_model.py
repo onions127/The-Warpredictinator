@@ -143,6 +143,16 @@ def test_gpr_uses_only_the_last_monday_update_before_t():
     assert f.loc["2025-06-17", "gpr_z7"] == f.loc["2025-06-23", "gpr_z7"]  # constant until the next update
 
 
+def test_ovx_percentile_uses_closes_up_to_t_minus_1():
+    con = db.connect(":memory:")
+    days = pd.bdate_range("2024-01-01", "2025-06-30")
+    db.put_signals(con, [(d.date().isoformat(), "ALL", "ovx", 30.0 + i % 7) for i, d in enumerate(days)])
+    db.put_signals(con, [("2025-06-10", "ALL", "ovx", 99.0)])  # record close on Tue 10 Jun
+    f = features.build(con, "IRN-ISR", [], "2025-06-01", "2025-06-20")
+    assert f.loc["2025-06-10", "ovx_pct250"] < 1 and f.loc["2025-06-11", "ovx_pct250"] == 1
+    assert f.loc["2025-06-08", "ovx_pct250"] == f.loc["2025-06-07", "ovx_pct250"]  # weekend carries Friday
+
+
 def test_zscore_flags_a_spike_and_handles_flat_history():
     x = pd.Series([1.0] * 120 + [10.0] * 7)
     z = features._z(x)

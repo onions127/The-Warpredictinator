@@ -91,6 +91,16 @@ def build(con, dyad, strikes, start, end, prefix="g1", others=(), iran_strikes=(
     else:
         gpr_z7 = pd.Series(np.nan, index=idx)
 
+    # OVX close (US market close, known by end of its day): percentile of the t-1 close within the last 250 closes
+    o = pd.read_sql_query("SELECT ts, value FROM signals WHERE dyad='ALL' AND name='ovx'", con)
+    if len(o):
+        o = o.assign(ts=pd.to_datetime(o["ts"])).set_index("ts")["value"].sort_index()
+        pct = o.rolling(250, min_periods=200).rank(pct=True)
+        pct.index = pct.index + pd.Timedelta(days=1)  # usable from the next day
+        ovx_pct = pct.reindex(idx.union(pct.index)).ffill().reindex(idx)
+    else:
+        ovx_pct = pd.Series(np.nan, index=idx)
+
     f = pd.DataFrame(index=idx)
     f["z_q4"] = _z(pd.Series(col("n_q4"), index=idx))
     f["z_r13"] = _z(pd.Series(col("n_r13"), index=idx))
@@ -129,6 +139,7 @@ def build(con, dyad, strikes, start, end, prefix="g1", others=(), iran_strikes=(
     f["beirut7"] = labels.killed_within(idx, labels.beirut_strike_days(), 7) * (dyad == "IRN-ISR")  # candidate: Israel struck Beirut in t-7..t-1 (IRN-ISR only)
     f["rial_chg30"] = rial30.reindex(idx)  # candidate: log change of free-market USD/IRR over the 30 days to t-1
     f["rial_z7"] = rial_z7.reindex(idx)  # candidate: 7-day change z-scored against the prior year
+    f["ovx_pct250"] = ovx_pct  # candidate: 250-close percentile of OVX on t-1
     f["gpr_z7"] = gpr_z7  # candidate: 7-day mean of daily GPR threats, z vs 90 days, as of the last Monday update
     f["dyad"] = dyad
     return f
