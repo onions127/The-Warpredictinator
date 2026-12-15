@@ -76,6 +76,22 @@ def eia(con, cfg, client):
     return db.put_signals(con, [r for r in parse_eia_xls(r.content) if r[0] >= "2015-01-01"])
 
 
+# --- Free-market rial (bonbast via github.com/SamadiPour/rial-exchange-rates-archive, MIT) -----
+
+RIAL = "https://raw.githubusercontent.com/SamadiPour/rial-exchange-rates-archive/main/gregorian/{y}/full"
+
+
+def parse_rial(data):
+    """{date: {usd: {sell, buy}}} -> (date, 'ALL', 'usd_irr', sell in toman)."""
+    return [(d[:10].replace("/", "-"), "ALL", "usd_irr", float(v["usd"]["sell"]))
+            for d, v in data.items() if v.get("usd", {}).get("sell")]
+
+
+def rial(con, cfg, client, years=None):
+    years = years or [datetime.now(timezone.utc).year]
+    return sum(db.put_signals(con, parse_rial(client.get(RIAL.format(y=y)).raise_for_status().json())) for y in years)
+
+
 # --- Wikipedia pageviews (CC0) -------------------------------------------------------
 
 def parse_wiki(data, dyad, article):

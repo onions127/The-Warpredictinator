@@ -15,6 +15,7 @@ BOARD = ROOT / "config" / "iaea_board_meetings.csv"
 DEADLINES = ROOT / "config" / "us_deadlines.csv"
 EXPIRIES = ROOT / "config" / "agreement_expiries.csv"
 BREAKDOWNS = ROOT / "config" / "talks_breakdowns.csv"
+BEIRUT = ROOT / "config" / "beirut_strikes.csv"
 
 
 def load(path=CSV):
@@ -174,3 +175,12 @@ def breakdowns_known(path=BREAKDOWNS):
     """Days a talks breakdown became public: round cancelled, party withdrew, proposal rejected, deal declared over."""
     with open(path, encoding="utf-8", newline="") as f:
         return sorted({r["date_known"] for r in csv.DictReader(f)})
+
+
+def beirut_strike_days(path=BEIRUT):
+    """Every day Israel struck Beirut (ranges expanded); reported the same day."""
+    out = set()
+    with open(path, encoding="utf-8", newline="") as f:
+        for r in csv.DictReader(f):
+            out.update(d.date().isoformat() for d in pd.date_range(r["date_start"], r["date_end"]))
+    return sorted(out)

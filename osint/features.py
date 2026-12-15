@@ -66,10 +66,21 @@ def build(con, dyad, strikes, start, end, prefix="g1", others=(), iran_strikes=(
     chg.index = pd.DatetimeIndex(chg.index) + pd.Timedelta(days=BRENT_LAG_DAYS)
     brent_chg = chg.reindex(idx.union(chg.index)).ffill().reindex(idx)
 
+    # free-market rial (toman per USD), known by end of its day: use t-1 and earlier (candidates, not model inputs)
+    usd = pd.read_sql_query("SELECT ts, value FROM signals WHERE dyad='ALL' AND name='usd_irr'", con)
+    usd = (np.log(usd.assign(ts=pd.to_datetime(usd["ts"])).set_index("ts")["value"].sort_index())
+           if not usd.empty else pd.Series(dtype=float))
+    lp = usd.reindex(pd.date_range(min(usd.index.min(), idx[0]) if len(usd) else idx[0], idx[-1])).ffill().shift(1) \
+        if len(usd) else pd.Series(np.nan, index=idx)
+    rial7, rial30 = lp - lp.shift(7), lp - lp.shift(30)
+    rial_z7 = ((rial7 - rial7.shift(7).rolling(365, min_periods=180).mean())
+               / rial7.shift(7).rolling(365, min_periods=180).std().replace(0, np.nan)).clip(-10, 10)
+
     f = pd.DataFrame(index=idx)
     f["z_q4"] = _z(pd.Series(col("n_q4"), index=idx))
     f["z_r13"] = _z(pd.Series(col("n_r13"), index=idx))
     f["z_r15"] = _z(pd.Series(col("n_r15"), index=idx))  # candidate: CAMEO 15 force posture, not a model input
+    f["z_isrlbn"] = _z(pd.Series(sig.get(f"{prefix}_isrlbn_n_r18_20", 0), index=idx))  # candidate: ISR->LBN CAMEO 18-20 (IRN-ISR only)
     f["z_r18"] = _z(pd.Series(col("n_r18_20"), index=idx))
     f["z_all"] = _z(n_all)
     n7 = n_all.rolling(7, min_periods=1).sum().replace(0, np.nan)
@@ -99,6 +110,9 @@ def build(con, dyad, strikes, start, end, prefix="g1", others=(), iran_strikes=(
     f["deadline_due14"] = labels.us_deadline(idx, due=14)  # candidate: ...and expiry within 14 days or past
     f["expiry_near"] = labels.expiry_near(idx, dyad)  # candidate: agreement expiry within +-14 days
     f["talks_break14"] = labels.killed_within(idx, labels.breakdowns_known(), 14)  # candidate: talks breakdown in t-14..t-1
+    f["beirut7"] = labels.killed_within(idx, labels.beirut_strike_days(), 7) * (dyad == "IRN-ISR")  # candidate: Israel struck Beirut in t-7..t-1 (IRN-ISR only)
+    f["rial_chg30"] = rial30.reindex(idx)  # candidate: log change of free-market USD/IRR over the 30 days to t-1
+    f["rial_z7"] = rial_z7.reindex(idx)  # candidate: 7-day change z-scored against the prior year
     f["dyad"] = dyad
     return f
 

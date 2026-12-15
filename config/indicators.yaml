@@ -231,12 +231,14 @@ backtest:
     lead: 1 day-3 weeks
     source: GDELT 1.0 events ISR->LBN CAMEO 18-20 (not ACLED - licence); hand-coded Beirut strike flag
     measure: 7-day count of CAMEO 18-20 with Actor1 ISR and Actor2 LBN or Hezbollah, z-scored against 90 days; plus 1 if Israel struck Beirut in t-7..t-1.
+    result: 'Beirut form dropped at screening 2026-12-15 as beirut7 (IRN-ISR only): 7d -0.082, 30d +0.021, 90d +0.011; 2024 held out improved (0.1510 -> 0.1443) but the 7-day loss exceeds the limit. 9 cited strikes/ranges in config/beirut_strikes.csv. GDELT form (z_isrlbn) pending backfill.'
   rial_free_market_return:
     tier: 1
     sign: {IRN-ISR: 1, IRN-USA: 1}
     lead: coincident-4 weeks
     source: bonbast archive (github.com/SamadiPour/rial-exchange-rates-archive, from 2012; licence not checked)
     measure: log change of free-market USD/IRR over 7 and 30 days to t-1; z-score of the 7-day change against 1 year. Not record lows - new records came all through 2026.
+    result: 'dropped at screening 2026-12-15. rial_z7 +0.026/+0.004/+0.000 (7/30/90d; 30d under the +0.01 bar); rial_chg30 -0.002/+0.002/-0.001. Data: bonbast via the MIT-licensed SamadiPour archive, loaded 2014-2026 by sources.rial (not yet in the daily collect).'
   gpr_daily_index:
     tier: 1
     sign: {IRN-ISR: 1, IRN-USA: 1}

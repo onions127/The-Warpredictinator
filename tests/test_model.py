@@ -114,6 +114,24 @@ def test_talks_breakdown_counts_from_the_day_after_for_14_days():
     assert all(x["citations"].startswith("http") and x["kind"] in ("cancelled", "withdrew", "rejected", "declared over") for x in rows)
 
 
+def test_beirut_flag_starts_the_day_after_and_lasts_7_days():
+    idx = pd.date_range("2025-11-15", "2025-12-10")
+    b = labels.killed_within(idx, labels.beirut_strike_days(), 7)
+    assert b["2025-11-23"] == 0 and b["2025-11-24"] == 1 and b["2025-11-30"] == 1 and b["2025-12-01"] == 0
+    assert "2024-10-15" in labels.beirut_strike_days()
+    assert all(x["citations"].startswith("http") for x in labels.load(labels.BEIRUT))
+
+
+def test_rial_features_use_only_rates_up_to_t_minus_1():
+    con = db.connect(":memory:")
+    days = pd.date_range("2024-01-01", "2025-12-31")
+    db.put_signals(con, [(d.date().isoformat(), "ALL", "usd_irr", 100.0) for d in days])
+    db.put_signals(con, [("2025-06-10", "ALL", "usd_irr", 200.0)])  # one-day jump on 10 Jun
+    f = features.build(con, "IRN-ISR", [], "2025-06-01", "2025-06-20")
+    assert f.loc["2025-06-10", "rial_chg30"] == 0 and f.loc["2025-06-11", "rial_chg30"] > 0.6
+    assert f.loc["2025-06-10", "rial_z7"] == 0 or np.isnan(f.loc["2025-06-10", "rial_z7"])
+
+
 def test_zscore_flags_a_spike_and_handles_flat_history():
     x = pd.Series([1.0] * 120 + [10.0] * 7)
     z = features._z(x)
