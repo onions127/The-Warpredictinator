@@ -83,7 +83,7 @@ def test_view_and_digest_average_sources_and_compute_change():
     research.ingest(con, CFG, raw(doc(score=2)))
     research.ingest(con, CFG, raw(doc(by="gemini", score=3)))
     v = research.view(con, "IRN-USA", "2027-01-05")
-    assert v["sources"] == ["claude", "gemini"] and v["scores"]["leader_rhetoric"] == {"score": 2.5, "change": 1.5}
+    assert v["sources"] == ["claude", "gemini"] and v["scores"]["iran_leader_rhetoric"] == {"score": 2.5, "change": 1.5}
     d = research.digest_section(con, "IRN-USA", "2027-01-05")
     assert d["scores"]["nuclear_program"] == [2.5, 1.5] and d["next_30d"] == ["2027-01-20 IAEA Board meets"]
     assert research.digest_section(con, "IRN-ISR", "2027-01-05")["next_30d"] == []

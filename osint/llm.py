@@ -16,7 +16,7 @@ SYSTEM = """You are a cautious geopolitical forecaster. You get a JSON digest of
 aggregates for one dyad. Estimate the probability of at least one DIRECT state-on-state strike day \
 (one state's military openly striking the other's territory or, for the US, its forces abroad) within \
 7, 30 and 90 days of as_of. Start from the statistical baseline and move away from it only for reasons \
-visible in the digest. z-scores compare the last 7 days with the prior 90. ceasefire_events counts GDELT ceasefire/truce/retreat reports between the two; the baseline ignores them and tends to over-call right after a war while a ceasefire holds. monthly (if present) holds the latest monthly deep-research scores, 0-4 as [score, change vs last month], and dated events in the next 30 days; the baseline ignores it, it is slow-moving structural context, and higher scores mean more risk except diplomacy and outside_restraint. Probabilities must satisfy \
+visible in the digest. z-scores compare the last 7 days with the prior 90. ceasefire_events counts GDELT ceasefire/truce/retreat reports between the two; the baseline ignores them and tends to over-call right after a war while a ceasefire holds. monthly (if present) holds the latest monthly deep-research scores, 0-4 as [score, change vs last month], and dated events in the next 30 days; the baseline ignores it, it is slow-moving structural context, and higher scores mean more risk except talks_status and outside_restraint. Probabilities must satisfy \
 p7 <= p30 <= p90. Reply with JSON only:
 {"dyad": str, "p7": num, "p30": num, "p90": num,
  "window": {"start": "YYYY-MM-DD", "end": "YYYY-MM-DD"},

@@ -1,127 +1,349 @@
-# Indicators the monthly deep research scores. PROVISIONAL: replaced by the shortlist from the indicator study
-# (research/00-indicators/). Each is scored per dyad (the dyad as a whole: the more escalatory side counts).
-# sign: +1 = a higher score should raise the chance of a direct strike, -1 = lower it. Written down BEFORE any test
-# (research/protocol.md). dyads: which pairs it applies to ("all" = every dyad in config).
-# Scores are 0-4 using the anchors; evidence from the 3 months before the run, every claim with a URL.
+# Indicators, from the indicator study shortlist (research/00-indicators/shortlist.md, 2026-12-15).
+# Rules for keeping or dropping any of them: research/protocol.md.
+#
+# indicators: SOFT. Scored once a month by deep research (research/README.md), per dyad, 0-4 on the anchors, with
+#   evidence from the 3 months before the run, every claim with a URL. Score the pair as a whole unless the
+#   definition names one side. sign: +1 = a higher score should raise the chance of a direct strike, -1 = lower it.
+#   dyads: which pairs it applies to ("all" = every dyad in dyads.yaml). Never backfilled: tested live only.
+#
+# backtest: HARD candidates for the walk-forward backtest, in the order to test them. Not read by the code: each one
+#   is built in osint/features.py and run with `python -m osint experiment` when its turn comes. The expected sign per
+#   dyad is written here BEFORE any test (protocol rule 1): 1 raises risk, -1 lowers it, 0 no effect expected,
+#   null unclear (fit without a sign check). Values must be known at the end of day t-1.
 
 indicators:
-  leader_rhetoric:
-    name: Leaders' threats
+  iran_leader_rhetoric:
+    name: Iran's threats
     tier: soft
     sign: 1
     dyads: all
-    definition: Hostility of statements by heads of state/government, defence ministers and top commanders toward the other side.
+    definition: Statements by Khamenei, the president, IRGC commanders and the armed forces staff toward the other side of the pair. Score the most escalatory statement of the period, not the volume.
     rubric:
       0: Conciliatory; public interest in talks or de-escalation.
-      1: Routine hostility, no specific threats.
-      2: Specific threats without conditions or timing.
-      3: Explicit threat of military action tied to a condition or deadline.
-      4: Announced intent to strike, or an ultimatum about to expire.
-  red_lines:
-    name: Red lines under pressure
+      1: Routine hostility or general deterrent warnings.
+      2: An explicit threat tied to a specific recent act ("will be punished" for a named strike or killing).
+      3: Threat of direct action with a condition or deadline, or a declared red line crossed.
+      4: Operational language - retaliation declared decided, imminent or under way.
+  us_leader_rhetoric:
+    name: US threats
+    tier: soft
+    sign: 1
+    dyads: [IRN-USA]
+    definition: Statements by the US president, secretaries of state and defense, and CENTCOM toward Iran.
+    rubric:
+      0: Conciliatory; public interest in a deal.
+      1: Routine pressure; "all options on the table".
+      2: An explicit threat of force tied to an Iranian act.
+      3: A public deadline or ultimatum backed by force.
+      4: Deadline expired or strike decision announced; forces ordered to act.
+  israel_leader_rhetoric:
+    name: Israel's threats
+    tier: soft
+    sign: 1
+    dyads: [IRN-ISR]
+    definition: Statements by the Israeli prime minister, defence minister and chief of staff toward Iran (not toward proxies, unless they name Iran as the target of the response).
+    rubric:
+      0: Routine security messaging.
+      1: Deterrent warnings against Iran or its allies.
+      2: An explicit promise of direct action against Iran tied to a specific act.
+      3: Statements or credible leaks that a strike on Iran is authorised, or that targets and timing are set.
+      4: An announced operation against Iran, or a declared response to an Iranian strike still pending.
+  retaliation_owed:
+    name: Retaliation owed
     tier: soft
     sign: 1
     dyads: all
-    definition: How close either side is to crossing a red line the other has declared (enrichment level, weapons work, attacks on forces or territory).
+    definition: Whether either side has an open, publicly promised response to an act by the other - for example a killing of a senior IRGC officer or top proxy leader, or a strike on its territory or forces - that has not yet been delivered.
     rubric:
-      0: No declared red line is being approached.
-      1: A red line is discussed but far off.
-      2: Movement toward a declared red line.
-      3: A red line is close to being crossed, or is ambiguously crossed.
-      4: A red line has clearly been crossed and the response is pending.
+      0: Nothing owed.
+      1: A grievance exists but no promise of a response.
+      2: A promised response more than 60 days old, or one aimed at proxies rather than the state.
+      3: A specific, public promise of response within the last 60 days.
+      4: As 3, and the act was a killing of a top commander or a strike on home territory within the last 21 days.
+  talks_status:
+    name: Talks and mediation
+    tier: soft
+    sign: -1
+    dyads: all
+    definition: Strength of active diplomacy between the two, direct or through mediators (Oman, Qatar, Pakistan and others). The breakdown of talks is the strongest trigger found for the 2026 exchanges; active mediation marked the quiet stretches.
+    rubric:
+      0: Talks collapsed, cancelled or declared over within the period, or a proposal formally rejected.
+      1: No talks; channels closed or mediators stepping back.
+      2: Talks announced or held, no progress.
+      3: Regular rounds with visible progress or an interim arrangement.
+      4: An agreement in force and being kept.
+  ceasefire_strain:
+    name: Ceasefire under strain
+    tier: soft
+    sign: 1
+    dyads: all
+    definition: Whether a ceasefire, truce or interim agreement covering the pair is breaking down. Score 0 where none exists and none is needed.
+    rubric:
+      0: No ceasefire needed, or one holding cleanly.
+      1: Verbal accusations of violation.
+      2: Confirmed breaches at sea or on the ground (seizures, interceptions, shots), or expiry within 30 days with no renewal agreed.
+      3: Repeated breaches, or expiry within 14 days with no renewal agreed.
+      4: Ceasefire formally suspended, declared over or expired.
+  deadlines:
+    name: Deadlines ahead
+    tier: soft
+    sign: 1
+    dyads: all
+    definition: Scheduled moments in the next 60 days that could trigger action - IAEA Board meetings, ultimatum and agreement expiries, legal nuclear deadlines, elections, anniversaries of past strikes.
+    rubric:
+      0: None.
+      1: Routine dates only.
+      2: A date with possible consequences (e.g. an IAEA Board meeting with no resolution expected).
+      3: A hard deadline with stated consequences within 60 days, or a Board meeting with a resolution against Iran expected.
+      4: A hard deadline with stated military consequences within 30 days.
   nuclear_program:
     name: Nuclear programme
     tier: soft
     sign: 1
     dyads: [IRN-ISR, IRN-USA]
-    definition: Iran's position relative to weapons capability, from IAEA reports and official estimates (enrichment level and stockpile, inspector access, breakout time).
+    definition: Iran's position relative to weapons capability, from IAEA reports (by publication or leak date) and official estimates - enrichment level and stockpile, inspector access, breakout time, IAEA Board findings.
     rubric:
       0: Under an agreement with full IAEA access.
       1: Outside an agreement but with access and limited enrichment.
       2: High enrichment (60%+) or reduced access.
-      3: Large 60%+ stockpile and little or no access.
-      4: Credible reports of weapons work or enrichment to 90%.
+      3: Large 60%+ stockpile and little or no access, or a new IAEA censure or non-compliance finding.
+      4: Credible reports of weapons work or enrichment to 90%, or referral to the UN Security Council.
   military_posture:
     name: Forces in position
     tier: soft
     sign: 1
     dyads: all
-    definition: Forward deployment and readiness of strike-capable forces (carrier groups, bombers, air defence moves, reserve call-ups, large exercises, evacuations of dependants).
+    definition: Forward deployment and readiness of strike-capable forces - carrier groups, bombers (Diego Garcia, CENTCOM), tanker and airlift surges, THAAD/Patriot moves, Israeli reserve call-ups and Home Front Command guidance, ordered departures of US diplomats and military families.
     rubric:
       0: Normal peacetime posture.
       1: Routine rotations or exercises.
       2: Notable reinforcement in the region.
-      3: Surge of strike-capable forces, or defensive dispersal by the other side.
+      3: Surge of strike-capable forces, air-defence deployments, or an ordered departure.
       4: Forces in strike position plus civil-defence or evacuation steps.
-  diplomacy:
-    name: Talks and mediation
-    tier: soft
-    sign: -1
-    dyads: all
-    definition: Strength of active diplomacy between the two (direct or mediated talks, agreements in force, mediator activity).
-    rubric:
-      0: No talks; channels closed.
-      1: Talks announced or attempted, no progress.
-      2: Regular talks, little progress.
-      3: Talks with visible progress or an interim deal.
-      4: An agreement in force and being kept.
   proxy_pressure:
-    name: Proxy attacks
+    name: Proxy fronts
     tier: soft
     sign: 1
     dyads: all
-    definition: Attacks by allied armed groups (Hezbollah, Houthis, Iraqi militias) on the other side's territory or forces that could trigger direct retaliation.
+    definition: Fighting on proxy fronts that could trigger a direct strike - attacks by Hezbollah, the Houthis and Iraqi militias on the other side, and Israeli or US escalation against Iran's allies (Israeli strikes on Lebanon preceded Iran's strikes on Israel in Oct 2024 and Jun 2026).
     rubric:
-      0: None reported.
-      1: Rare, minor attacks.
-      2: Regular attacks without deaths.
-      3: Deadly attacks attributed to groups the other side holds the state responsible for.
-      4: Mass-casualty attack with explicit retaliation threats against the sponsoring state.
-  domestic_incentive:
-    name: Domestic pressure to escalate
-    tier: soft
-    sign: 1
-    dyads: all
-    definition: Whether domestic politics push leaders toward or away from military action (elections, coalition stability, protests, regime security, war-weariness).
-    rubric:
-      0: Strong domestic reasons to avoid conflict.
-      1: Mild reasons to avoid conflict.
-      2: Neutral or mixed.
-      3: Leaders gain politically from a tough line.
-      4: Leaders face pressure that military action would relieve.
-  public_support:
-    name: Public support for force
-    tier: soft
-    sign: 1
-    dyads: all
-    definition: Public support for military action against the other side, from named polls (pollster, date, sample size in the claim).
-    rubric:
-      0: Clear majority opposes.
-      1: Plurality opposes.
-      2: Split or no recent poll (say so).
-      3: Plurality supports.
-      4: Clear majority supports.
+      0: Quiet.
+      1: Rare, minor incidents.
+      2: Regular attacks or strikes without major losses.
+      3: Deadly attacks, or a sharp escalation such as strikes on Beirut or a ground incursion.
+      4: Mass-casualty attack or the killing of a top proxy leader, with explicit threats against the sponsoring state.
   outside_restraint:
     name: Outside restraint
     tier: soft
     sign: -1
     dyads: all
-    definition: Pressure from allies and major powers (US, Gulf states, Russia, China, Europe) restraining military action.
+    definition: Pressure from allies and major powers (US on Israel, Gulf states, Russia, China, Europe) restraining military action.
     rubric:
       0: Allies encourage or would join action.
       1: Allies tolerate action.
       2: Mixed signals.
       3: Allies publicly urge restraint.
       4: Allies actively block action (denied airspace, withheld support).
-  deadlines:
-    name: Deadlines ahead
+  domestic_incentive:
+    name: Domestic pressure to escalate
     tier: soft
     sign: 1
     dyads: all
-    definition: Scheduled moments in the next 60 days that could trigger action (IAEA Board meetings, snapback dates, ultimatum expiries, elections, anniversaries of past strikes).
+    definition: Whether domestic politics push leaders toward or away from military action - elections (a US election within 45 days argues against US action), coalition stability, protests and currency collapse, succession, war-weariness. Cite named polls where used.
     rubric:
-      0: None.
-      1: Routine dates only.
-      2: A date with possible consequences.
-      3: A hard deadline with stated consequences within 60 days.
-      4: A hard deadline with stated military consequences within 30 days.
+      0: Strong domestic reasons to avoid conflict.
+      1: Mild reasons to avoid conflict.
+      2: Neutral or mixed.
+      3: Leaders gain politically from a tough line.
+      4: Leaders face pressure that military action would relieve.
+
+backtest:
+  # --- Tier 1: hard, backfillable to 2015, agreed by both runs or strongly evidenced ---
+  senior_figure_killed_14d:
+    tier: 1
+    sign: {IRN-ISR: 1, IRN-USA: 1}
+    lead: 4-14 days
+    source: hand-coded from contemporaneous wire reports
+    measure: 1 if an IRGC brigadier general or above, or the top leader of Hezbollah, Hamas, the Houthis or Kataib Hezbollah, was killed in an attack attributed to the other state in t-14..t-1; also log days since the last such killing. Second form - exp(-days/10).
+  retaliation_vow_open:
+    tier: 1
+    sign: {IRN-ISR: 1, IRN-USA: 1}
+    lead: 1-10 weeks
+    source: hand-coded (khamenei.ir, IRGC statements via wires)
+    measure: 1 from an explicit vow naming a specific act of the other state until Iran strikes that state or 90 days pass; also days open.
+  us_ordered_departure_14d:
+    tier: 1
+    sign: {IRN-ISR: 1, IRN-USA: 1}
+    lead: 1 day-5 weeks
+    source: travel.state.gov, embassy alerts, Wayback snapshots, wires
+    measure: 1 if an ordered or authorized departure was announced for a US post in Iraq, Israel, Jordan, Lebanon, Bahrain, Kuwait, Qatar, UAE or Saudi Arabia in t-14..t-1; separate flag for DoD family departures.
+  iaea_resolution_against_iran:
+    tier: 1
+    sign: {IRN-ISR: 1, IRN-USA: 1}
+    lead: 0-4 weeks
+    source: IAEA GOV resolutions; Iran Watch library
+    measure: ordinal of the latest Board resolution in t-30..t-1 (1 censure, 2 non-compliance finding, 3 UNSC referral), else 0.
+  iaea_board_week:
+    tier: 1
+    sign: {IRN-ISR: 1, IRN-USA: 1}
+    lead: 0-14 days
+    source: IAEA Board schedule (published in advance)
+    measure: 1 if a Board meeting starts in t..t+6. Test together with iaea_resolution_against_iran (false alarms Jun and Nov 2024).
+  us_deadline_days_left:
+    tier: 1
+    sign: {IRN-ISR: 1, IRN-USA: 1}
+    lead: 0-14 days after expiry
+    source: hand-coded from White House statements and wires
+    measure: days left on an active public US deadline (negative after expiry, until resolved or 30 days past), with flag deadline_active; mostly 0 before 2025.
+  agreement_expiry_days_left:
+    tier: 1
+    sign: {IRN-ISR: 1, IRN-USA: 1}
+    lead: 0-14 days after expiry
+    source: hand-coded
+    measure: days until expiry of the ceasefire or interim agreement covering the dyad (negative after expiry); flag when none exists.
+  talks_breakdown_14d:
+    tier: 1
+    sign: {IRN-ISR: 1, IRN-USA: 1}
+    lead: 0-14 days
+    source: hand-coded from wires; GDELT CAMEO 16 and 125-128 as a check
+    measure: 1 if in t-14..t-1 a scheduled round was cancelled, a party withdrew, a proposal was formally rejected or an agreement declared over. Timestamp carefully to avoid same-day leakage.
+  gdelt_cameo_15_force_posture:
+    tier: 1
+    sign: {IRN-ISR: 1, IRN-USA: 1}
+    lead: 1-4 weeks
+    source: GDELT 1.0 daily events (existing pipeline)
+    measure: 7-day count of EventRootCode 15 between the dyad's actors (both directions), z-scored against the prior 90 days.
+  israel_lebanon_escalation:
+    tier: 1
+    sign: {IRN-ISR: 1, IRN-USA: 0}
+    lead: 1 day-3 weeks
+    source: GDELT 1.0 events ISR->LBN CAMEO 18-20 (not ACLED - licence); hand-coded Beirut strike flag
+    measure: 7-day count of CAMEO 18-20 with Actor1 ISR and Actor2 LBN or Hezbollah, z-scored against 90 days; plus 1 if Israel struck Beirut in t-7..t-1.
+  rial_free_market_return:
+    tier: 1
+    sign: {IRN-ISR: 1, IRN-USA: 1}
+    lead: coincident-4 weeks
+    source: bonbast archive (github.com/SamadiPour/rial-exchange-rates-archive, from 2012; licence not checked)
+    measure: log change of free-market USD/IRR over 7 and 30 days to t-1; z-score of the 7-day change against 1 year. Not record lows - new records came all through 2026.
+  gpr_daily_index:
+    tier: 1
+    sign: {IRN-ISR: 1, IRN-USA: 1}
+    lead: 1-4 weeks
+    source: Caldara-Iacoviello daily GPR (matteoiacoviello.com/gpr.htm, weekly Monday update)
+    measure: 7-day mean of the daily threats sub-index, z-scored against 90 days, as of the last Monday update before t.
+  gdelt_cameo_17_coerce:
+    tier: 1
+    sign: {IRN-ISR: null, IRN-USA: 1}
+    lead: 1-14 days
+    source: GDELT 1.0 daily events (existing pipeline)
+    measure: 7-day count of EventRootCode 17 between the dyad's actors (both directions), z-scored against the prior 90 days.
+
+  # --- Tier 2: hard, weaker evidence or partial history ---
+  oil_ovx_pct250:
+    tier: 2
+    sign: {IRN-ISR: 1, IRN-USA: 1}
+    lead: days (7-day horizon only)
+    source: CBOE OVX history CSV (not FRED)
+    measure: 250-trading-day percentile rank of the OVX close on t-1. Event study (research/00-indicators/market_event_study.py) - high before 4 of 9 onsets, rarely a week earlier; the 10-day change is noise.
+  public_imminence_warning:
+    tier: 2
+    sign: {IRN-ISR: 1, IRN-USA: 1}
+    lead: hours-5 days (7-day horizon)
+    source: hand-coded from wires
+    measure: 1 if a named or senior US or Israeli official is quoted in t-3..t-1 saying a strike is imminent or expected within days.
+  us_israel_leader_meeting:
+    tier: 2
+    sign: {IRN-ISR: 1, IRN-USA: 1}
+    lead: 1-4 weeks
+    source: White House schedules, PMO announcements
+    measure: 1 if the US president and Israeli PM met in person in t-21..t-1 with Iran publicly on the agenda.
+  us_carriers_centcom:
+    tier: 2
+    sign: {IRN-ISR: 1, IRN-USA: 1}
+    lead: 1-8 weeks
+    source: USNI Fleet and Marine Tracker (archive confirmed from Nov 2017; store counts only)
+    measure: carrier strike groups in CENTCOM/5th Fleet waters or the Eastern Mediterranean in the latest tracker on or before t-1; change against 8 weeks earlier. Many false alarms.
+  carrier_or_bomber_surge_event:
+    tier: 2
+    sign: {IRN-ISR: 1, IRN-USA: 1}
+    lead: 1-10 weeks (90-day horizon)
+    source: wires, DoD statements, imagery reporting
+    measure: log days since the last announced carrier or bomber (B-1/B-2/B-52) deployment to CENTCOM or Diego Garcia framed as about Iran.
+  air_defense_deployment_event:
+    tier: 2
+    sign: {IRN-ISR: 1, IRN-USA: 1}
+    lead: 1-4 weeks
+    source: DoD releases, wires
+    measure: 1 if a new THAAD or Patriot deployment to Israel, Jordan or the GCC was announced in t-21..t-1.
+  tanker_airlift_surge:
+    tier: 2
+    sign: {IRN-ISR: 0, IRN-USA: 1}
+    lead: days-3 weeks
+    source: OpenSky Trino history (research access by application); live REST
+    measure: daily count of distinct KC-135, KC-46, C-17 and C-5 aircraft entering lat 12-38, lon 32-62, z-scored against 90 days. Backfill depends on access.
+  iaea_heu_stockpile:
+    tier: 2
+    sign: {IRN-ISR: 1, IRN-USA: 1}
+    lead: months (90-day horizon)
+    source: IAEA quarterly reports via leak or publication date (ISIS, ACA)
+    measure: log(1 + kg of 60% uranium) and its quarterly change, carried forward from the leak or publication date. Unknown after Jun 2025.
+  shekel_ta35_stress:
+    tier: 2
+    sign: {IRN-ISR: 1, IRN-USA: 0}
+    lead: coincident-2 weeks
+    source: Bank of Israel rates; TA-35 index
+    measure: 5-day log change of USD/ILS minus the DXY-implied change, and TA-35 5-day return minus MSCI EM; z-scored.
+  israel_5y_cds:
+    tier: 2
+    sign: {IRN-ISR: 1, IRN-USA: 0}
+    lead: 1-4 weeks
+    source: none free found yet - check before building
+    measure: 5-year sovereign CDS spread, 10-day change z-scored against 1 year.
+  proxy_attacks_on_us_forces:
+    tier: 2
+    sign: {IRN-ISR: 0, IRN-USA: 1}
+    lead: 1-3 weeks
+    source: GDELT (not ACLED - licence)
+    measure: 7-day count of CAMEO 18-20 against US forces located in Iraq, Syria or Jordan; flag for attacks that killed US personnel. Tower 22 led to no direct strike.
+  fordow_natanz_activity_alerts:
+    tier: 2
+    sign: {IRN-ISR: 1, IRN-USA: 1}
+    lead: 2-8 weeks
+    source: hand-coded from IAEA statements and imagery reporting
+    measure: days since the last public report of new enrichment activity or construction at Fordow, Natanz or Isfahan.
+  us_election_proximity:
+    tier: 2
+    sign: {IRN-ISR: 0, IRN-USA: -1}
+    lead: structural
+    source: fixed US election calendar
+    measure: 1 in the 45 days before and 14 days after a US federal general election. IRN-ISR 0 - Israel struck 10 days before the 2024 election.
+  gdelt_gkg_military_iran_share:
+    tier: 2
+    sign: {IRN-ISR: 1, IRN-USA: 1}
+    lead: 1-8 weeks
+    source: GDELT GKG 2.0 (from Feb 2015; BigQuery for backfill)
+    measure: daily share of GKG records with locations Iran and (Israel or US) carrying ARMEDCONFLICT, MILITARY, TAX_WEAPONS_MISSILE*, WMD or KILL; 7-day mean z-scored against 90 days; mean tone of those records.
+  idf_homefront_guidance_change:
+    tier: 2
+    sign: {IRN-ISR: 1, IRN-USA: 0}
+    lead: days (7-day horizon)
+    source: oref.org.il, wires
+    measure: 1 if Home Front Command tightened nationwide or central-Israel guidance, or a reserve call-up was announced, in t-2..t-1 without a preceding attack.
+  inspector_access_restriction:
+    tier: 2
+    sign: {IRN-ISR: 1, IRN-USA: 1}
+    lead: 1-3 months
+    source: IAEA statements, ACA chronology
+    measure: log days since the last Iranian measure reducing IAEA access.
+  nuclear_deadline_days_left:
+    tier: 2
+    sign: {IRN-ISR: 1, IRN-USA: 1}
+    lead: 0-30 days
+    source: UNSCR 2231, JCPOA calendar
+    measure: days until the next legal nuclear deadline (snapback clock, Termination Day), capped at 120. Weak - snapback 2025 was a false alarm.
+  us_arms_transfer_israel:
+    tier: 2
+    sign: {IRN-ISR: 1, IRN-USA: 0}
+    lead: 1-6 months
+    source: DSCA major arms sales notifications
+    measure: count of DSCA notifications to Israel in t-90..t-1 involving penetrators, tankers or interceptors. Test last.

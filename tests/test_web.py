@@ -136,6 +136,6 @@ def test_monthly_research_section_shows_scores_events_and_escapes_text(dbfile):
     research.ingest(con, CFG, raw(x))
     con.close()
     html = client(dbfile, True).get("/dyad/IRN-ISR").text
-    assert "This month" in html and "Leaders&#39; threats" in html and "(higher is calmer)" in html
+    assert "This month" in html and "Iran&#39;s threats" in html and "(higher is calmer)" in html
     assert "<script>alert" not in html and "&lt;script&gt;" in html
     assert CFG["research"]["web"] + month in html
