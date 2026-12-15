@@ -297,6 +297,7 @@ backtest:
     lead: 1-4 weeks
     source: DoD releases, wires
     measure: 1 if a new THAAD or Patriot deployment to Israel, Jordan or the GCC was announced in t-21..t-1.
+    result: 'dropped at screening 2026-12-15 as airdef21: 7d -0.003, 30d +0.002, 90d +0.026. Sign + as expected (0.13/0.10/0.31) but the 30-day gain is below +0.01. config/air_defense_events.csv: 7 cited announcements 2019-2025, none found for 2015-2018; 2026 not coded.'
   tanker_airlift_surge:
     tier: 2
     sign: {IRN-ISR: 0, IRN-USA: 1}

@@ -181,6 +181,12 @@ def test_surge_days_count_from_the_day_after_the_announcement():
     assert all(x["citations"].startswith("http") for x in labels.load(labels.SURGES))
 
 
+def test_airdef_flags_the_21_days_after_an_announcement():
+    f = labels.killed_within(pd.date_range("2024-10-13", "2024-11-04"), labels.airdef_known(), 21)
+    assert f["2024-10-13"] == 0 and f["2024-10-14"] == 1 and f["2024-11-03"] == 1 and f["2024-11-04"] == 0
+    assert all(x["citations"].startswith("http") for x in labels.load(labels.AIRDEF))
+
+
 def test_zscore_flags_a_spike_and_handles_flat_history():
     x = pd.Series([1.0] * 120 + [10.0] * 7)
     z = features._z(x)

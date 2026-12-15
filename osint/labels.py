@@ -20,6 +20,7 @@ WARNINGS = ROOT / "config" / "imminence_warnings.csv"
 MEETINGS = ROOT / "config" / "leader_meetings.csv"
 CARRIERS = ROOT / "config" / "carrier_presence.csv"
 SURGES = ROOT / "config" / "surge_events.csv"
+AIRDEF = ROOT / "config" / "air_defense_events.csv"
 
 
 def load(path=CSV):
@@ -214,5 +215,11 @@ def carriers_present(index, path=CARRIERS):
 
 def surges_known(path=SURGES):
     """Days a carrier or bomber deployment to CENTCOM or Diego Garcia framed as about Iran was announced."""
+    with open(path, encoding="utf-8", newline="") as f:
+        return sorted({r["date_known"] for r in csv.DictReader(f)})
+
+
+def airdef_known(path=AIRDEF):
+    """Days a new US THAAD or Patriot deployment to Israel, Jordan or the Gulf was announced."""
     with open(path, encoding="utf-8", newline="") as f:
         return sorted({r["date_known"] for r in csv.DictReader(f)})
