@@ -252,6 +252,7 @@ backtest:
     lead: 1-14 days
     source: GDELT 1.0 daily events (existing pipeline)
     measure: 7-day count of EventRootCode 17 between the dyad's actors (both directions), z-scored against the prior 90 days.
+    result: 'dropped at screening 2026-12-15 as z_r17: 7d -0.002, 30d 0.000, 90d -0.003. Small gains in held-out 2019, 2024 and 2025 are offset by worse quiet years. Root 17 now counted on ingest (osint/gdelt.py) and backfilled 2015-2026 by a one-off pass; 2022-11-10, 2023-03-23 and 2025-06-14 read 0, and 2025-06-15..07-01 stay unknown (no GDELT 1.0 files; 2.0 incomplete) as for every GDELT feature.'
 
   # --- Tier 2: hard, weaker evidence or partial history ---
   oil_ovx_pct250:

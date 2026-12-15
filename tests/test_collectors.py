@@ -25,6 +25,7 @@ def test_gdelt_filter_counts_both_directions_and_drops_others():
     lines += [_row(base, "IRN", "ISR", "19", "4", "-10", "5", "-8"),
               _row(base, "ISR", "IRN", "13", "3", "-4", "2", "-3"),
               _row(base, "USA", "IRN", "15", "2", "-7", "1", "-2"),
+              _row(base, "IRN", "USA", "17", "4", "-7", "1", "-2"),
               _row(base, "IRN", "IRN", "19", "4", "-10", "5", "-8"),   # domestic: dropped
               "too\tshort"]                                             # malformed: skipped
     agg = gdelt.aggregate(lines, gdelt.dyad_pairs(CFG), "2026-12-14", "g2")
@@ -34,8 +35,9 @@ def test_gdelt_filter_counts_both_directions_and_drops_others():
     assert get("IRN-ISR", "g2_ba_n_r13") == 1 and get("IRN-ISR", "g2_ba_n_q3") == 1
     assert get("IRN-ISR", "g2_ab_n_deesc") == 0
     assert get("IRN-USA", "g2_ba_n_r15") == 1 and get("IRN-ISR", "g2_ab_n_r15") == 0
+    assert get("IRN-USA", "g2_ab_n_r17") == 1 and get("IRN-USA", "g2_ba_n_r17") == 0
     # the real fixture has ISR<->USA rows only, which belong to no watched dyad
-    assert sum(v for (d, dy, n), v in agg.items() if n.endswith("n_all")) == 3
+    assert sum(v for (d, dy, n), v in agg.items() if n.endswith("n_all")) == 4
 
 
 def test_gdelt_counts_de_escalation_codes():

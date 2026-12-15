@@ -66,6 +66,8 @@ def aggregate(lines, pairs, day, prefix):
             add(dyad, p + "n_r13", 1)
         if root == 15:
             add(dyad, p + "n_r15", 1)
+        if root == 17:
+            add(dyad, p + "n_r17", 1)
         if root >= 18:
             add(dyad, p + "n_r18_20", 1)
         if c[BASE] == DEESCALATE_BASE or c[CODE] in DEESCALATE_CODES:
