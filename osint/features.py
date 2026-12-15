@@ -69,6 +69,7 @@ def build(con, dyad, strikes, start, end, prefix="g1", others=(), iran_strikes=(
     f = pd.DataFrame(index=idx)
     f["z_q4"] = _z(pd.Series(col("n_q4"), index=idx))
     f["z_r13"] = _z(pd.Series(col("n_r13"), index=idx))
+    f["z_r15"] = _z(pd.Series(col("n_r15"), index=idx))  # candidate: CAMEO 15 force posture, not a model input
     f["z_r18"] = _z(pd.Series(col("n_r18_20"), index=idx))
     f["z_all"] = _z(n_all)
     n7 = n_all.rolling(7, min_periods=1).sum().replace(0, np.nan)

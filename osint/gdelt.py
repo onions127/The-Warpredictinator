@@ -64,6 +64,8 @@ def aggregate(lines, pairs, day, prefix):
             add(dyad, p + "mentions_q4", mentions)
         if root == 13:
             add(dyad, p + "n_r13", 1)
+        if root == 15:
+            add(dyad, p + "n_r15", 1)
         if root >= 18:
             add(dyad, p + "n_r18_20", 1)
         if c[BASE] == DEESCALATE_BASE or c[CODE] in DEESCALATE_CODES:

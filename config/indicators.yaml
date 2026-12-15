@@ -224,6 +224,7 @@ backtest:
     lead: 1-4 weeks
     source: GDELT 1.0 daily events (existing pipeline)
     measure: 7-day count of EventRootCode 15 between the dyad's actors (both directions), z-scored against the prior 90 days.
+    result: 'dropped at screening 2026-12-15 as z_r15: 7d +0.000, 30d -0.001, 90d -0.003. Root 15 now counted on ingest (osint/gdelt.py) and backfilled 2015-2026 by a one-off pass over the GDELT 1.0 daily files; 3 days whose files could not be refetched (2022-11-10, 2023-03-23, 2025-06-14) read 0.'
   israel_lebanon_escalation:
     tier: 1
     sign: {IRN-ISR: 1, IRN-USA: 0}
