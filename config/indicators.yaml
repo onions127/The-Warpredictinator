@@ -344,6 +344,7 @@ backtest:
     lead: structural
     source: fixed US election calendar
     measure: 1 in the 45 days before and 14 days after a US federal general election. IRN-ISR 0 - Israel struck 10 days before the 2024 election.
+    result: 'dropped at screening 2026-12-15 as us_election (1 in [E-45, E+14] for 2014-2026 federal elections, both dyads): 7d +0.004, 30d -0.016, 90d -0.008; sign + at 7d/30d (+0.15/+0.04), - only at 90d (-0.25); the October 2024 strike falls inside the window'
   gdelt_gkg_military_iran_share:
     tier: 2
     sign: {IRN-ISR: 1, IRN-USA: 1}

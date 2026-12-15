@@ -200,6 +200,11 @@ def test_nucsite_days_count_from_the_day_after_the_report():
     assert all(x["citations"].startswith("http") for x in labels.load(labels.NUCSITE))
 
 
+def test_election_window_spans_45_days_before_to_14_after():
+    f = labels.election_window(pd.date_range("2024-09-20", "2024-11-20"))
+    assert f["2024-09-20"] == 0 and f["2024-09-21"] == 1 and f["2024-11-19"] == 1 and f["2024-11-20"] == 0
+
+
 def test_airdef_flags_the_21_days_after_an_announcement():
     f = labels.killed_within(pd.date_range("2024-10-13", "2024-11-04"), labels.airdef_known(), 21)
     assert f["2024-10-13"] == 0 and f["2024-10-14"] == 1 and f["2024-11-03"] == 1 and f["2024-11-04"] == 0

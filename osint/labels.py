@@ -233,6 +233,17 @@ def nucsite_known(path=NUCSITE):
         return sorted({r["date_known"] for r in csv.DictReader(f)})
 
 
+US_ELECTIONS = ["2014-11-04", "2016-11-08", "2018-11-06", "2020-11-03", "2022-11-08", "2024-11-05", "2026-11-03"]
+
+
+def election_window(index, before=45, after=14, dates=US_ELECTIONS):
+    """1 from `before` days before to `after` days after a US federal general election (fixed calendar, known in advance)."""
+    idx = pd.DatetimeIndex(index); out = pd.Series(0.0, index=idx)
+    for e in pd.to_datetime(dates):
+        out[(idx >= e - pd.Timedelta(days=before)) & (idx <= e + pd.Timedelta(days=after))] = 1.0
+    return out
+
+
 def heu_known(index, path=HEU):
     """kg of 60% uranium in the latest IAEA report published by t-1 (0 before the first), and the change from the report before it."""
     kg = pd.Series(0.0, index=pd.DatetimeIndex(index)); chg = kg.copy(); prev = 0.0
