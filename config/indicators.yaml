@@ -337,6 +337,7 @@ backtest:
     lead: 2-8 weeks
     source: hand-coded from IAEA statements and imagery reporting
     measure: days since the last public report of new enrichment activity or construction at Fordow, Natanz or Isfahan.
+    result: 'dropped at screening 2026-12-15 as nucsite_logdays (log days since one of 16 hand-coded reports, 2018-06 to 2025-06, config/nuclear_site_alerts.csv): 7d -0.001, 30d 0.000, 90d -0.019; sign right but near zero (-0.10/-0.00/-0.02); the 3650-day cap before 2018 hurt 2015-2017'
   us_election_proximity:
     tier: 2
     sign: {IRN-ISR: 0, IRN-USA: -1}

@@ -22,6 +22,7 @@ CARRIERS = ROOT / "config" / "carrier_presence.csv"
 SURGES = ROOT / "config" / "surge_events.csv"
 AIRDEF = ROOT / "config" / "air_defense_events.csv"
 HEU = ROOT / "config" / "iaea_heu.csv"
+NUCSITE = ROOT / "config" / "nuclear_site_alerts.csv"
 
 
 def load(path=CSV):
@@ -222,6 +223,12 @@ def surges_known(path=SURGES):
 
 def airdef_known(path=AIRDEF):
     """Days a new US THAAD or Patriot deployment to Israel, Jordan or the Gulf was announced."""
+    with open(path, encoding="utf-8", newline="") as f:
+        return sorted({r["date_known"] for r in csv.DictReader(f)})
+
+
+def nucsite_known(path=NUCSITE):
+    """Days a public report of new enrichment activity or construction at Fordow, Natanz, Isfahan or a new site appeared."""
     with open(path, encoding="utf-8", newline="") as f:
         return sorted({r["date_known"] for r in csv.DictReader(f)})
 

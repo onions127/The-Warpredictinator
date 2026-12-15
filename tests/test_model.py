@@ -194,6 +194,12 @@ def test_surge_days_count_from_the_day_after_the_announcement():
     assert all(x["citations"].startswith("http") for x in labels.load(labels.SURGES))
 
 
+def test_nucsite_days_count_from_the_day_after_the_report():
+    d = labels.days_since(pd.date_range("2022-11-21", "2022-11-25"), labels.nucsite_known())
+    assert d["2022-11-22"] > 100 and d["2022-11-23"] == 1 and d["2022-11-25"] == 3
+    assert all(x["citations"].startswith("http") for x in labels.load(labels.NUCSITE))
+
+
 def test_airdef_flags_the_21_days_after_an_announcement():
     f = labels.killed_within(pd.date_range("2024-10-13", "2024-11-04"), labels.airdef_known(), 21)
     assert f["2024-10-13"] == 0 and f["2024-10-14"] == 1 and f["2024-11-03"] == 1 and f["2024-11-04"] == 0
