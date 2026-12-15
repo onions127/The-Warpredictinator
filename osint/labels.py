@@ -14,6 +14,7 @@ IAEA = ROOT / "config" / "iaea_resolutions.csv"
 BOARD = ROOT / "config" / "iaea_board_meetings.csv"
 DEADLINES = ROOT / "config" / "us_deadlines.csv"
 EXPIRIES = ROOT / "config" / "agreement_expiries.csv"
+BREAKDOWNS = ROOT / "config" / "talks_breakdowns.csv"
 
 
 def load(path=CSV):
@@ -167,3 +168,9 @@ def expiry_near(index, dyad, w=14, path=EXPIRIES):
                 end = min(end, pd.Timestamp(r["resolved"]))
             out[(index > known) & (index >= exp - pd.Timedelta(days=w)) & (index <= end)] = 1.0
     return out
+
+
+def breakdowns_known(path=BREAKDOWNS):
+    """Days a talks breakdown became public: round cancelled, party withdrew, proposal rejected, deal declared over."""
+    with open(path, encoding="utf-8", newline="") as f:
+        return sorted({r["date_known"] for r in csv.DictReader(f)})

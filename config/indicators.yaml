@@ -210,13 +210,14 @@ backtest:
     lead: 0-14 days after expiry
     source: hand-coded
     measure: days until expiry of the ceasefire or interim agreement covering the dyad (negative after expiry); flag when none exists.
-    result: dropped at screening 2026-12-15 as expiry_near (+-14 days around expiry, until extended or resolved): 7d 0.000, 30d 0.000, 90d -0.004. 2015-2025 has only JPOA 2015 and the 2025 snapback / 2231 termination windows, none near a strike; 2026 rows coded (config/agreement_expiries.csv) but untested.
+    result: 'dropped at screening 2026-12-15 as expiry_near (+-14 days around expiry, until extended or resolved): 7d 0.000, 30d 0.000, 90d -0.004. 2015-2025 has only JPOA 2015 and the 2025 snapback / 2231 termination windows, none near a strike; 2026 rows coded (config/agreement_expiries.csv) but untested.'
   talks_breakdown_14d:
     tier: 1
     sign: {IRN-ISR: 1, IRN-USA: 1}
     lead: 0-14 days
     source: hand-coded from wires; GDELT CAMEO 16 and 125-128 as a check
     measure: 1 if in t-14..t-1 a scheduled round was cancelled, a party withdrew, a proposal was formally rejected or an agreement declared over. Timestamp carefully to avoid same-day leakage.
+    result: 'dropped at screening 2026-12-15 as talks_break14: 7d -0.011, 30d -0.005, 90d -0.001. 9 cited breakdowns 2018-2025 in config/talks_breakdowns.csv; hurt held-out 2018 and 2019 (the US withdrawal and the Abe rejection were not followed by strikes within 14 days).'
   gdelt_cameo_15_force_posture:
     tier: 1
     sign: {IRN-ISR: 1, IRN-USA: 1}

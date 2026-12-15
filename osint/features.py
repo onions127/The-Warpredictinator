@@ -97,6 +97,7 @@ def build(con, dyad, strikes, start, end, prefix="g1", others=(), iran_strikes=(
     f["deadline_active"] = labels.us_deadline(idx)  # candidate: public US deadline to Iran open
     f["deadline_due14"] = labels.us_deadline(idx, due=14)  # candidate: ...and expiry within 14 days or past
     f["expiry_near"] = labels.expiry_near(idx, dyad)  # candidate: agreement expiry within +-14 days
+    f["talks_break14"] = labels.killed_within(idx, labels.breakdowns_known(), 14)  # candidate: talks breakdown in t-14..t-1
     f["dyad"] = dyad
     return f
 

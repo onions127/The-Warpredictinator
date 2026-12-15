@@ -106,6 +106,14 @@ def test_expiry_near_covers_14_days_each_side_until_resolved_and_only_its_dyads(
     assert all(x["citations"].startswith("http") for x in labels.load(labels.EXPIRIES))
 
 
+def test_talks_breakdown_counts_from_the_day_after_for_14_days():
+    idx = pd.date_range("2025-05-25", "2025-06-30")
+    b = labels.killed_within(idx, labels.breakdowns_known(), 14)
+    assert b["2025-06-04"] == 0 and b["2025-06-05"] == 1 and b["2025-06-18"] == 1
+    rows = labels.load(labels.BREAKDOWNS)
+    assert all(x["citations"].startswith("http") and x["kind"] in ("cancelled", "withdrew", "rejected", "declared over") for x in rows)
+
+
 def test_zscore_flags_a_spike_and_handles_flat_history():
     x = pd.Series([1.0] * 120 + [10.0] * 7)
     z = features._z(x)
