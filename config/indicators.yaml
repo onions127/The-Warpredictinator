@@ -245,6 +245,7 @@ backtest:
     lead: 1-4 weeks
     source: Caldara-Iacoviello daily GPR (matteoiacoviello.com/gpr.htm, weekly Monday update)
     measure: 7-day mean of the daily threats sub-index, z-scored against 90 days, as of the last Monday update before t.
+    result: 'dropped at screening 2026-12-15 as gpr_z7: 7d +0.020, 30d -0.003, 90d -0.007 (30d under the +0.01 bar). Per held-out year the 30-day Brier barely moves (2020 worse, 0.0128 -> 0.0137). Data: GPRD_THREAT from data_gpr_daily_recent.xls, loaded 2014-2026 by sources.gpr (not in the daily collect). A first run with the data uncommitted (all NaN) is logged as void.'
   gdelt_cameo_17_coerce:
     tier: 1
     sign: {IRN-ISR: null, IRN-USA: 1}

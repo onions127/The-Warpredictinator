@@ -76,6 +76,30 @@ def eia(con, cfg, client):
     return db.put_signals(con, [r for r in parse_eia_xls(r.content) if r[0] >= "2015-01-01"])
 
 
+# --- Caldara-Iacoviello daily geopolitical risk (matteoiacoviello.com/gpr.htm, updated weekly on Mondays) -----
+
+GPR = "https://www.matteoiacoviello.com/gpr_files/data_gpr_daily_recent.xls"
+
+
+def parse_gpr(content):
+    """Daily threats sub-index -> (date, 'ALL', 'gpr_threat', value)."""
+    sheet = xlrd.open_workbook(file_contents=content).sheet_by_index(0)
+    head = sheet.row_values(0)
+    day, thr = head.index("DAY"), head.index("GPRD_THREAT")
+    rows = []
+    for i in range(1, sheet.nrows):
+        d, v = sheet.cell_value(i, day), sheet.cell_value(i, thr)
+        if isinstance(v, float) and d:
+            d = str(int(d))
+            rows.append((f"{d[:4]}-{d[4:6]}-{d[6:]}", ALL, "gpr_threat", v))
+    return rows
+
+
+def gpr(con, cfg, client):
+    r = client.get(GPR).raise_for_status()
+    return db.put_signals(con, [r for r in parse_gpr(r.content) if r[0] >= "2014-01-01"])
+
+
 # --- Free-market rial (bonbast via github.com/SamadiPour/rial-exchange-rates-archive, MIT) -----
 
 RIAL = "https://raw.githubusercontent.com/SamadiPour/rial-exchange-rates-archive/main/gregorian/{y}/full"

@@ -76,6 +76,21 @@ def build(con, dyad, strikes, start, end, prefix="g1", others=(), iran_strikes=(
     rial_z7 = ((rial7 - rial7.shift(7).rolling(365, min_periods=180).mean())
                / rial7.shift(7).rolling(365, min_periods=180).std().replace(0, np.nan)).clip(-10, 10)
 
+    # daily GPR threats (candidate, not a model input). Posted weekly on Mondays through the Sunday before, so row t
+    # uses days up to the last Sunday on or before t-2 (the last Monday update on or before t-1).
+    g = pd.read_sql_query("SELECT ts, value FROM signals WHERE dyad='ALL' AND name='gpr_threat'", con)
+    if len(g):
+        g = g.assign(ts=pd.to_datetime(g["ts"])).set_index("ts")["value"].sort_index()
+        g = g.reindex(pd.date_range(min(g.index.min(), idx[0]), idx[-1]))
+        m7 = g.rolling(7, min_periods=5).mean()
+        base = m7.shift(7).rolling(90, min_periods=45)
+        gz = ((m7 - base.mean()) / base.std().replace(0, np.nan)).clip(-10, 10)
+        s2 = idx - pd.Timedelta(days=2)
+        cut = s2 - pd.to_timedelta((s2.day_of_week + 1) % 7, unit="D")  # last Sunday <= t-2
+        gpr_z7 = pd.Series(gz.reindex(cut).to_numpy(), index=idx)
+    else:
+        gpr_z7 = pd.Series(np.nan, index=idx)
+
     f = pd.DataFrame(index=idx)
     f["z_q4"] = _z(pd.Series(col("n_q4"), index=idx))
     f["z_r13"] = _z(pd.Series(col("n_r13"), index=idx))
@@ -113,6 +128,7 @@ def build(con, dyad, strikes, start, end, prefix="g1", others=(), iran_strikes=(
     f["beirut7"] = labels.killed_within(idx, labels.beirut_strike_days(), 7) * (dyad == "IRN-ISR")  # candidate: Israel struck Beirut in t-7..t-1 (IRN-ISR only)
     f["rial_chg30"] = rial30.reindex(idx)  # candidate: log change of free-market USD/IRR over the 30 days to t-1
     f["rial_z7"] = rial_z7.reindex(idx)  # candidate: 7-day change z-scored against the prior year
+    f["gpr_z7"] = gpr_z7  # candidate: 7-day mean of daily GPR threats, z vs 90 days, as of the last Monday update
     f["dyad"] = dyad
     return f
 

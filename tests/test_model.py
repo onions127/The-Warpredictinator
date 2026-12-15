@@ -132,6 +132,17 @@ def test_rial_features_use_only_rates_up_to_t_minus_1():
     assert f.loc["2025-06-10", "rial_z7"] == 0 or np.isnan(f.loc["2025-06-10", "rial_z7"])
 
 
+def test_gpr_uses_only_the_last_monday_update_before_t():
+    con = db.connect(":memory:")
+    rng = np.random.default_rng(0)
+    days = pd.date_range("2024-06-01", "2025-07-31")
+    db.put_signals(con, [(d.date().isoformat(), "ALL", "gpr_threat", 100 + rng.normal()) for d in days])
+    db.put_signals(con, [("2025-06-10", "ALL", "gpr_threat", 1000.0)])  # spike on Tue 10 Jun; posted Mon 16 Jun
+    f = features.build(con, "IRN-ISR", [], "2025-06-01", "2025-06-30")
+    assert f.loc["2025-06-16", "gpr_z7"] < 3 and f.loc["2025-06-17", "gpr_z7"] > 3
+    assert f.loc["2025-06-17", "gpr_z7"] == f.loc["2025-06-23", "gpr_z7"]  # constant until the next update
+
+
 def test_zscore_flags_a_spike_and_handles_flat_history():
     x = pd.Series([1.0] * 120 + [10.0] * 7)
     z = features._z(x)
