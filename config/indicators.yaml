@@ -276,6 +276,7 @@ backtest:
     lead: 1-4 weeks
     source: White House schedules, PMO announcements
     measure: 1 if the US president and Israeli PM met in person in t-21..t-1 with Iran publicly on the agenda.
+    result: 'dropped 2026-12-15 at the sign check as meet21. Screen numbers passed (7d +0.005, 30d +0.020, 90d -0.004), carried mostly by 2025 (30d 0.1122 -> 0.1024) with quiet years slightly worse; but the coefficient fitted on 2015-2025 is negative at 7d (-0.34) and 30d (-0.57), positive only at 90d (+0.16), against the expected + (protocol rule 5). Meetings tend to precede talks, not strikes, in the short run. config/leader_meetings.csv: 19 cited meetings 2015-2025 (Sep 2016 and Oct 2023 excluded); 2026 not coded.'
   us_carriers_centcom:
     tier: 2
     sign: {IRN-ISR: 1, IRN-USA: 1}

@@ -161,6 +161,13 @@ def test_imminence_warning_flags_t_plus_1_to_t_plus_3_for_its_dyad_only():
     assert all(x["citations"].startswith("http") for x in labels.load(labels.WARNINGS))
 
 
+def test_leader_meeting_flags_the_21_days_after():
+    idx = pd.date_range("2025-04-01", "2025-05-05")
+    m = labels.killed_within(idx, labels.meetings_known(), 21)
+    assert m["2025-04-07"] == 0 and m["2025-04-08"] == 1 and m["2025-04-28"] == 1 and m["2025-04-29"] == 0
+    assert all(x["citations"].startswith("http") for x in labels.load(labels.MEETINGS))
+
+
 def test_zscore_flags_a_spike_and_handles_flat_history():
     x = pd.Series([1.0] * 120 + [10.0] * 7)
     z = features._z(x)
