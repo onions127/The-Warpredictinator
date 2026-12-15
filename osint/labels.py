@@ -11,6 +11,7 @@ KILLINGS = ROOT / "config" / "senior_killings.csv"
 VOWS = ROOT / "config" / "retaliation_vows.csv"
 DEPARTURES = ROOT / "config" / "us_departures.csv"
 IAEA = ROOT / "config" / "iaea_resolutions.csv"
+BOARD = ROOT / "config" / "iaea_board_meetings.csv"
 
 
 def load(path=CSV):
@@ -121,4 +122,15 @@ def iaea_resolution(index, w=30, path=IAEA):
     for d, o in res:
         m = (index > d) & (index <= d + pd.Timedelta(days=w))
         out[m] = out[m].clip(lower=o)
+    return out
+
+
+def iaea_board_week(index, ahead=6, path=BOARD):
+    """1 if a regular IAEA Board meeting starts in [t, t+ahead]. Regular dates are published a year ahead, so this
+    looks forward without leaking; special sessions are called at short notice and are left out."""
+    with open(path, encoding="utf-8", newline="") as f:
+        starts = [pd.Timestamp(r["date"]) for r in csv.DictReader(f) if r["kind"] == "regular"]
+    out = pd.Series(0.0, index=index)
+    for d in starts:
+        out[(index >= d - pd.Timedelta(days=ahead)) & (index <= d)] = 1.0
     return out

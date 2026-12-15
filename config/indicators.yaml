@@ -195,6 +195,7 @@ backtest:
     lead: 0-14 days
     source: IAEA Board schedule (published in advance)
     measure: 1 if a Board meeting starts in t..t+6. Test together with iaea_resolution_against_iran (false alarms Jun and Nov 2024).
+    result: dropped at screening 2026-12-15 (leave-one-year-out). Alone ~0 at every horizon (30d +0.000); with iaea_res30 -0.025/-0.022/-0.027 (7/30/90d), no better than iaea_res30 alone. 56 cited meeting dates in config/iaea_board_meetings.csv; feature uses regular meetings only.
   us_deadline_days_left:
     tier: 1
     sign: {IRN-ISR: 1, IRN-USA: 1}

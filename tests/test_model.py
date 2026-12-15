@@ -74,6 +74,17 @@ def test_iaea_resolution_counts_from_the_day_after_the_vote_for_30_days():
     assert all(x["citations"].startswith("http") for x in labels.load(labels.IAEA))
 
 
+def test_iaea_board_week_flags_the_seven_days_up_to_a_regular_meeting_only():
+    idx = pd.date_range("2025-06-01", "2025-06-30")
+    b = labels.iaea_board_week(idx)
+    assert b["2025-06-02"] == 0 and b["2025-06-03"] == 1 and b["2025-06-09"] == 1 and b["2025-06-10"] == 0
+    assert b["2025-06-16"] == 0 and b["2025-06-23"] == 0  # special sessions, called at short notice
+    rows = labels.load(labels.BOARD)
+    assert all(x["citations"].startswith("http") and x["kind"] in ("regular", "special") for x in rows)
+    regular = [x["date"] for x in rows if x["kind"] == "regular"]
+    assert all(sum(d.startswith(str(y)) for d in regular) == 4 for y in range(2015, 2027))
+
+
 def test_zscore_flags_a_spike_and_handles_flat_history():
     x = pd.Series([1.0] * 120 + [10.0] * 7)
     z = features._z(x)
