@@ -187,6 +187,13 @@ def test_airdef_flags_the_21_days_after_an_announcement():
     assert all(x["citations"].startswith("http") for x in labels.load(labels.AIRDEF))
 
 
+def test_heu_carries_the_latest_report_from_the_day_after_publication():
+    kg, chg = labels.heu_known(pd.date_range("2021-05-30", "2025-06-02"))
+    assert kg["2021-05-31"] == 0 and kg["2021-06-01"] == 2.4
+    assert kg["2025-05-31"] == 274.8 and kg["2025-06-01"] == 408.6 and round(chg["2025-06-01"], 1) == 133.8
+    assert all(x["citations"].startswith("http") for x in labels.load(labels.HEU))
+
+
 def test_zscore_flags_a_spike_and_handles_flat_history():
     x = pd.Series([1.0] * 120 + [10.0] * 7)
     z = features._z(x)

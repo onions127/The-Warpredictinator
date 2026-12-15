@@ -310,6 +310,7 @@ backtest:
     lead: months (90-day horizon)
     source: IAEA quarterly reports via leak or publication date (ISIS, ACA)
     measure: log(1 + kg of 60% uranium) and its quarterly change, carried forward from the leak or publication date. Unknown after Jun 2025.
+    result: 'dropped at screening 2026-12-15 as heu_log + heu_chg: 7d -0.343, 30d -0.041, 90d -0.027. Signs + as expected (heu_log 0.24/0.20/0.30, heu_chg 0.47/0.60/0.54) but held-out 2023 and 2025 got much worse: the stockpile only trends up, so the held-out year sits outside the training range (2025 change +133.8 kg never seen). config/iaea_heu.csv: 18 reports May 2021-Sep 2025, 0 before; Sep 2025 figure carried forward.'
   shekel_ta35_stress:
     tier: 2
     sign: {IRN-ISR: 1, IRN-USA: 0}

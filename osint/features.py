@@ -144,6 +144,9 @@ def build(con, dyad, strikes, start, end, prefix="g1", others=(), iran_strikes=(
     f["carriers_n"] = labels.carriers_present(idx)  # candidate: US carriers in CENTCOM / Eastern Med on t-1
     f["surge_logdays"] = np.log1p(labels.days_since(idx, labels.surges_known()))  # candidate: log days since a carrier/bomber surge
     f["airdef21"] = labels.killed_within(idx, labels.airdef_known(), 21)  # candidate: THAAD/Patriot deployment announced in [t-21, t-1]
+    heu_kg, heu_chg = labels.heu_known(idx)
+    f["heu_log"] = np.log1p(heu_kg)  # candidate: log(1 + kg of 60% uranium), latest IAEA report by t-1
+    f["heu_chg"] = heu_chg  # candidate: kg change from the previous IAEA report
     f["ovx_pct250"] = ovx_pct  # candidate: 250-close percentile of OVX on t-1
     f["gpr_z7"] = gpr_z7  # candidate: 7-day mean of daily GPR threats, z vs 90 days, as of the last Monday update
     f["dyad"] = dyad

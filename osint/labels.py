@@ -21,6 +21,7 @@ MEETINGS = ROOT / "config" / "leader_meetings.csv"
 CARRIERS = ROOT / "config" / "carrier_presence.csv"
 SURGES = ROOT / "config" / "surge_events.csv"
 AIRDEF = ROOT / "config" / "air_defense_events.csv"
+HEU = ROOT / "config" / "iaea_heu.csv"
 
 
 def load(path=CSV):
@@ -223,3 +224,13 @@ def airdef_known(path=AIRDEF):
     """Days a new US THAAD or Patriot deployment to Israel, Jordan or the Gulf was announced."""
     with open(path, encoding="utf-8", newline="") as f:
         return sorted({r["date_known"] for r in csv.DictReader(f)})
+
+
+def heu_known(index, path=HEU):
+    """kg of 60% uranium in the latest IAEA report published by t-1 (0 before the first), and the change from the report before it."""
+    kg = pd.Series(0.0, index=pd.DatetimeIndex(index)); chg = kg.copy(); prev = 0.0
+    with open(path, encoding="utf-8", newline="") as f:
+        for r in sorted(csv.DictReader(f), key=lambda r: r["date_known"]):
+            on = kg.index > pd.Timestamp(r["date_known"])
+            kg[on] = float(r["kg_60"]); chg[on] = float(r["kg_60"]) - prev; prev = float(r["kg_60"])
+    return kg, chg
