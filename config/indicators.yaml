@@ -210,6 +210,7 @@ backtest:
     lead: 0-14 days after expiry
     source: hand-coded
     measure: days until expiry of the ceasefire or interim agreement covering the dyad (negative after expiry); flag when none exists.
+    result: dropped at screening 2026-12-15 as expiry_near (+-14 days around expiry, until extended or resolved): 7d 0.000, 30d 0.000, 90d -0.004. 2015-2025 has only JPOA 2015 and the 2025 snapback / 2231 termination windows, none near a strike; 2026 rows coded (config/agreement_expiries.csv) but untested.
   talks_breakdown_14d:
     tier: 1
     sign: {IRN-ISR: 1, IRN-USA: 1}

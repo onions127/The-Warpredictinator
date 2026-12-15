@@ -96,6 +96,7 @@ def build(con, dyad, strikes, start, end, prefix="g1", others=(), iran_strikes=(
     f["iaea_board_week"] = labels.iaea_board_week(idx)  # candidate: regular Board meeting starts in t..t+6 (schedule known ahead)
     f["deadline_active"] = labels.us_deadline(idx)  # candidate: public US deadline to Iran open
     f["deadline_due14"] = labels.us_deadline(idx, due=14)  # candidate: ...and expiry within 14 days or past
+    f["expiry_near"] = labels.expiry_near(idx, dyad)  # candidate: agreement expiry within +-14 days
     f["dyad"] = dyad
     return f
 

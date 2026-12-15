@@ -13,6 +13,7 @@ DEPARTURES = ROOT / "config" / "us_departures.csv"
 IAEA = ROOT / "config" / "iaea_resolutions.csv"
 BOARD = ROOT / "config" / "iaea_board_meetings.csv"
 DEADLINES = ROOT / "config" / "us_deadlines.csv"
+EXPIRIES = ROOT / "config" / "agreement_expiries.csv"
 
 
 def load(path=CSV):
@@ -149,4 +150,20 @@ def us_deadline(index, due=None, path=DEADLINES):
         if due is not None:
             m &= index >= exp - pd.Timedelta(days=due)
         out[m] = 1.0
+    return out
+
+
+def expiry_near(index, dyad, w=14, path=EXPIRIES):
+    """1 when a fixed-term agreement covering the dyad expires within w days or expired up to w days ago,
+    counted only after its expiry date was public and until it was extended, replaced or resolved."""
+    out = pd.Series(0.0, index=index)
+    with open(path, encoding="utf-8", newline="") as f:
+        for r in csv.DictReader(f):
+            if dyad not in r["dyads"].split():
+                continue
+            known, exp = pd.Timestamp(r["date_known"]), pd.Timestamp(r["expiry"])
+            end = exp + pd.Timedelta(days=w)
+            if r["resolved"]:
+                end = min(end, pd.Timestamp(r["resolved"]))
+            out[(index > known) & (index >= exp - pd.Timedelta(days=w)) & (index <= end)] = 1.0
     return out

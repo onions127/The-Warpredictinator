@@ -97,6 +97,15 @@ def test_us_deadline_opens_the_day_after_it_is_public_and_closes_on_resolution()
     assert b["2026-04-07"] == 1 and b["2026-04-08"] == 0
 
 
+def test_expiry_near_covers_14_days_each_side_until_resolved_and_only_its_dyads():
+    idx = pd.date_range("2026-04-01", "2026-09-30")
+    u, i = labels.expiry_near(idx, "IRN-USA"), labels.expiry_near(idx, "IRN-ISR")
+    assert u["2026-04-07"] == 0 and u["2026-04-08"] == 1 and u["2026-04-21"] == 1 and u["2026-04-22"] == 0
+    assert u["2026-08-01"] == 0 and u["2026-08-02"] == 1 and u["2026-08-30"] == 1 and u["2026-08-31"] == 0
+    assert i["2026-04-08"] == 1 and i["2026-08-02"] == 0
+    assert all(x["citations"].startswith("http") for x in labels.load(labels.EXPIRIES))
+
+
 def test_zscore_flags_a_spike_and_handles_flat_history():
     x = pd.Series([1.0] * 120 + [10.0] * 7)
     z = features._z(x)
