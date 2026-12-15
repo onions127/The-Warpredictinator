@@ -1,5 +1,6 @@
 # TODOS (Later — not in Phase 1 scope)
 
+- Monthly research: set up the scheduled Claude run (exact prompt in research/README.md; needs /schedule by the owner). Replace the provisional config/indicators.yaml with the indicator-study shortlist (research/00-indicators/) once the Gemini run is in. After ~3 months, compare forecast_shadow (no research) with forecasts on closed windows; after ~6 months apply research/protocol.md to soft indicators. Score each report's own p30/p90 on the dashboard.
 - Telegram push alerts when a dyad's 7-day probability crosses a configured level (bot token in .env as TELEGRAM_BOT_TOKEN).
 - Metaculus benchmark (needs API token check and reuse terms).
 - US embassy security alerts (no common feed; per-embassy pages).
