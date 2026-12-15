@@ -18,6 +18,7 @@ BREAKDOWNS = ROOT / "config" / "talks_breakdowns.csv"
 BEIRUT = ROOT / "config" / "beirut_strikes.csv"
 WARNINGS = ROOT / "config" / "imminence_warnings.csv"
 MEETINGS = ROOT / "config" / "leader_meetings.csv"
+CARRIERS = ROOT / "config" / "carrier_presence.csv"
 
 
 def load(path=CSV):
@@ -198,3 +199,13 @@ def meetings_known(path=MEETINGS):
     """Days the US president and Israeli PM met in person with Iran publicly on the agenda (reported the same day)."""
     with open(path, encoding="utf-8", newline="") as f:
         return sorted({r["date_known"] for r in csv.DictReader(f)})
+
+
+def carriers_present(index, path=CARRIERS):
+    """US carriers in CENTCOM waters or the Eastern Mediterranean on t-1 (counts by day, end date inclusive)."""
+    n = pd.Series(0.0, index=pd.DatetimeIndex(index))
+    with open(path, encoding="utf-8", newline="") as f:
+        for r in csv.DictReader(f):
+            days = pd.date_range(r["date_start"], r["date_end"]) + pd.Timedelta(days=1)  # known on t-1 -> usable at t
+            n.loc[n.index.isin(days)] += 1
+    return n

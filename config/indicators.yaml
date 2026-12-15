@@ -283,6 +283,7 @@ backtest:
     lead: 1-8 weeks
     source: USNI Fleet and Marine Tracker (archive confirmed from Nov 2017; store counts only)
     measure: carrier strike groups in CENTCOM/5th Fleet waters or the Eastern Mediterranean in the latest tracker on or before t-1; change against 8 weeks earlier. Many false alarms.
+    result: 'dropped at screening 2026-12-15 as carriers_n (count on t-1): 7d +0.008, 30d -0.007, 90d -0.003; fitted sign + at all horizons (+0.26/+0.41/+0.64) but no held-out gain (2024 and 2025 slightly worse). Data hand-coded in config/carrier_presence.csv (22 intervals 2015-2025 from Navy releases and news; several end dates approximate, flagged in the approx column); the USNI tracker was not scraped because its robots.txt blocks Anthropic crawlers. 8-week change form not run; 2026 not coded.'
   carrier_or_bomber_surge_event:
     tier: 2
     sign: {IRN-ISR: 1, IRN-USA: 1}

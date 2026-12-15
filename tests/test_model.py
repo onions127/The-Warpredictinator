@@ -168,6 +168,13 @@ def test_leader_meeting_flags_the_21_days_after():
     assert all(x["citations"].startswith("http") for x in labels.load(labels.MEETINGS))
 
 
+def test_carrier_count_uses_presence_on_t_minus_1():
+    c = labels.carriers_present(pd.date_range("2024-08-18", "2024-09-15"))
+    assert c["2024-08-21"] == 1 and c["2024-08-22"] == 2  # Lincoln arrives Aug 21, counted from Aug 22
+    assert c["2024-09-13"] == 2 and c["2024-09-14"] == 1  # Roosevelt leaves Sep 12
+    assert all("http" in x["citations"] for x in labels.load(labels.CARRIERS))
+
+
 def test_zscore_flags_a_spike_and_handles_flat_history():
     x = pd.Series([1.0] * 120 + [10.0] * 7)
     z = features._z(x)
