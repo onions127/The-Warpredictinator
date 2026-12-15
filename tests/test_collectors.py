@@ -183,3 +183,15 @@ def test_gdelt_daily_waits_for_a_recent_daily_file(tmp_path):
     gdelt.daily(con, CFG, Client(), yday, yday, workers=1)
     assert con.execute("SELECT count(*) FROM gdelt_seen").fetchone()[0] == 0  # retried on the next run
     assert con.execute("SELECT count(*) FROM signals").fetchone()[0] == 0
+
+
+def test_hits_us_forces_needs_us_military_target_violence_and_place():
+    def row(a1="IRQ", a2="USA", t2="MIL", root="19", geo="IZ", v2=False):
+        c = [""] * (61 if v2 else 58)
+        c[7], c[17], c[22], c[28] = a1, a2, t2, root
+        c[53 if v2 else 51] = geo
+        c[52 if v2 else 52] = "XX"  # a neighbouring column must not be read
+        return c
+    assert gdelt.hits_us_forces(row()) and gdelt.hits_us_forces(row(geo="SY", v2=True))
+    assert not gdelt.hits_us_forces(row(t2="GOV")) and not gdelt.hits_us_forces(row(root="17"))
+    assert not gdelt.hits_us_forces(row(geo="AF")) and not gdelt.hits_us_forces(row(a1="USA"))

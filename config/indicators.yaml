@@ -330,6 +330,7 @@ backtest:
     lead: 1-3 weeks
     source: GDELT (not ACLED - licence)
     measure: 7-day count of CAMEO 18-20 against US forces located in Iraq, Syria or Jordan; flag for attacks that killed US personnel. Tower 22 led to no direct strike.
+    result: 'dropped at screening 2026-12-15 as z_usmil (z of the 7-day GDELT count of CAMEO 18-20 against US military in Iraq/Syria/Jordan; death flag not coded): 7d +0.005, 30d +0.006, 90d -0.002; sign wrong at 7d/30d (-0.46/-0.15), + only at 90d (+0.19)'
   fordow_natanz_activity_alerts:
     tier: 2
     sign: {IRN-ISR: 1, IRN-USA: 1}

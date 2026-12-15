@@ -75,6 +75,21 @@ def aggregate(lines, pairs, day, prefix):
     return out
 
 
+US_FORCES_AREA = {"IZ", "SY", "JO"}  # FIPS: Iraq, Syria, Jordan
+
+
+def hits_us_forces(c):
+    """True for a CAMEO 18-20 event aimed at the US military with its action located in Iraq, Syria or Jordan.
+    ActionGeo_CountryCode is column 51 in 1.0 rows (57-58 cols) and 53 in 2.0 rows (61; 2.0 adds ADM2 codes)."""
+    if len(c) < 57 or c[A2_COUNTRY] != "USA" or c[22] != "MIL" or c[A1_COUNTRY] == "USA":
+        return False
+    try:
+        root = int(c[ROOT])
+    except ValueError:
+        return False
+    return root >= 18 and c[53 if len(c) >= 61 else 51] in US_FORCES_AREA
+
+
 def read_zip(content):
     with zipfile.ZipFile(io.BytesIO(content)) as z:
         with z.open(z.namelist()[0]) as f:

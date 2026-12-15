@@ -117,6 +117,7 @@ def build(con, dyad, strikes, start, end, prefix="g1", others=(), iran_strikes=(
     f["z_r13"] = _z(pd.Series(col("n_r13"), index=idx))
     f["z_r15"] = _z(pd.Series(col("n_r15"), index=idx))  # candidate: CAMEO 15 force posture, not a model input
     f["z_r17"] = _z(pd.Series(col("n_r17"), index=idx))  # candidate: CAMEO 17 coerce, not a model input
+    f["z_usmil"] = _z(pd.Series(sig.get(f"{prefix}_usmil_r18_20", 0), index=idx))  # candidate: CAMEO 18-20 against US forces in IZ/SY/JO
     f["z_isrlbn"] = _z(pd.Series(sig.get(f"{prefix}_isrlbn_n_r18_20", 0), index=idx))  # candidate: ISR->LBN CAMEO 18-20 (IRN-ISR only)
     f["z_r18"] = _z(pd.Series(col("n_r18_20"), index=idx))
     f["z_all"] = _z(n_all)
