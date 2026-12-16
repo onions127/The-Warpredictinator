@@ -58,6 +58,12 @@ def test_public_profile_rejects_admin_and_serves_read_only_views(dbfile):
     assert 'href="/admin"' not in c.get("/dyad/IRN-USA").text
 
 
+def test_opensky_only_on_the_private_profile(dbfile):
+    for path in ("/dyad/IRN-ISR", "/methodology"):
+        assert "OpenSky" not in client(dbfile, True).get(path).text
+        assert "OpenSky" in client(dbfile, False).get(path).text
+
+
 def test_unknown_dyad_is_404_and_headers_are_set(dbfile):
     r = client(dbfile, True).get("/dyad/XXX")
     assert r.status_code == 404

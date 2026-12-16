@@ -12,7 +12,7 @@
   <ul>
     <li><b>News events</b> from the GDELT Project: machine-coded reports of statements, threats and military action between countries, daily since 2015 and every 15 minutes now.</li>
     <li><b>Travel advisories</b> from the US State Department.</li>
-    <li><b>Air traffic</b> over the region from OpenSky.</li>
+    {% if admin %}<li><b>Air traffic</b> over the region from OpenSky.</li>{% endif %}
     <li><b>Brent oil price</b> from the US Energy Information Administration.</li>
     <li><b>Wikipedia reading</b> of articles about each pair of countries.</li>
     <li><b>News headlines</b> from a few major outlets, counted, not read.</li>
@@ -43,6 +43,6 @@
   </ul>
 
   <h2>Credits</h2>
-  <p>Event data: <a href="https://www.gdeltproject.org/">The GDELT Project</a>. Oil prices: U.S. Energy Information Administration. Pageviews: Wikimedia Foundation (CC0). Air traffic: The OpenSky Network.</p>
+  <p>Event data: <a href="https://www.gdeltproject.org/">The GDELT Project</a>. Oil prices: U.S. Energy Information Administration. Pageviews: Wikimedia Foundation (CC0).{% if admin %} Air traffic: The OpenSky Network.{% endif %}</p>
 </main>
 {% endblock %}

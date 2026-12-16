@@ -304,6 +304,7 @@ backtest:
     lead: days-3 weeks
     source: OpenSky Trino history (research access by application); live REST
     measure: daily count of distinct KC-135, KC-46, C-17 and C-5 aircraft entering lat 12-38, lon 32-62, z-scored against 90 days. Backfill depends on access.
+    result: 'blocked 2026-12-16: OpenSky said (ticket 838499) it cannot reply to independent researchers, so no Trino history; without 2015+ history it cannot be backtested. Revisit only with history access (e.g. as a feeder or via an institution).'
   iaea_heu_stockpile:
     tier: 2
     sign: {IRN-ISR: 1, IRN-USA: 1}

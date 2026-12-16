@@ -8,7 +8,7 @@ Nothing is public now. The public profile exists and has been tested locally. Ex
 |---|---|---|---|
 | 1 | Backtest beats the base rate | **pass** | Walk-forward 2024+ (`data/reports/backtest.md`): skill 0.17 / 0.26 / 0.16 at 7 / 30 / 90 days. Quiet periods are about level with the base rate. Caveat: C and the feature set were chosen on this same window, so it is slightly optimistic; the 8 weeks of live scoring (gate 2) are the clean test. |
 | 2 | At least **8 weeks** of live forecasts scored | open | Counted on each dyad's page under "Is this any good?". Needs about 112 scored 7-day calls per dyad (2 a day). Earliest pass is about 8 weeks after the server goes live. |
-| 3 | Source licenses allow public display | open | See the table below. OpenSky and Polymarket need a decision. |
+| 3 | Source licenses allow public display | open | See the table below. OpenSky decided 2026-12-16 (private only unless a feeder); Polymarket still needs a decision. |
 | 4 | Security audit, no open high findings | **pass** (manual) | 2026-12-14. `/cso` was removed from gstack 1.104+, so this was a plain manual audit (see `SECURITY.md`): 0 high, 1 medium (= gate 5), 1 low fixed (web tiers now mount `/data` read-only), 4 low accepted. Re-run before go-live if the code changes. |
 | 5 | Rate limiting and caching on public routes | **partial** | Pages are cached 60 s and each client gets 60 requests a minute (`tests/test_web.py::test_public_rate_limit`). **Before go-live:** the limiter keys on the socket peer. Behind Funnel or Cloudflare that peer is the proxy, so every visitor would share one 60/min budget. Key it on the proxy's client-IP header for whichever option is chosen. |
 | 6 | Admin unreachable from the public path, shown by a rejected request | **pass** | `OSINT_PUBLIC=1` never mounts `/admin`. Local run: public `GET /admin` returned **404** while private returned 200, and no admin link appears on public pages (`test_public_profile_rejects_admin_and_serves_read_only_views`). |
@@ -25,7 +25,7 @@ Also before go-live: re-run gate 6 against the real public URL from outside the 
 | EIA Brent | price change (in model) | US government work, public domain | yes |
 | Wikimedia pageviews | z-score (in model) | CC0 | yes |
 | News RSS | headline **counts** only; titles never shown | Counts only; no text redistributed | yes |
-| OpenSky | aircraft counts (in model, freshness row) | Terms favour non-commercial research and restrict redistributing data | **check**: ask OpenSky, or drop it from the public model |
+| OpenSky | nothing in public mode (freshness row, footer and methodology mention hidden; `tests/test_web.py::test_opensky_only_on_the_private_profile`) | OpenSky's reply to ticket 838499 (2026-12-16): personal non-commercial use within the API credit limits is allowed; a public-facing site or app may use the API **only if the owner is a feeder** (runs a receiver feeding OpenSky), with no money involved (no ads, donations or subscriptions); no cloud servers whitelisted; independent researchers' history (Trino) requests get no reply | **private only**. Before go-live also drop the `air_*` lines from the AI digest (`osint/digest.py`), since forecasts are shared by both profiles. If the owner becomes a feeder: re-enable both and note it here |
 | Polymarket | not shown; only its name in the sources list | Terms not reviewed | **check**, or hide the row in public mode |
 | Strike records | dates and descriptions, linking to sources | Own compilation; Wikipedia linked, not copied | yes |
 

@@ -20,7 +20,7 @@
   {% block body %}{% endblock %}
   <footer>
     <p>Probabilities are model estimates from public data and are often wrong. Do not use them for safety or travel decisions; follow official guidance.</p>
-    <p>Event data: <a href="https://www.gdeltproject.org/">The GDELT Project</a>. Prices: U.S. EIA. Pageviews: Wikimedia (CC0). Air traffic: OpenSky Network.{% if admin %} · <a href="/admin">Admin</a>{% endif %}</p>
+    <p>Event data: <a href="https://www.gdeltproject.org/">The GDELT Project</a>. Prices: U.S. EIA. Pageviews: Wikimedia (CC0).{% if admin %} Air traffic: OpenSky Network.{% endif %}{% if admin %} · <a href="/admin">Admin</a>{% endif %}</p>
   </footer>
 </div>
 </body>

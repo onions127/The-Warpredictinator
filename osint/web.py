@@ -110,9 +110,14 @@ def score_summary(scored):
     return {"short": verdict or f"{len(done)} scored", "text": text}
 
 
-def freshness(con, now):
+PRIVATE_ONLY = {"opensky"}  # OpenSky allows public-site use only to feeders (PUBLIC.md, gate 3)
+
+
+def freshness(con, now, public=False):
     out = []
     for src, every in EXPECTED_MIN.items():
+        if public and src in PRIVATE_ONLY:
+            continue
         last_ok = con.execute("SELECT max(finished_at) FROM source_runs WHERE source=? AND ok=1", (src,)).fetchone()[0]
         last = con.execute("SELECT ok, error FROM source_runs WHERE source=? ORDER BY id DESC LIMIT 1", (src,)).fetchone()
         if not last_ok:
@@ -179,7 +184,7 @@ def dyad_page(con, cfg, dyad_id, admin):
         nav=[dyad_meta(cfg, d) for d in cfg["dyads"]], current=dyad_id, dyad=meta, admin=admin,
         regime=regime(con, dyad_id, t), f=forecast_view(latest),
         series=series_svg(sorted(daily.items()), s_days, start, t, label="30-day chance"),
-        series_points=len(daily), score=score_summary(scored), log=log, freshness=freshness(con, now),
+        series_points=len(daily), score=score_summary(scored), log=log, freshness=freshness(con, now, public=not admin),
         monthly=monthly_view(con, cfg, dyad_id, t))
 
 

@@ -4,6 +4,7 @@
 - Telegram push alerts when a dyad's 7-day probability crosses a configured level (bot token in .env as TELEGRAM_BOT_TOKEN).
 - Metaculus benchmark (needs API token check and reuse terms).
 - US embassy security alerts (no common feed; per-embassy pages).
+- OpenSky feeder: if the owner sets up an ADS-B receiver feeding OpenSky (https://opensky-network.org/feed), public use is allowed: re-show OpenSky on public pages (web.PRIVATE_ONLY), keep it in the digest, and update PUBLIC.md. History (Trino) still unlikely for independent researchers.
 - NOTAM / airspace closures (FAA API needs registration; check OIIX/LLLL coverage).
 - GDELT GKG themes (e.g. military mobilisation themes).
 - Move live-only signals (advisories, OpenSky, RSS) into the trained model once ≥6 months of history exist.
